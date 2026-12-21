@@ -84,7 +84,7 @@ export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slu
                           </Link>
                         )}
                       </div>
-                      {photo && <PhotoFigure photo={photo} lang={lang} t={t} small sizes="(max-width: 700px) 100vw, 320px" />}
+                      {photo && <PhotoFigure photo={photo} lang={lang} t={t} sizes="(max-width: 700px) 100vw, 320px" />}
                     </div>
                   </li>
                 );

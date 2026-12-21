@@ -45,7 +45,7 @@ import { fold, loc } from "@/i18n/localize";
 function photoData(photo: Photo | undefined, lang: Locale) {
   if (!photo) return undefined;
   const t = getMessages(lang);
-  return { src: photo.srcSmall ?? photo.src, alt: photoAlt(photo, lang), credit: creditText(photo.credit, t), creditHref: photo.credit.href };
+  return { src: photo.src, alt: photoAlt(photo, lang), credit: creditText(photo.credit, t), creditHref: photo.credit.href };
 }
 
 export function placeItem(place: Place, lang: Locale): ExploreItem {

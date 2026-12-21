@@ -36,7 +36,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = resolveLocale((await params).lang);
   const t = getMessages(lang);
   const featured = ["grlja", "ali-pashas-springs", "ropojana", "oko-skakavice", "grbaja"].map((s) => places.find((p) => p.slug === s)!);
-  const gems = places.filter((p) => p.gem);
+  // Six fill the rows evenly; "See all" has the rest.
+  const gems = places.filter((p) => p.gem).slice(0, 6);
   const heritage = commonsPhotos.gusinjeHouses;
   const place = (slug: string) => places.find((p) => p.slug === slug)!;
 
@@ -96,7 +97,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <p className={styles.heroWelcome} lang="sq">
               {t.home.welcome}
             </p>
-            <p className={styles.heroRegion}>{brand.region}</p>
             <h1 id="hero-title" className={styles.heroTitle}>
               {t.home.heroTitle}
             </h1>
@@ -241,7 +241,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* ------------------------------------------------------- 3D band */}
-      <ValleyShowcase />
+      <ValleyShowcase still={<Photo src={commonsPhotos.grbajaUpper.src} alt="" position={commonsPhotos.grbajaUpper.position} />} />
 
       {/* ---------------------------------------------------- things to do */}
       <section className={styles.block} aria-labelledby="things">
@@ -348,7 +348,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <p className={styles.lede}>{t.home.eventsIntro}</p>
             </div>
           </div>
-          <ul className={styles.events}>
+          {/* scrolls sideways on phones and holds no links: reachable by keyboard */}
+          <ul className={styles.events} tabIndex={0} aria-labelledby="events">
             {demoEvents.map((e) => {
               const picture = illustration(e.picture);
               return (

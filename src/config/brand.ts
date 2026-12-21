@@ -40,6 +40,9 @@ export const brand = {
   copyrightYear: 2026,
 } as const;
 
+/** Absolute URL of a file on this site (link-preview pictures, structured data). */
+export const fileUrl = (path: string) => `${brand.url}${path}`;
+
 /** Absolute URL of a path on this site (for sharing, QR codes, structured data). */
 export function absoluteUrl(path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;

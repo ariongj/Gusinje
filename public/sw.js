@@ -3,9 +3,9 @@
  * pages a visitor has opened stay readable without a connection.
  *
  * - Pages and page data: network first; the saved copy only when offline.
- * - Build files under _next/static (content-hashed, never change): saved copy first.
+ * - Build files under _next/static (content-hashed, never change) and photos: saved copy first.
  * - Other files from this site (icons, manifest): saved copy, refreshed in the background.
- * - Other websites (map tiles, photos) are not touched or stored.
+ * - Other websites (map tiles) are not touched or stored.
  *
  * Only public pages of this site are stored, never anything a visitor types.
  * Changing VERSION drops every older copy.
@@ -99,7 +99,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request, OFFLINE_PAGE));
-  } else if (url.pathname.startsWith(`${BASE}_next/static/`)) {
+  } else if (url.pathname.startsWith(`${BASE}_next/static/`) || url.pathname.startsWith(`${BASE}photos/`)) {
     event.respondWith(savedFirst(request));
   } else if (keyFor(request).endsWith("?_rsc")) {
     event.respondWith(networkFirst(request));

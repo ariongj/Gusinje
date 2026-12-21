@@ -26,7 +26,8 @@ page, card and map entry then say so.
 
 1. **Map settings**: `src/config/region.ts` (base town, how far the map can wander, camera views).
 2. **Records**: `src/content/` (places, routes, businesses, tours, itineraries, hunts, guides,
-   services, history, pages) and their sources in `sources.ts`. Area names are in `types.ts`
+   services, history, pages) and their sources in `sources.ts`. Photos: `photos.ts`, then
+   `node scripts/photos.mjs` makes the site's own copies. Area names are in `types.ts`
    (`AreaId`) and in the messages files. Texts that name the base town, such as "from Gusinje", are
    in the messages files too.
 3. **Skyline**: set the centre and peaks in `scripts/skyline.mjs`, then `node scripts/skyline.mjs`.
@@ -40,7 +41,7 @@ page, card and map entry then say so.
 | Part | Licence or owner | What that means |
 | --- | --- | --- |
 | Code, texts, drawn illustrations, page design | Made for this project; the repository carries no licence file | Settle the transfer or licence in the sale agreement |
-| 32 landscape photos | Wikimedia Commons authors: CC BY, CC BY-SA, CC0, public domain (each listed on `/credits`) | Not anyone's to sell. They can stay in use with their credits; edited CC BY-SA photos keep that licence |
+| 30 landscape photos | Wikimedia Commons authors: CC BY, CC BY-SA, CC0, public domain (each listed on `/credits`); resized copies are in `public/photos` | Not anyone's to sell. They can stay in use with their credits; edited CC BY-SA photos keep that licence |
 | Map data | OpenStreetMap contributors (ODbL), via OpenFreeMap | Attribution stays on the map |
 | Elevation | Mapzen terrain tiles (SRTM and others) on AWS Open Data | Attribution stays on the map |
 | 50 business entries | Overture Maps Foundation (CDLA Permissive 2.0) | Attribution stays; every entry is marked "not checked" |

@@ -1,21 +1,15 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-const PLACEHOLDER = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe3e6"/><stop offset="1" stop-color="#9fb8a0"/></linearGradient></defs><rect width="1200" height="800" fill="url(#g)"/></svg>`;
-
 /**
- * Pages under test never reach third-party servers: remote photos get a
- * placeholder, map tiles and other remote requests are refused (the pages
- * must cope), and page errors fail the test.
+ * Pages under test never reach third-party servers: map tiles and other
+ * remote requests are refused (the pages must cope), and page errors fail
+ * the test.
  */
 export const test = base.extend<{ errors: string[] }>({
   errors: async ({ page }, use) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.route(/^https?:\/\/(?!localhost)/, (route) => {
-      const url = route.request().url();
-      if (/upload\.wikimedia\.org/.test(url)) return route.fulfill({ status: 200, contentType: "image/svg+xml", body: PLACEHOLDER });
-      return route.abort();
-    });
+    await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
     await use(errors);
     expect(errors, "uncaught page errors").toEqual([]);
   },
@@ -70,4 +64,20 @@ export async function pinPoint(page: Page, key: string): Promise<{ x: number; y:
     )
     .toBe(true);
   return last!;
+}
+
+/** The opening view shows both villages in the open part of the map: under the map's top edge, above the strip. */
+export async function expectVillagesInView(page: Page, path: string) {
+  await page.goto(path);
+  const strip = page.getByRole("navigation", { name: "Places in this view" });
+  await expect(strip).toBeVisible({ timeout: 20_000 });
+  const map = (await page.getByRole("region", { name: "Map of places and listings" }).boundingBox())!;
+  for (const key of ["place:gusinje", "place:vusanje"]) {
+    const pin = await pinPoint(page, key);
+    // Room for the name over the pin, and for the pin itself under it.
+    expect(pin.y - 40, `${path} ${key}`).toBeGreaterThan(map.y);
+    expect(pin.y + 14, `${path} ${key}`).toBeLessThan((await strip.boundingBox())!.y);
+    expect(pin.x, `${path} ${key}`).toBeGreaterThan(map.x + 20);
+    expect(pin.x, `${path} ${key}`).toBeLessThan(map.x + map.width - 20);
+  }
 }

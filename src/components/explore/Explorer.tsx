@@ -602,7 +602,7 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
                   items={filtered}
                   selectedKey={selectedKey}
                   focus={mapFocus}
-                  touring={touring}
+                  touring={touring || introOpen}
                   insets={view !== "list" ? insets : undefined}
                   found={found}
                   onSelect={(key) => {
@@ -621,7 +621,7 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
                 <LeafletMap
                   items={filtered}
                   selectedKey={selectedKey}
-                  touring={touring}
+                  touring={touring || introOpen}
                   insets={view !== "list" ? insets : undefined}
                   onSelect={(key) => {
                     if (touring) guide.pause();

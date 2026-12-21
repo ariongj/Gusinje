@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { TerrainMap } from "@/components/map/TerrainMap";
 import { useI18n } from "@/i18n/client";
@@ -20,10 +20,10 @@ function lightweight(): boolean {
 /**
  * Full-width band on the home page: the real valley in 3D, turning slowly
  * behind a short invitation. The map only loads when the band comes near the
- * screen, and never on data saver; until then a painted sky-to-valley backdrop
- * stands in.
+ * screen, and never on data saver; `still` (a photo) shows until the terrain
+ * is fully drawn, and stays when it can't be.
  */
-export function ValleyShowcase() {
+export function ValleyShowcase({ still }: { still: ReactNode }) {
   const { lang, t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const [live, setLive] = useState(false);
@@ -47,6 +47,7 @@ export function ValleyShowcase() {
   return (
     <section ref={ref} className={styles.band} aria-labelledby="showcase-title">
       <div className={styles.backdrop} aria-hidden="true">
+        <div className={styles.still}>{still}</div>
         {live && <TerrainMap variant="showcase" onFailed={() => setLive(false)} />}
       </div>
       <div className={styles.shade} aria-hidden="true" />
@@ -65,6 +66,22 @@ export function ValleyShowcase() {
           </Link>
         </div>
       </div>
+      {live && (
+        <p className={styles.credit}>
+          <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">
+            OpenFreeMap
+          </a>{" "}
+          <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">
+            © OpenMapTiles
+          </a>{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            © OpenStreetMap
+          </a>{" "}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">
+            Mapzen
+          </a>
+        </p>
+      )}
     </section>
   );
 }

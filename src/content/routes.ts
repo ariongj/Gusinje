@@ -6,6 +6,7 @@
  * to navigate. There are no GPX tracks — none is drawn from guesswork.
  */
 
+import { commonsPhotos } from "./photos";
 import type { Route, TranslationStatus, Verification } from "./types";
 
 const DRAFTS: TranslationStatus = { sq: "unreviewed", cnr: "unreviewed" };
@@ -39,6 +40,7 @@ export const routes: Route[] = [
       },
     },
     places: ["grlja", "oko-skakavice"],
+    photo: commonsPhotos.blueEye,
     distanceKm: { value: "3.4", qualifier: "loop", source: "komoot-grlja-loop" },
     ascentM: { value: "≈ 50", source: "komoot-grlja-loop" },
     duration: { value: { en: "about 1 hour", sq: "rreth 1 orë", cnr: "oko 1 sat" }, source: "komoot-grlja-loop" },
@@ -286,6 +288,7 @@ export const routes: Route[] = [
     },
     start: { place: "vusanje" },
     places: ["ropojana"],
+    photo: commonsPhotos.ropojanaUpper,
     distanceKm: { value: "21.35", source: "pob-vusanje-theth" },
     ascentM: {
       value: "+1,111 / −1,437",

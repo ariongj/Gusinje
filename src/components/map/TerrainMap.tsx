@@ -46,7 +46,7 @@ type Props = {
   selectedKey?: string | null;
   onSelect?: (key: string) => void;
   focus?: MapFocus;
-  /** A guided tour drives the camera: markers leave the tab order. */
+  /** A guided tour is open: markers leave the tab order and the map keeps its tip to itself. */
   touring?: boolean;
   /** Panels covering the edges (px): the focus is centred in the open area. */
   insets?: Insets;
@@ -62,7 +62,7 @@ type Props = {
 type Camera = RegionCamera;
 
 const BASE: [number, number] = [region.base.lng, region.base.lat];
-const { overview: OVERVIEW, overviewFlat: OVERVIEW_FLAT, valley: VALLEY, above: ABOVE } = region.cameras;
+const { overview: OVERVIEW, valley: VALLEY, above: ABOVE } = region.cameras;
 
 const NO_ITEMS: ExploreItem[] = [];
 const HINT_SEEN = "valley-guide:map-tip-seen";
@@ -92,10 +92,23 @@ function pointCamera(target: Extract<CameraTarget, { kind: "point" }>, mode: Map
     : { center: [target.lng, target.lat], zoom: zoom - 0.4, bearing: 0, pitch: 0 };
 }
 
-function cameraFor(target: CameraTarget, mode: MapMode): Camera {
+/** The whole valley from the south-facing air; a narrow screen stands further back to get the same places in. */
+const overview3d = (host: HTMLElement): Camera => (host.clientWidth < 700 ? { ...OVERVIEW, zoom: OVERVIEW.zoom - 0.45 } : OVERVIEW);
+
+/** The whole valley laid flat, as large as the open part of the screen allows. */
+function overviewFlat(host: HTMLElement, open: Partial<Padding> | undefined): Camera {
+  const [[south, west], [north, east]] = region.start;
+  const y = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+  const width = Math.max(200, host.clientWidth - px(open?.left) - px(open?.right));
+  const height = Math.max(200, host.clientHeight - px(open?.bottom));
+  const scale = Math.min(width / ((east - west) / 360), height / (y(north) - y(south)));
+  return { center: [(west + east) / 2, (south + north) / 2], zoom: Math.min(12.5, Math.log2(scale / 512)), bearing: 0, pitch: 0 };
+}
+
+function cameraFor(target: CameraTarget, mode: MapMode, host: HTMLElement, open: Partial<Padding> | undefined): Camera {
   if (target.kind === "point") return pointCamera(target, mode);
-  if (mode === "2d") return OVERVIEW_FLAT;
-  return target.kind === "valley" ? VALLEY : OVERVIEW;
+  if (mode === "2d") return overviewFlat(host, open);
+  return target.kind === "valley" ? VALLEY : overview3d(host);
 }
 
 /** The base map's style, or null when it can't be had quickly (offline, blocked). */
@@ -326,11 +339,14 @@ export function TerrainMap({
             intro = true;
           }
         }
-        const start = showcase ? VALLEY : intro ? ABOVE : modeRef.current === "3d" ? OVERVIEW : OVERVIEW_FLAT;
+        const start = showcase ? VALLEY : intro ? ABOVE : modeRef.current === "3d" ? overview3d(host) : overviewFlat(host, insetsRef.current);
+        const style = base ? decorateBaseStyle(base, contours) : reliefStyle(contours);
+        // Behind the home page's words: the land alone, without names.
+        if (showcase) style.layers = style.layers.filter((layer) => layer.type !== "symbol");
         try {
           map = new lib.Map({
             container: host,
-            style: base ? decorateBaseStyle(base, contours) : reliefStyle(contours),
+            style,
             center: start.center,
             zoom: start.zoom,
             bearing: start.bearing,
@@ -377,7 +393,7 @@ export function TerrainMap({
             else void document.fonts?.ready.then(add);
           }
           // Markers and controls need the style, not the tiles: with no signal the tiles may never come.
-          if (!cancelled) setStatus("ready");
+          if (!cancelled && !showcase) setStatus("ready");
           if (intro && !cancelled) {
             intro = false;
             // Once the first tiles are drawn (or soon anyway), descend — unless something else has moved the camera.
@@ -385,7 +401,7 @@ export function TerrainMap({
             const descend = () => {
               if (started || cancelled || flightRef.current) return;
               started = true;
-              flightRef.current = fly(m, { ...OVERVIEW, padding: paddingOf(m) }, 3200, () => {
+              flightRef.current = fly(m, { ...overview3d(host), padding: paddingOf(m) }, 3200, () => {
                 flightRef.current = null;
               });
             };
@@ -398,14 +414,18 @@ export function TerrainMap({
 
         let failures = 0;
         m.on("error", (e) => {
-          // Tiles that won't load (offline, blocked): say so, keep the markers.
+          // Tiles that won't load (offline, blocked): say so, keep the markers. A few that fail among many that load don't count.
           if ((e as { sourceId?: string }).sourceId || /tile|fetch|load/i.test(String(e.error?.message ?? ""))) {
             failures += 1;
             if (failures >= 3) setTilesFailed(true);
+            // On the home page the photo behind the map does better than bare ground.
+            if (failures >= 3 && showcase) fail();
           }
         });
         m.on("data", (e) => {
-          if ((e as { tile?: unknown }).tile) setTilesFailed(false);
+          if (!(e as { tile?: unknown }).tile) return;
+          failures = 0;
+          setTilesFailed(false);
         });
         m.on("webglcontextlost", fail);
         m.on("styleimagemissing", (e) => addMissingImage(m, e.id));
@@ -557,25 +577,30 @@ export function TerrainMap({
             previewRef.current?.remove();
             previewRef.current = null;
           });
-        } else if (!reducedMotion()) {
-          // A slow turn around the valley while it's on screen.
-          let turning = false;
-          const turn = () => {
-            if (!turning) return;
-            m.rotateTo(m.getBearing() + 30, { duration: 30000, easing: (x) => x });
-          };
-          m.on("moveend", turn);
-          observer = new IntersectionObserver((entries) => {
-            const visible = entries.some((entry) => entry.isIntersecting);
-            if (visible && !turning) {
-              turning = true;
-              turn();
-            } else if (!visible && turning) {
-              turning = false;
-              m.stop();
-            }
+        } else {
+          // Shown once the land is fully drawn.
+          m.once("idle", () => {
+            if (cancelled) return;
+            setStatus("ready");
+            if (reducedMotion()) return;
+            // A slow turn around the valley while it's on screen.
+            let turning = false;
+            const turn = () => {
+              if (turning) m.rotateTo(m.getBearing() + 30, { duration: 30000, easing: (x) => x });
+            };
+            m.on("moveend", turn);
+            observer = new IntersectionObserver((entries) => {
+              const visible = entries.some((entry) => entry.isIntersecting);
+              if (visible && !turning) {
+                turning = true;
+                turn();
+              } else if (!visible && turning) {
+                turning = false;
+                m.stop();
+              }
+            });
+            observer.observe(host);
           });
-          observer.observe(host);
         }
 
       })
@@ -719,7 +744,7 @@ export function TerrainMap({
 
   // A short tip on what the map can do: once per browser, until the visitor touches the map.
   useEffect(() => {
-    if (showcase || status !== "ready" || mode !== "3d") return;
+    if (showcase || touring || status !== "ready" || mode !== "3d") return;
     try {
       if (localStorage.getItem(HINT_SEEN)) return;
       localStorage.setItem(HINT_SEEN, "1");
@@ -731,7 +756,7 @@ export function TerrainMap({
     setHint(true);
     const timer = window.setTimeout(() => setHint(false), 9000);
     return () => window.clearTimeout(timer);
-  }, [showcase, status, mode]);
+  }, [showcase, touring, status, mode]);
 
   // 3D or flat.
   useEffect(() => {
@@ -773,7 +798,7 @@ export function TerrainMap({
     // should aim for the space the card leaves (measured on the next frame).
     const timer = window.setTimeout(() => {
       if (orbitingRef.current) stopOrbit();
-      const camera = cameraFor(target, modeRef.current);
+      const camera = cameraFor(target, modeRef.current, map.getContainer(), insetsRef.current);
       // Summits are seen from further back than valley floors, so the whole massif is in view.
       if (target.kind === "point" && target.zoom === undefined && map.getTerrain()) {
         const ground = (map.queryTerrainElevation(camera.center) ?? 0) / EXAGGERATION;
@@ -896,7 +921,7 @@ export function TerrainMap({
           }
         </p>
       )}
-      {!showcase && hint && !locationNote && status === "ready" && (
+      {!showcase && !touring && hint && !locationNote && status === "ready" && (
         <p className={styles.hint} role="status">
           {t.explore.mapTip}
         </p>

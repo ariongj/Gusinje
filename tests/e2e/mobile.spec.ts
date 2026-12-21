@@ -1,4 +1,4 @@
-import { expect, pinPoint, test } from "./fixtures";
+import { expect, expectVillagesInView, pinPoint, test } from "./fixtures";
 
 const PAGES = ["/en/", "/sq/", "/cnr/", "/en/explore/", "/en/places/", "/en/places/zla-kolata/", "/en/stay/", "/en/directory/metro-hotel/", "/en/hikes/vusanje-theth/", "/en/travel-tips/", "/en/plan/", "/en/contribute/", "/en/partners/", "/cnr/about/"];
 
@@ -12,6 +12,17 @@ test("no horizontal scrolling at phone width", async ({ page, errors, isMobile }
   }
 });
 
+test("the tab bar's words fit a small phone in every language", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const lang of ["en", "sq", "cnr"]) {
+    await page.goto(`/${lang}/places/`);
+    const cut = await page.locator('nav a[href$="/plan/"] span, nav a[href$="/stay/"] span, nav a[href$="/hunt/"] span').evaluateAll((els) => els.filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth).map((el) => el.textContent));
+    expect(cut, lang).toEqual([]);
+  }
+});
+
 test("touch: tap a 3D marker, then the panel scrolls into view", async ({ page, errors, isMobile }) => {
   void errors;
   test.skip(!isMobile, "phone layout");
@@ -19,6 +30,14 @@ test("touch: tap a 3D marker, then the panel scrolls into view", async ({ page, 
   const { x, y } = await pinPoint(page, "place:vusanje");
   await page.touchscreen.tap(x, y);
   await expect(page.getByTestId("info-panel").getByRole("heading", { name: "Vusanje" })).toBeInViewport();
+});
+
+test("the opening view has both villages in it on a phone, in 3D and laid flat", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expectVillagesInView(page, "/en/explore/");
+  await expectVillagesInView(page, "/en/explore/?view=map");
 });
 
 test("guided tour on a phone: \"Next stop\" sits above the tab bar; swipe the card to move on", async ({ page, errors, isMobile }) => {

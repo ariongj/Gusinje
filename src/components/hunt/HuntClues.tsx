@@ -145,7 +145,7 @@ export function HuntClues({ hunt, clues, planHref }: { hunt: string; clues: Clue
         </ol>
       </div>
 
-      <aside className={styles.side} aria-label={t.hunt.treasures}>
+      <section className={styles.side} aria-label={t.hunt.treasures}>
         <div className={styles.sideHead}>
           <Ring found={found.length} total={clues.length} size={104} label={fill(t.hunt.progress, { found: found.length, total: clues.length })} />
           <HuntProgress places={places} />
@@ -177,7 +177,7 @@ export function HuntClues({ hunt, clues, planHref }: { hunt: string; clues: Clue
             </Link>
           </div>
         )}
-      </aside>
+      </section>
     </div>
   );
 }

@@ -5,7 +5,7 @@
   min-height: clamp(520px, 86vh, 820px);
   min-height: clamp(520px, 86svh, 820px);
   overflow: hidden;
-  /* Sky to valley floor: the backdrop before (or instead of) the live model. */
+  /* Sky to valley floor, under the photo. */
   background: linear-gradient(180deg, #86aec8 0%, #cfdfe4 38%, #a7a59c 56%, #62803f 76%, #2c3d2a 100%);
   color: #fff;
   isolation: isolate;
@@ -15,6 +15,16 @@
   position: absolute;
   inset: 0;
   z-index: -2;
+}
+
+.still {
+  position: absolute;
+  inset: 0;
+}
+
+.still > * {
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 /* The model is decoration here: clicks go to the buttons, scrolling to the page. */
@@ -27,6 +37,22 @@
   inset: 0;
   z-index: -1;
   background: linear-gradient(90deg, rgba(6, 26, 29, 0.82) 0%, rgba(6, 26, 29, 0.55) 38%, rgba(6, 26, 29, 0.05) 72%);
+}
+
+/* The map's sources, as they ask to be named. */
+.credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 5px 12px;
+  border-top-left-radius: 10px;
+  background: rgba(6, 26, 29, 0.6);
+  font: 400 12px/1.4 var(--font-text);
+}
+
+.credit a {
+  color: #fff;
 }
 
 .inner {

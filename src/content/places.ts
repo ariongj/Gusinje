@@ -118,7 +118,7 @@ export const places: Place[] = [
       cnr: ["Vodopad Grlja na rubu sela", "Izvor Oko Skakavice, oko 1,5 km dalje", "Početak etape Vrhova Balkana do Teta"],
     },
     location: { lat: 42.52944, lng: 19.84028, precision: "area", status: "desk-verified", sources: ["wiki-vusanje", "wikidata-vusanje"] },
-    photos: [C.vusanjeVillage, C.vusanjeView, C.vusanjeGuesthouses, C.vusanjeStoneHouse, C.vusanjePeaks],
+    photos: [C.vusanjeVillage, C.vusanjeGuesthouses, C.vusanjeStoneHouse, C.vusanjePeaks],
     warnings: [
       {
         en: "Crossing into Albania on foot is only allowed with permission requested in advance — see the Vusanje–Theth route page.",
@@ -601,7 +601,7 @@ export const places: Place[] = [
       ],
     },
     location: null,
-    photos: [C.lakePlavLilies, C.lakePlavShore, C.lakePlavWide],
+    photos: [C.lakePlavLilies, C.lakePlavWide],
     verification: desk(["wiki-lake-plav", "birdlife-plav-grncar"], "No sourced coordinates recorded yet, so not on the map."),
     translations: DRAFTS,
   },

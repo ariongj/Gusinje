@@ -18,7 +18,10 @@ import { aboutPlatform, aboutRegion, partners } from "../src/content/pages";
 import { culture, timeline } from "../src/content/history";
 import { services } from "../src/content/services";
 import { allSources, sources } from "../src/content/sources";
+import { commonsPhotos } from "../src/content/photos";
 import type { Photo } from "../src/content/types";
+import imageLoader from "../src/lib/image-loader";
+import { fileName, WIDTHS } from "../src/lib/photo-files";
 import { cnr } from "../src/i18n/messages/cnr";
 import { en } from "../src/i18n/messages/en";
 import { sq } from "../src/i18n/messages/sq";
@@ -189,6 +192,18 @@ test("routes never imply navigable tracks or unverified status", () => {
     }
     if (r.type === "cross-border") expect(r.permits, `${r.slug} needs permit guidance`).toBeTruthy();
     if (r.type === "canyon") expect(r.guide).toBe("required");
+  }
+});
+
+test("the site has its own copy of every photo, in every width it asks for", () => {
+  for (const [key, photo] of Object.entries(commonsPhotos)) {
+    const largest = Number(photo.src.match(/-(\d+)\.webp$/)?.[1]);
+    for (const width of WIDTHS.filter((w) => w <= largest)) {
+      const file = `public${imageLoader({ src: photo.src, width })}`;
+      expect(file).toBe(`public/photos/${fileName(key)}-${width}.webp`);
+      expect(existsSync(file), `${file}: run scripts/photos.mjs`).toBe(true);
+    }
+    expect(existsSync(`public${photo.share}`), `${photo.share}: run scripts/photos.mjs`).toBe(true);
   }
 });
 

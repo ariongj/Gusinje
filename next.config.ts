@@ -15,12 +15,12 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: {
     // No image server on static hosting: src/lib/image-loader.ts picks the
-    // right Wikimedia Commons thumbnail width for each screen instead.
+    // right copy of a photo for each screen instead.
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
-    // Widths that match Commons' standard thumbnail sizes.
-    deviceSizes: [500, 960, 1280, 1920, 3840],
-    imageSizes: [250, 330],
+    // The widths scripts/photos.mjs makes (src/lib/photo-files.ts).
+    deviceSizes: [640, 960, 1280, 1920, 3840],
+    imageSizes: [330],
   },
   experimental: {
     // One 404 page for the whole site: the root layout sits under [lang].

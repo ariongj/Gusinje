@@ -15,7 +15,7 @@ import { TripButton } from "@/components/content/TripButton";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Notice } from "@/components/ui/Notice";
 import { PhotoFigure } from "@/components/ui/PhotoFigure";
-import { absoluteUrl } from "@/config/brand";
+import { absoluteUrl, fileUrl } from "@/config/brand";
 import { businesses, businessLocation, getBusiness, getPlace, hostedBy, inSection } from "@/content";
 import type { Basis, Business, Feature } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -114,7 +114,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/direct
     alternateName: b.altNames,
     description: loc(b.summary, lang),
     url: absoluteUrl(href(lang, path)),
-    image: lead?.src,
+    image: lead?.share && fileUrl(lead.share),
     telephone: b.contact.phones?.[0]?.tel,
     email: b.contact.email,
     sameAs: [b.contact.website?.url, ...(b.contact.social ?? []).map((s) => s.url)].filter(Boolean),
@@ -332,7 +332,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/direct
             {gallery.length > 0 && (
               <section className={detail.gallery} aria-label={t.credits.photos}>
                 {gallery.map((photo) => (
-                  <PhotoFigure key={photo.src} photo={photo} lang={lang} t={t} small sizes="(max-width: 700px) 100vw, 320px" />
+                  <PhotoFigure key={photo.src} photo={photo} lang={lang} t={t} sizes="(max-width: 700px) 100vw, 320px" />
                 ))}
               </section>
             )}

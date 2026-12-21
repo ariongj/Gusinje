@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { brand } from "@/config/brand";
+import { brand, fileUrl } from "@/config/brand";
 import type { Photo } from "@/content/types";
 import { href, locales, ogLocale, type Locale } from "@/i18n/config";
 
@@ -34,9 +34,9 @@ export function pageMetadata({ lang, path, title, description, image, noindex }:
       url: href(lang, path),
       locale: ogLocale[lang],
       alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocale[l]),
-      images: image ? [{ url: image.src, width: image.width, height: image.height, alt: image.alt }] : undefined,
+      images: image?.share ? [{ url: fileUrl(image.share), width: 1200, height: 630, alt: image.alt }] : undefined,
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description },
+    twitter: { card: image?.share ? "summary_large_image" : "summary", title, description },
     // Set only when needed: an explicit `undefined` would replace the
     // layout's preview-wide noindex. Previews (NEXT_PUBLIC_NOINDEX) hide every page.
     ...(noindex || process.env.NEXT_PUBLIC_NOINDEX === "true" ? { robots: { index: false, follow: false } } : {}),

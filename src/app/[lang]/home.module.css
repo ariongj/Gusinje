@@ -29,7 +29,7 @@
   aspect-ratio: auto;
 }
 
-/* Only the lower-left gets a shade, behind the short text. */
+/* Only the lower-left gets a shade, behind the short text: enough for white letters on snow and cloud. */
 .heroShade {
   position: absolute;
   inset: 0;
@@ -38,7 +38,16 @@
   background:
     linear-gradient(180deg, rgba(6, 26, 29, 0.38) 0%, rgba(6, 26, 29, 0) 20%),
     linear-gradient(0deg, rgba(6, 26, 29, 0.72) 0%, rgba(6, 26, 29, 0.3) 42%, rgba(6, 26, 29, 0) 66%),
-    linear-gradient(90deg, rgba(6, 26, 29, 0.45) 0%, rgba(6, 26, 29, 0) 55%);
+    linear-gradient(90deg, rgba(6, 26, 29, 0.6) 0%, rgba(6, 26, 29, 0.36) 32%, rgba(6, 26, 29, 0) 62%);
+}
+
+/* The text spans a phone's whole width, so the shade rises behind all of it. */
+@media (max-width: 760px) {
+  .heroShade {
+    background:
+      linear-gradient(180deg, rgba(6, 26, 29, 0.6) 0%, rgba(6, 26, 29, 0.42) 14%, rgba(6, 26, 29, 0) 34%),
+      linear-gradient(0deg, rgba(6, 26, 29, 0.76) 0%, rgba(6, 26, 29, 0.5) 58%, rgba(6, 26, 29, 0) 88%);
+  }
 }
 
 .heroInner {
@@ -50,27 +59,19 @@
   /* Clear of the peaks' names, which stand up to ~40px above the drawing. */
   padding: 140px var(--gutter-tight) calc(var(--ridge-h) + clamp(44px, 6vh, 72px));
   color: #fff;
+  text-shadow: 0 1px 22px rgba(6, 26, 29, 0.45);
   --focus-ring: var(--gold-light);
 }
 
 .heroWelcome {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font: 400 clamp(17px, 1.6vw, 22px) / 1.3 var(--font-display);
   font-style: italic;
   color: #fff;
   opacity: 0.92;
 }
 
-.heroRegion {
-  margin: 0 0 16px;
-  font: 700 12.5px/1.2 var(--font-text);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--gold-light);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .heroRegion,
   .heroTitle,
   .heroText,
   .heroInner > :last-child {
@@ -117,6 +118,7 @@
 
 .heroPrimary,
 .heroSecondary {
+  text-shadow: none;
   display: inline-flex;
   align-items: center;
   min-height: 52px;
@@ -886,6 +888,10 @@
   margin: 0;
   font: 400 15px/1.55 var(--font-text);
   color: rgba(243, 231, 214, 0.82);
+}
+
+.tasteText::first-letter {
+  text-transform: uppercase;
 }
 
 @media (max-width: 900px) {

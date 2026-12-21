@@ -35,7 +35,7 @@ export const cnr: Messages = {
     tabMap: "Mapa",
     tabStay: "Smještaj",
     tabEat: "Hrana",
-    tabTrip: "Moje putovanje",
+    tabTrip: "Moj put",
     hunt: "Potraga za blagom",
     tabHunt: "Potraga",
   },
@@ -655,7 +655,7 @@ export const cnr: Messages = {
   },
   credits: {
     title: "Autori fotografija i izvori",
-    intro: "Svaka fotografija s autorom i licencom, podaci karte i svi izvori na kojima se sadržaj zasniva.",
+    intro: "Svaka fotografija s autorom i licencom, podaci karte i svi izvori na kojima se sadržaj zasniva. Fotografije su umanjene kopije.",
     photos: "Fotografije",
     businessPhotos: "Fotografije koje su dostavili objekti",
     usedOn: "Korišćeno na",

@@ -116,8 +116,8 @@ export type Credit = {
 
 export type Photo = {
   src: string;
-  /** Smaller variant for cards, when the host offers one. */
-  srcSmall?: string;
+  /** The picture link previews show (1200 x 630 JPEG), a path on this site. Drawn pictures have none. */
+  share?: string;
   /** English alt text; translations in altLocalized. */
   alt: string;
   altLocalized?: Partial<Record<Exclude<Locale, "en">, string>>;
@@ -324,6 +324,8 @@ export type Route = {
   start?: { place?: string; text?: Localized };
   /** Places along the way or at the end. */
   places: string[];
+  /** For its card, when the first place's own photo already stands for another walk. */
+  photo?: Photo;
   distanceKm?: Reported<string>;
   ascentM?: Reported<string>;
   duration?: Reported<Localized>;

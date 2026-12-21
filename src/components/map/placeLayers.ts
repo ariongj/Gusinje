@@ -105,8 +105,9 @@ export function placeData(items: readonly ExploreItem[], selectedKey: string | n
 
 const pinLayout: SymbolLayerSpecification["layout"] = {
   "icon-image": ["get", "pin"],
+  // Always drawn, and the base map's names underneath make way (labels of our own are placed first).
   "icon-allow-overlap": true,
-  "icon-ignore-placement": true,
+  "icon-ignore-placement": false,
   "symbol-sort-key": ["get", "rank"],
   "icon-pitch-alignment": "viewport",
 };
@@ -138,7 +139,7 @@ export function addPlaceLayers(map: MLMap) {
     type: "symbol",
     source: SOURCE_BUSINESSES,
     filter: ["has", "point_count"],
-    layout: { "icon-image": ["concat", "cluster|", ["get", "point_count"]], "icon-allow-overlap": true, "icon-ignore-placement": true },
+    layout: { "icon-image": ["concat", "cluster|", ["get", "point_count"]], "icon-allow-overlap": true, "icon-ignore-placement": false },
   });
   const single: SymbolLayerSpecification["filter"] = ["!", ["has", "point_count"]];
   map.addLayer({ id: LAYER_BUSINESS_PINS, type: "symbol", source: SOURCE_BUSINESSES, maxzoom: PHOTO_ZOOM, filter: single, layout: pinLayout });

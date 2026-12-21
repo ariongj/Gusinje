@@ -2,8 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Tests run against the static export (npm run build → out/), served locally.
- * Remote photos and map tiles are blocked in tests so they never depend on
- * third-party servers; the pages must stay usable without them.
+ * Map tiles are blocked in tests so they never depend on third-party servers; the pages must stay usable without them.
  */
 export default defineConfig({
   testDir: "tests",

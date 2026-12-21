@@ -3,11 +3,15 @@
  *
  * Landscape photos are from Wikimedia Commons, used under their free licences:
  * each keeps its author, licence and file page, printed beside the image and
- * on the credits page. Check the file page before reusing a photo elsewhere.
+ * on the credits page. The site serves its own resized copies, made by
+ * scripts/photos.mjs: run it after adding a photo here.
  *
  * A business's own photos go on its listing only, with its written permission
  * (rights: "owner-permission").
  */
+
+import { brand } from "@/config/brand";
+import { fileName, largestWidth } from "@/lib/photo-files";
 
 import type { Photo } from "./types";
 
@@ -16,23 +20,27 @@ const commons = (author: string, license: string, href: string, licenseUrl?: str
   rights: "free-licence" as const,
 });
 
-/**
- * Commons thumbnails are linked at the largest standard width the original
- * allows (1280, 1920 or 3840 px), so big and sharp screens get a sharp photo;
- * the image loader asks for smaller ones on smaller screens.
- */
-function sharpest<T extends Record<string, Photo>>(set: T): T {
-  return Object.fromEntries(
-    Object.entries(set).map(([key, photo]) => {
-      const step = [3840, 1920].find((s) => s <= (photo.width ?? 0));
-      return [key, step ? { ...photo, src: photo.src.replace(/\/1280px-([^/]+)$/, `/${step}px-$1`) } : photo];
-    }),
-  ) as T;
+type Original = Omit<Photo, "src" | "share" | "width" | "height"> & {
+  /** Where the file came from; scripts/photos.mjs fetches it once and makes the site's own copies. */
+  original: string;
+  width: number;
+  height: number;
+};
+
+/** Visitors get this site's own resized copies (public/photos), never the original's server. */
+function hosted<Key extends string>(set: Record<Key, Original>): Record<Key, Photo> {
+  const photos = {} as Record<Key, Photo>;
+  for (const key of Object.keys(set) as Key[]) {
+    const { alt, altLocalized, width, height, position, credit, rights } = set[key];
+    const path = `/photos/${fileName(key)}`;
+    photos[key] = { src: `${brand.basePath}${path}-${largestWidth(width, height)}.webp`, share: `${path}-share.jpg`, alt, altLocalized, width, height, position, credit, rights };
+  }
+  return photos;
 }
 
-export const commonsPhotos = sharpest({
+export const commonsPhotos = hosted({
   gusinjeValley: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Gucia_rr%C3%ABz%C3%AB_Alpeve.jpg/1280px-Gucia_rr%C3%ABz%C3%AB_Alpeve.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Gucia_rr%C3%ABz%C3%AB_Alpeve.jpg/1280px-Gucia_rr%C3%ABz%C3%AB_Alpeve.jpg",
     alt: "Gusinje town in its green valley beneath snow-capped Prokletije peaks, sheep grazing in the foreground",
     altLocalized: {
       sq: "Gucia në luginën e saj të gjelbër nën majat me borë të Bjeshkëve të Nemuna, me dele që kullosin në plan të parë",
@@ -48,7 +56,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   gusinjeHouses: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/GusinjeHouses.jpg/1280px-GusinjeHouses.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/GusinjeHouses.jpg/1280px-GusinjeHouses.jpg",
     alt: "Old and new village houses in Gusinje with mountains behind",
     altLocalized: { sq: "Shtëpi të vjetra dhe të reja fshati në Guci, me male prapa", cnr: "Stare i nove seoske kuće u Gusinju, s planinama u pozadini" },
     width: 2560,
@@ -56,7 +64,7 @@ export const commonsPhotos = sharpest({
     ...commons("Etan J. Tal", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:GusinjeHouses.jpg", "https://creativecommons.org/licenses/by/3.0/"),
   },
   gusinjeHaystacks: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/HayMontenegro.jpg/1280px-HayMontenegro.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/HayMontenegro.jpg/1280px-HayMontenegro.jpg",
     alt: "Traditional conical haystacks with wooden ladders in Gusinje",
     altLocalized: {
       sq: "Mullarë tradicionalë sanë në formë koni me shkallë druri në Guci",
@@ -67,7 +75,7 @@ export const commonsPhotos = sharpest({
     ...commons("Etan J. Tal", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:HayMontenegro.jpg", "https://creativecommons.org/licenses/by/3.0/"),
   },
   gusinjeAerial: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Plav_from_Air.jpg/1280px-Plav_from_Air.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Plav_from_Air.jpg/1280px-Plav_from_Air.jpg",
     alt: "Aerial view of Gusinje (front), Plav and Lake Plav (background) from an aeroplane",
     altLocalized: {
       sq: "Pamje ajrore e Gucisë (përpara), Plavës dhe Liqenit të Plavës (prapa) nga një aeroplan",
@@ -78,7 +86,7 @@ export const commonsPhotos = sharpest({
     ...commons("Albinfo", "Public domain", "https://commons.wikimedia.org/wiki/File:Plav_from_Air.jpg"),
   },
   aliPashaSprings: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Krojet.jpg/1280px-Krojet.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Krojet.jpg/1280px-Krojet.jpg",
     alt: "Calm spring pond reflecting snowy mountains, with the Krojet restaurant building on the shore near Gusinje",
     altLocalized: {
       sq: "Pellg i qetë burimi që pasqyron male me borë, me një ndërtesë restoranti në breg, pranë Gucisë",
@@ -89,7 +97,7 @@ export const commonsPhotos = sharpest({
     ...commons("GjonBala", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Krojet.jpg", "https://creativecommons.org/licenses/by-sa/4.0/"),
   },
   grlja: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Grla%2C_Vuthaj.jpg/1280px-Grla%2C_Vuthaj.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Grla%2C_Vuthaj.jpg/1280px-Grla%2C_Vuthaj.jpg",
     alt: "Grlja waterfall plunging into a deep blue rock pool near Vusanje",
     altLocalized: {
       sq: "Ujëvara e Grlës bie në një pellg shkëmbor blu të thellë pranë Vuthajve",
@@ -100,7 +108,7 @@ export const commonsPhotos = sharpest({
     ...commons("Planeti", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Grla,_Vuthaj.jpg", "https://creativecommons.org/licenses/by-sa/4.0/"),
   },
   blueEye: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Oko_Skakavice_lake%2C_Prokletje_mountain_range%2C_Montenegro.jpg/1280px-Oko_Skakavice_lake%2C_Prokletje_mountain_range%2C_Montenegro.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Oko_Skakavice_lake%2C_Prokletje_mountain_range%2C_Montenegro.jpg/1280px-Oko_Skakavice_lake%2C_Prokletje_mountain_range%2C_Montenegro.jpg",
     alt: "Oko Skakavice spring pool mirroring bare autumn trees",
     altLocalized: { sq: "Burimi Oko Skakavice pasqyron pemë të zhveshura vjeshte", cnr: "Izvor Oko Skakavice u kojem se ogleda golo jesenje drveće" },
     width: 3264,
@@ -113,7 +121,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   skakavacStream: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Prokletije8.jpg/1280px-Prokletije8.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Prokletije8.jpg/1280px-Prokletije8.jpg",
     alt: "Clear mountain stream winding through a green meadow with a grazing cow",
     altLocalized: {
       sq: "Përrua i kthjellët malor që gjarpëron nëpër një livadh të gjelbër me një lopë që kullot",
@@ -124,7 +132,7 @@ export const commonsPhotos = sharpest({
     ...commons("Ivan25", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Prokletije8.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"),
   },
   ropojanaRoad: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Heading_West_%2810470602095%29.jpg/1280px-Heading_West_%2810470602095%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Heading_West_%2810470602095%29.jpg/1280px-Heading_West_%2810470602095%29.jpg",
     alt: "Gravel road leading from Vusanje into the Ropojana valley between towering limestone walls",
     altLocalized: {
       sq: "Rrugë me zhavorr nga Vuthajt drejt luginës së Ropojanës, mes mureve të larta gëlqerore",
@@ -140,7 +148,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   ropojanaHiker: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/PSK_Balkan_na_Prokletijama.jpg/1280px-PSK_Balkan_na_Prokletijama.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/PSK_Balkan_na_Prokletijama.jpg/1280px-PSK_Balkan_na_Prokletijama.jpg",
     alt: "Hiker with a red backpack walking up the wide Ropojana valley",
     altLocalized: {
       sq: "Ecës me çantë të kuqe shpine që ngjitet nëpër luginën e gjerë të Ropojanës",
@@ -156,7 +164,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   ropojanaMeadow: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Peaks_of_the_Balkans_-_234_%2827114594639%29.jpg/1280px-Peaks_of_the_Balkans_-_234_%2827114594639%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Peaks_of_the_Balkans_-_234_%2827114594639%29.jpg/1280px-Peaks_of_the_Balkans_-_234_%2827114594639%29.jpg",
     alt: "Panoramic meadow beneath the jagged west wall of the Ropojana valley",
     altLocalized: {
       sq: "Livadh panoramik nën murin e dhëmbëzuar perëndimor të luginës së Ropojanës",
@@ -172,7 +180,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   ropojanaUpper: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Peaks_of_the_Balkans_-_243_%2827114589989%29.jpg/1280px-Peaks_of_the_Balkans_-_243_%2827114589989%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Peaks_of_the_Balkans_-_243_%2827114589989%29.jpg/1280px-Peaks_of_the_Balkans_-_243_%2827114589989%29.jpg",
     alt: "Upper Ropojana valley with pines and a chain of jagged limestone peaks",
     altLocalized: {
       sq: "Pjesa e sipërme e luginës së Ropojanës me pisha dhe një varg majash gëlqerore të dhëmbëzuara",
@@ -188,7 +196,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   vusanjeVillage: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Peaks_of_the_Balkans_-_226_%2838175752354%29.jpg/1280px-Peaks_of_the_Balkans_-_226_%2838175752354%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Peaks_of_the_Balkans_-_226_%2838175752354%29.jpg/1280px-Peaks_of_the_Balkans_-_226_%2838175752354%29.jpg",
     alt: "Houses of Vusanje with a hazy Prokletije massif behind",
     altLocalized: {
       sq: "Shtëpitë e Vuthajve me masivin e mjegullt të Bjeshkëve të Nemuna prapa",
@@ -204,7 +212,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   vusanjeStoneHouse: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Peaks_of_the_Balkans_-_227_%2827114603179%29.jpg/1280px-Peaks_of_the_Balkans_-_227_%2827114603179%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Peaks_of_the_Balkans_-_227_%2827114603179%29.jpg/1280px-Peaks_of_the_Balkans_-_227_%2827114603179%29.jpg",
     alt: "Old stone farmhouse with a red tractor in Vusanje, peaks rising behind",
     altLocalized: {
       sq: "Shtëpi e vjetër fshati prej guri me një traktor të kuq në Vuthaj, me maja që ngrihen prapa",
@@ -220,7 +228,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   vusanjeGuesthouses: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Vuthaj%2C_Montenegro.jpg/1280px-Vuthaj%2C_Montenegro.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Vuthaj%2C_Montenegro.jpg/1280px-Vuthaj%2C_Montenegro.jpg",
     alt: "Wooden cottages and red-roofed houses on a meadow in Vusanje under steep green mountains",
     altLocalized: {
       sq: "Shtëpiza druri dhe shtëpi me çati të kuqe në një livadh në Vuthaj, nën male të pjerrëta të gjelbra",
@@ -231,7 +239,7 @@ export const commonsPhotos = sharpest({
     ...commons("Serrity", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Vuthaj,_Montenegro.jpg", "https://creativecommons.org/licenses/by-sa/4.0/"),
   },
   vusanjePeaks: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Prokletije1.jpg/1280px-Prokletije1.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Prokletije1.jpg/1280px-Prokletije1.jpg",
     alt: "Clouds over snow-streaked Prokletije peaks seen near Vusanje",
     altLocalized: {
       sq: "Re mbi majat e Bjeshkëve të Nemuna me vija bore, parë pranë Vuthajve",
@@ -242,7 +250,7 @@ export const commonsPhotos = sharpest({
     ...commons("Ivan25", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Prokletije1.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"),
   },
   karanfili: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Karanfili_%28Prokletije%29.jpg/1280px-Karanfili_%28Prokletije%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Karanfili_%28Prokletije%29.jpg/1280px-Karanfili_%28Prokletije%29.jpg",
     alt: "The jagged Karanfili range seen from Talijanka peak",
     altLocalized: { sq: "Vargu i dhëmbëzuar i Karanfilit parë nga maja Talijanka", cnr: "Nazubljeni greben Karanfila viđen s vrha Talijanka" },
     width: 1600,
@@ -255,7 +263,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   karanfilWest: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Peaks_of_the_Balkans_-_178_%2838175763354%29.jpg/1280px-Peaks_of_the_Balkans_-_178_%2838175763354%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Peaks_of_the_Balkans_-_178_%2838175763354%29.jpg/1280px-Peaks_of_the_Balkans_-_178_%2838175763354%29.jpg",
     alt: "Karanfil from the west above rolling green pastures, Forca to the right",
     altLocalized: {
       sq: "Karanfili nga perëndimi mbi kullota të gjelbra kodrinore, me Forcën në të djathtë",
@@ -271,7 +279,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   grbajaUpper: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Peaks_of_the_Balkans_-_164_%2838004410865%29.jpg/1280px-Peaks_of_the_Balkans_-_164_%2838004410865%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Peaks_of_the_Balkans_-_164_%2838004410865%29.jpg/1280px-Peaks_of_the_Balkans_-_164_%2838004410865%29.jpg",
     alt: "Karanfili and other high peaks above the upper Grebaje valley",
     altLocalized: {
       sq: "Karanfili dhe maja të tjera të larta mbi pjesën e sipërme të luginës së Gërbajës",
@@ -287,7 +295,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   grbajaEvening: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Maja_Vukoces_01.jpg/1280px-Maja_Vukoces_01.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Maja_Vukoces_01.jpg/1280px-Maja_Vukoces_01.jpg",
     alt: "Golden evening light on the wall of Maja Vukoces seen from the Grebaje valley",
     altLocalized: {
       sq: "Dritë e artë mbrëmjeje mbi murin e Majës së Vukoçes, parë nga lugina e Gërbajës",
@@ -303,7 +311,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   karanfilWinter: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/WK402_WikipediaWeekendTirana2015_Karanfil_076_%28cropped%29.JPG/1280px-WK402_WikipediaWeekendTirana2015_Karanfil_076_%28cropped%29.JPG",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/WK402_WikipediaWeekendTirana2015_Karanfil_076_%28cropped%29.JPG/1280px-WK402_WikipediaWeekendTirana2015_Karanfil_076_%28cropped%29.JPG",
     alt: "Snow-covered Karanfil ridges in winter seen from the air",
     altLocalized: { sq: "Kreshtat e Karanfilit të mbuluara me borë në dimër, parë nga ajri", cnr: "Snijegom prekriveni grebeni Karanfila zimi, iz vazduha" },
     width: 2846,
@@ -316,7 +324,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   lakePlavLilies: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Nje_liqe_i_bukur_ne_plav.jpg/1280px-Nje_liqe_i_bukur_ne_plav.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Nje_liqe_i_bukur_ne_plav.jpg/1280px-Nje_liqe_i_bukur_ne_plav.jpg",
     alt: "Water lilies and reeds in the clear shallows of Lake Plav beside a wooden jetty",
     altLocalized: {
       sq: "Zambakë uji dhe kallama në cekëtinat e kthjellëta të Liqenit të Plavës pranë një skele druri",
@@ -331,24 +339,8 @@ export const commonsPhotos = sharpest({
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ),
   },
-  lakePlavShore: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Liqeni_i_Plav%C3%ABs_nga_perendimi.jpg",
-    alt: "Lake Plav with the town of Plav and green hills across the water",
-    altLocalized: {
-      sq: "Liqeni i Plavës me qytetin e Plavës dhe kodra të gjelbra përtej ujit",
-      cnr: "Plavsko jezero s gradom Plavom i zelenim brdima preko vode",
-    },
-    width: 1280,
-    height: 720,
-    ...commons(
-      "Ismet Azizi",
-      "CC0",
-      "https://commons.wikimedia.org/wiki/File:Liqeni_i_Plav%C3%ABs_nga_perendimi.jpg",
-      "https://creativecommons.org/publicdomain/zero/1.0/",
-    ),
-  },
   zlaKolataSummit: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Zla_Kolata_summit.jpg/1280px-Zla_Kolata_summit.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Zla_Kolata_summit.jpg/1280px-Zla_Kolata_summit.jpg",
     alt: "360-degree panorama from the summit of Zla Kolata over the Prokletije",
     altLocalized: {
       sq: "Panoramë 360 gradë nga maja e Kollatës së Keqe mbi Bjeshkët e Nemuna",
@@ -359,7 +351,7 @@ export const commonsPhotos = sharpest({
     ...commons("Pavouk", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Zla_Kolata_summit.jpg", "https://creativecommons.org/licenses/by-sa/4.0/"),
   },
   zlaKolataNorthEast: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Zla_Kolata.JPG/1280px-Zla_Kolata.JPG",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Zla_Kolata.JPG/1280px-Zla_Kolata.JPG",
     alt: "The summit of Zla Kolata in the Prokletije, seen from the north-east",
     altLocalized: {
       sq: "Maja e Kollatës së Keqe në Bjeshkët e Nemuna, parë nga verilindja",
@@ -370,7 +362,7 @@ export const commonsPhotos = sharpest({
     ...commons("Pavouk", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Zla_Kolata.JPG", "https://creativecommons.org/licenses/by-sa/4.0/"),
   },
   zlaKolataNorthFace: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/The_North_Face_of_Zla_Kolata_mountain.jpg/1280px-The_North_Face_of_Zla_Kolata_mountain.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/The_North_Face_of_Zla_Kolata_mountain.jpg/1280px-The_North_Face_of_Zla_Kolata_mountain.jpg",
     alt: "The north face of Zla Kolata",
     altLocalized: {
       sq: "Faqja veriore e Kollatës së Keqe",
@@ -386,7 +378,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   lakePlavWide: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Lake_Plav1.JPG/1280px-Lake_Plav1.JPG",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Lake_Plav1.JPG/1280px-Lake_Plav1.JPG",
     alt: "Lake Plav (Plavsko jezero)",
     altLocalized: {
       sq: "Liqeni i Plavës",
@@ -397,7 +389,7 @@ export const commonsPhotos = sharpest({
     ...commons("Chlämens", "Public domain", "https://commons.wikimedia.org/wiki/File:Lake_Plav1.JPG"),
   },
   karanfilWinterAerial: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/WK402_WikipediaWeekendTirana2015_Jezerca-Karanfil_075.JPG/1280px-WK402_WikipediaWeekendTirana2015_Jezerca-Karanfil_075.JPG",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/WK402_WikipediaWeekendTirana2015_Jezerca-Karanfil_075.JPG/1280px-WK402_WikipediaWeekendTirana2015_Jezerca-Karanfil_075.JPG",
     alt: "The central Prokletije from the air in early December, with Jezerca in front and Karanfil behind",
     altLocalized: {
       sq: "Bjeshkët e Nemuna qendrore nga ajri në fillim të dhjetorit, me Jezercën përpara dhe Karanfilin prapa",
@@ -412,19 +404,8 @@ export const commonsPhotos = sharpest({
       "https://creativecommons.org/licenses/by-sa/4.0/",
     ),
   },
-  vusanjeView: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Prokletije3.jpg/1280px-Prokletije3.jpg",
-    alt: "The Prokletije peaks seen near Vusanje",
-    altLocalized: {
-      sq: "Majat e Bjeshkëve të Nemuna parë pranë Vuthajve",
-      cnr: "Vrhovi Prokletija viđeni kod Vusanja",
-    },
-    width: 3264,
-    height: 2448,
-    ...commons("Ivan25", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Prokletije3.jpg", "https://creativecommons.org/licenses/by-sa/3.0/"),
-  },
   grbajaFromTalijanka: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Peaks_of_the_Balkans_-_156_%2838175766684%29.jpg/1280px-Peaks_of_the_Balkans_-_156_%2838175766684%29.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Peaks_of_the_Balkans_-_156_%2838175766684%29.jpg/1280px-Peaks_of_the_Balkans_-_156_%2838175766684%29.jpg",
     alt: "The upper Grbaja valley from the east ridge of Talijanka, with Karanfili's southern summit and the Ropojana pass",
     altLocalized: {
       sq: "Lugina e sipërme e Gërbajës nga kreshta lindore e Talijankës, me majën jugore të Karanfilit dhe qafën e Ropojanës",
@@ -440,7 +421,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   zlaKolataNorthWest: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Zla_Kolata_mountain_from_the_North-West.jpg/1280px-Zla_Kolata_mountain_from_the_North-West.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Zla_Kolata_mountain_from_the_North-West.jpg/1280px-Zla_Kolata_mountain_from_the_North-West.jpg",
     alt: "Zla Kolata seen from the north-west",
     altLocalized: {
       sq: "Kollata e Keqe parë nga veriperëndimi",
@@ -456,7 +437,7 @@ export const commonsPhotos = sharpest({
     ),
   },
   hridskoLake: {
-    src: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Peaks_of_the_Balkans_-_Hridsko_Lake%2C_Montenegro.jpg/1280px-Peaks_of_the_Balkans_-_Hridsko_Lake%2C_Montenegro.jpg",
+    original: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Peaks_of_the_Balkans_-_Hridsko_Lake%2C_Montenegro.jpg/1280px-Peaks_of_the_Balkans_-_Hridsko_Lake%2C_Montenegro.jpg",
     alt: "Hridsko Lake among pines and rocky slopes",
     altLocalized: {
       sq: "Liqeni i Hridit mes pishave dhe shpateve shkëmbore",
@@ -471,4 +452,4 @@ export const commonsPhotos = sharpest({
       "https://creativecommons.org/licenses/by/2.0/",
     ),
   },
-} satisfies Record<string, Photo>);
+});

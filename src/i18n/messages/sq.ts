@@ -650,7 +650,7 @@ export const sq: Messages = {
   },
   credits: {
     title: "Autorët e fotove dhe burimet",
-    intro: "Çdo foto me autorin dhe licencën, të dhënat e hartës dhe çdo burim mbi të cilin mbështetet përmbajtja.",
+    intro: "Çdo foto me autorin dhe licencën, të dhënat e hartës dhe çdo burim mbi të cilin mbështetet përmbajtja. Fotot janë kopje të zvogëluara.",
     photos: "Fotot",
     businessPhotos: "Foto të dhëna nga bizneset",
     usedOn: "Përdorur në",

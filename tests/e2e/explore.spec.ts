@@ -1,6 +1,6 @@
 import type { Locator } from "@playwright/test";
 
-import { expect, pinPoint, test, trackWrites } from "./fixtures";
+import { expect, expectVillagesInView, pinPoint, test, trackWrites } from "./fixtures";
 
 // The 3D map draws with software WebGL on CI runners, where a test that walks
 // through several views can take a minute and a half; these get four times the
@@ -32,6 +32,13 @@ test.describe("Explore: 3D, map and list share the same records", () => {
     await expect(page).toHaveURL(/place=grlja/);
     await panel.getByRole("link", { name: "Open page" }).click();
     await expect(page).toHaveURL(/\/en\/places\/grlja\/$/);
+  });
+
+  test("the opening view has both villages in it, in 3D and laid flat", async ({ page, errors }) => {
+    void errors;
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expectVillagesInView(page, "/en/explore/");
+    await expectVillagesInView(page, "/en/explore/?view=map");
   });
 
   test("full-screen view: the place strip gives each place its own view; previous / next step through them", async ({ page, errors }) => {
@@ -137,6 +144,9 @@ test.describe("Virtual tours", () => {
     const intro = page.getByRole("dialog", { name: "Springs and waterfalls" });
     await expect(intro).toBeVisible();
     await expect(intro.getByText("not a walking or driving route")).toBeVisible();
+    // The map's own tip waits until no tour is open.
+    await expect(page.locator(".maplibregl-map")).toBeVisible();
+    await expect(page.getByText("Drag to move, turn and tilt", { exact: false })).toHaveCount(0);
     // Started from the list below the map: the page comes back up so the whole map is in view.
     await expect
       .poll(() =>

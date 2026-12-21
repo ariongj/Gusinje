@@ -3,7 +3,8 @@ import type { MapIcon } from "@/components/map/icons";
 import type { ArtTone } from "@/components/ui/ArtTile";
 import { businessLegendGroup, getPlace, recordPath } from "@/content";
 import { placeholderPicture } from "@/content/demo";
-import type { Business, Guide, Itinerary, Place, PlaceCategory, Route, RouteType, VirtualTour } from "@/content/types";
+import { commonsPhotos } from "@/content/photos";
+import type { Business, Guide, Itinerary, Photo, Place, PlaceCategory, Route, RouteType, TourTheme, VirtualTour } from "@/content/types";
 import { href, type Locale } from "@/i18n/config";
 import { loc, plural } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
@@ -102,7 +103,7 @@ export function BusinessCard({ business, lang, t, headingLevel }: Common & { bus
 export function RouteCard({ route, lang, t, headingLevel }: Common & { route: Route }) {
   // The photo of the place the route is about (the canyon shows the waterfall, never a guessed trail).
   const place = route.places[0] ?? route.start?.place;
-  const photo = place ? getPlace(place).photos[0] : undefined;
+  const photo = route.photo ?? (place ? getPlace(place).photos[0] : undefined);
   return (
     <RecordCard
       photo={photo}
@@ -143,12 +144,18 @@ export function TipCard({ guide, lang, t, headingLevel }: Common & { guide: Guid
   );
 }
 
+/** A photo of its own for each tour, so cards side by side never repeat one. */
+const TOUR_PHOTO: Record<TourTheme, Photo> = {
+  highlights: commonsPhotos.gusinjeValley,
+  "villages-culture": commonsPhotos.gusinjeHouses,
+  water: commonsPhotos.grlja,
+  mountains: commonsPhotos.karanfilWest,
+};
+
 export function TourCard({ tour, lang, t, headingLevel }: Common & { tour: VirtualTour }) {
-  const first = tour.stops.find((s) => s.ref?.kind === "place" && getPlace(s.ref.slug).photos.length);
-  const photo = first?.ref ? getPlace(first.ref.slug).photos[0] : undefined;
   return (
     <RecordCard
-      photo={photo}
+      photo={TOUR_PHOTO[tour.theme]}
       href={href(lang, recordPath("tour", tour.slug))}
       title={loc(tour.title, lang)}
       kicker={`${t.explore.guidedTour} · ${plural(lang, tour.stops.length, t.explore.stops)}`}

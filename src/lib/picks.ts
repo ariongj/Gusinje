@@ -44,7 +44,7 @@ export function pickPlaces(lang: Locale, t: Messages): PickPlace[] {
         mapHref: `${href(lang, "/explore")}/?place=${p.slug}`,
         bearing: distance < 0.5 ? null : bearing(region.base, p.location!),
         km: distance,
-        photo: photo ? { src: photo.srcSmall ?? photo.src, alt: (lang !== "en" && photo.altLocalized?.[lang]) || photo.alt } : null,
+        photo: photo ? { src: photo.src, alt: (lang !== "en" && photo.altLocalized?.[lang]) || photo.alt } : null,
         icon: placeIcon[p.category],
         tone: tone[p.category] ?? "stone",
       };

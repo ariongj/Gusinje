@@ -142,7 +142,8 @@
   --hint-bottom: calc(var(--inset-bottom, 0px) + 16px);
   --map-controls-right: calc(var(--inset-right, 0px) + 12px);
   --map-notice-left: calc(var(--inset-left, 0px) + 12px);
-  --map-notice-top: 12px;
+  /* Below the "Legend & filters" and "Show the whole valley" buttons. */
+  --map-notice-top: 68px;
 }
 
 @media (max-width: 899.98px) {

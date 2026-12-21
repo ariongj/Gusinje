@@ -51,7 +51,7 @@ export default async function HuntDetailPage({ params }: PageProps<"/[lang]/hunt
       href: href(lang, `/places/${place.slug}`),
       mapHref: `${href(lang, "/explore")}/?place=${place.slug}`,
       location: place.location ? { lat: place.location.lat, lng: place.location.lng } : null,
-      photo: photo ? { src: photo.srcSmall ?? photo.src, alt: (lang !== "en" && photo.altLocalized?.[lang]) || photo.alt } : null,
+      photo: photo ? { src: photo.src, alt: (lang !== "en" && photo.altLocalized?.[lang]) || photo.alt } : null,
     };
   });
   return (

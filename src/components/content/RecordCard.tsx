@@ -42,7 +42,7 @@ export function RecordCard({ href, title, kicker, text, photo, lang, badges, foo
     <article className={cx(styles.card, className)} data-reveal="up">
       <div className={styles.media}>
         {photo ? (
-          <Photo src={photo.srcSmall ?? photo.src} alt={photoAlt(photo, lang)} sizes="(max-width: 700px) 100vw, 380px" position={photo.position} />
+          <Photo src={photo.src} alt={photoAlt(photo, lang)} sizes="(max-width: 700px) 100vw, 380px" position={photo.position} />
         ) : art ? (
           <ArtTile icon={art.icon} tone={art.tone} label={art.label} id={href} />
         ) : (

@@ -7,7 +7,7 @@ import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { ArtTile } from "@/components/ui/ArtTile";
 import { Notice } from "@/components/ui/Notice";
 import { absoluteUrl, brand } from "@/config/brand";
-import { hunts, itineraries, places, routes, tours } from "@/content";
+import { hunts, places, routes, tours } from "@/content";
 import { partners } from "@/content/pages";
 import { sources } from "@/content/sources";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -33,7 +33,7 @@ export default async function PartnersPage({ params }: PageProps<"/[lang]/partne
   const figures: [number, string][] = [
     [places.length, t.nav.places],
     [routes.length, t.footer.hikes],
-    [tours.length + itineraries.length, t.footer.tours],
+    [tours.length, t.footer.tours],
     [hunts.length, t.partners.hunts],
     [locales.length, t.partners.languages],
     [Object.keys(sources).length, t.credits.sourcesTitle],

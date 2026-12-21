@@ -163,7 +163,7 @@
   font: 700 11.5px/1.2 var(--font-text);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--gold-hover);
+  color: var(--gold-deep);
 }
 
 .name {

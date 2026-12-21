@@ -15,7 +15,7 @@ import { StampButton } from "@/components/hunt/StampButton";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Notice } from "@/components/ui/Notice";
 import { PhotoFigure } from "@/components/ui/PhotoFigure";
-import { absoluteUrl, brand } from "@/config/brand";
+import { absoluteUrl, brand, fileUrl } from "@/config/brand";
 import { placeholderPicture } from "@/content/demo";
 import { businessesNear, huntsForPlace, places, routesForPlace, toursForPlace } from "@/content";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -67,7 +67,7 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
     url: absoluteUrl(href(lang, path)),
     inLanguage: lang,
     isAccessibleForFree: undefined,
-    image: lead ? lead.src : undefined,
+    image: lead?.share && fileUrl(lead.share),
     geo: place.location ? { "@type": "GeoCoordinates", latitude: place.location.lat, longitude: place.location.lng } : undefined,
     containedInPlace: { "@type": "Place", name: "Gusinje, Montenegro" },
     publisher: { "@type": "Organization", name: brand.name[lang] },
@@ -172,7 +172,7 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
             {gallery.length > 0 && (
               <section className={detail.gallery} aria-label={t.credits.photos}>
                 {gallery.map((photo) => (
-                  <PhotoFigure key={photo.src} photo={photo} lang={lang} t={t} small sizes="(max-width: 700px) 100vw, 320px" />
+                  <PhotoFigure key={photo.src} photo={photo} lang={lang} t={t} sizes="(max-width: 700px) 100vw, 320px" />
                 ))}
               </section>
             )}

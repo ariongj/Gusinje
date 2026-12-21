@@ -6,6 +6,7 @@ import { SourceList } from "@/components/content/SourceList";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { photoAlt } from "@/components/ui/PhotoFigure";
 import { businesses, places, recordPath } from "@/content";
+import { commonsPhotos } from "@/content/photos";
 import { allSources } from "@/content/sources";
 import type { Photo } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -33,6 +34,8 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credits
     if (!entry.pages.some((p) => p.path === path)) entry.pages.push({ label, path });
     used.set(photo.src, entry);
   };
+  // The site hands out copies of all of these, so each is credited here, on a page of its own or not.
+  for (const photo of Object.values(commonsPhotos)) used.set(photo.src, { photo, pages: [] });
   for (const p of places) for (const photo of p.photos) add(photo, loc(p.name, lang), recordPath("place", p.slug));
   for (const b of businesses) for (const photo of b.photos) add(photo, b.name, recordPath("business", b.slug));
   const all = [...used.values()];
@@ -46,17 +49,19 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credits
         <li key={photo.src} className={styles.item}>
           <PhotoCredit credit={photo.credit} pending={photo.rights === "owner-pending"} t={t} />
           <p className={styles.alt}>{photoAlt(photo, lang)}</p>
-          <p className={styles.used}>
-            {t.credits.usedOn}:{" "}
-            {pages.map((p, i) => (
-              <span key={p.path}>
-                {i > 0 && ", "}
-                <Link href={href(lang, p.path)} className={ui.textLink}>
-                  {p.label}
-                </Link>
-              </span>
-            ))}
-          </p>
+          {pages.length > 0 && (
+            <p className={styles.used}>
+              {t.credits.usedOn}:{" "}
+              {pages.map((p, i) => (
+                <span key={p.path}>
+                  {i > 0 && ", "}
+                  <Link href={href(lang, p.path)} className={ui.textLink}>
+                    {p.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          )}
         </li>
       ))}
     </ul>

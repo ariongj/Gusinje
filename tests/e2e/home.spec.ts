@@ -29,3 +29,22 @@ test("home: the hero's photos name their places; pause, step and the peaks link 
   await expect(fly.first()).toHaveAttribute("href", /\/en\/explore\/\?tour=a-few-hours$/);
   await expect(time.getByRole("link", { name: "See the days" }).first()).toHaveAttribute("href", /\/en\/plan\/itineraries\/a-few-hours\/$/);
 });
+
+test("home: the 3D band shows a photo first, and keeps it when the map can't load", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/");
+  const band = page.getByRole("region", { name: "The whole valley, in three dimensions" });
+  await band.scrollIntoViewIfNeeded();
+  const photo = band.locator("img");
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+  // The map comes with its sources named; without any tiles it bows out instead of showing bare ground.
+  const map = band.locator(".maplibregl-map");
+  const source = band.getByRole("link", { name: "© OpenStreetMap" });
+  await expect(map).toHaveCount(1, { timeout: 20_000 });
+  await expect(source).toHaveCount(1);
+  await expect(map).toHaveCount(0, { timeout: 20_000 });
+  await expect(source).toHaveCount(0);
+  await expect(photo).toBeVisible();
+  await expect(band.getByRole("link", { name: "Open the 3D valley" })).toBeVisible();
+});

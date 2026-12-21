@@ -303,7 +303,8 @@
   padding: 10px 14px;
   border-radius: var(--r-sm);
   border: 1px solid var(--line-4);
-  background: var(--lighter);
+  /* Only the colour: a select's arrow is its background image. */
+  background-color: var(--lighter);
   color: var(--ink);
   font: 400 15px/1.4 var(--font-text);
 }

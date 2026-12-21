@@ -94,7 +94,8 @@ To edit content: change the record, run `npm run check:content`, open a pull req
 
 1. Add a record to `src/content/places.ts` with sources from `sources.ts` (add new sources there).
 2. Photos: only free-licence (Wikimedia Commons) or with written permission — add to `photos.ts`
-   with author, licence, licence URL and file page.
+   with author, licence, licence URL and file page, then run `node scripts/photos.mjs` (it fetches
+   the photo once and makes the site's own copies; it says what it needs).
 3. Give it coordinates with sources to put it on the 3D map; without them it appears in the list only.
 4. Write all three languages; mark translations `unreviewed`.
 
@@ -240,8 +241,9 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
 
 ### Phones, slow connections and no signal
 
-- **Photos** come in the width the screen needs: `src/lib/image-loader.ts` asks Wikimedia Commons
-  for one of its standard thumbnail sizes (500, 960 or 1280 px) instead of always 1280 px.
+- **Photos** come from the site itself, as WebP in the width the screen needs
+  (`src/lib/image-loader.ts`; 330 to 1920 px, made by `scripts/photos.mjs`), and are kept for
+  offline reading once seen.
 - **Fonts**: only the styles in use (upright Fraunces, Manrope) — 163 KB instead of 532 KB.
 - **Prefetching**: only the main navigation and calls to action load ahead; cards, footer,
   breadcrumbs, search and My Trip load when tapped.
@@ -252,8 +254,9 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
   `src/app/apple-icon.png` (regenerate with `node scripts/icons.mjs`).
 - **Offline**: `public/sw.js` keeps the pages a visitor has opened (and the files they need)
   so they work without signal; anything else shows `public/offline.html`, which lists the saved
-  pages. Only this site's public pages are stored — never photos, map tiles or anything typed.
-  Bump `VERSION` in `sw.js` to drop old copies.
+  pages. Only this site's public pages, files and photos are stored — never map tiles or anything
+  typed. Bump `VERSION` in `sw.js` to drop old copies, for example after replacing a photo under the
+  same name.
 - `node scripts/measure.mjs [paths]` reports page weight on a phone profile (`SAVE_DATA=1` for
   data saver).
 

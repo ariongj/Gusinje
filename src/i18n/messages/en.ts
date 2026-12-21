@@ -649,7 +649,7 @@ export const en = {
   },
   credits: {
     title: "Photo credits & sources",
-    intro: "Every photo with its author and licence, the map data, and every source the content rests on.",
+    intro: "Every photo with its author and licence, the map data, and every source the content rests on. The photos are resized copies.",
     photos: "Photos",
     businessPhotos: "Photos supplied by businesses",
     usedOn: "Used on",
