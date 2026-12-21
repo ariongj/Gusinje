@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { cx } from "@/lib/cx";
 import { usePassport } from "@/lib/passport";
 
@@ -13,27 +15,50 @@ function bez(t: number, p: [number, number][]) {
   return [x, y] as const;
 }
 
-const CURVE: [number, number][] = [
-  [22, 104],
-  [110, 10],
-  [180, 150],
-  [292, 44],
+/** The dotted routes, so that hunts side by side don't share one drawing. They keep clear of the compass rose. */
+const CURVES: [number, number][][] = [
+  [
+    [22, 104],
+    [110, 10],
+    [180, 150],
+    [292, 44],
+  ],
+  [
+    [26, 124],
+    [120, 128],
+    [90, 14],
+    [288, 34],
+  ],
+  [
+    [24, 34],
+    [150, 6],
+    [130, 170],
+    [262, 96],
+  ],
+  [
+    [30, 62],
+    [90, 170],
+    [210, 120],
+    [276, 30],
+  ],
 ];
 
 /** A treasure-map sketch of a hunt: a dotted route with an X for each clue, gold once found. */
-export function HuntSketch({ places, className }: { places: readonly string[]; className?: string }) {
+export function HuntSketch({ places, route = 0, className }: { places: readonly string[]; route?: number; className?: string }) {
+  const curve = CURVES[route % CURVES.length];
   const passport = usePassport();
+  const contours = useId();
   const n = places.length;
-  const marks = places.map((slug, i) => ({ slug, found: !!passport.stamps[slug], at: bez(n === 1 ? 0.5 : i / (n - 1), CURVE) }));
-  const path = `M${CURVE[0][0]} ${CURVE[0][1]} C${CURVE[1][0]} ${CURVE[1][1]}, ${CURVE[2][0]} ${CURVE[2][1]}, ${CURVE[3][0]} ${CURVE[3][1]}`;
+  const marks = places.map((slug, i) => ({ slug, found: !!passport.stamps[slug], at: bez(n === 1 ? 0.5 : i / (n - 1), curve) }));
+  const path = `M${curve[0].join(" ")} C${curve.slice(1).map((p) => p.join(" ")).join(", ")}`;
   return (
     <svg className={cx(styles.sketch, className)} viewBox="0 0 320 150" aria-hidden="true">
       <defs>
-        <pattern id="sketch-contours" width="60" height="60" patternUnits="userSpaceOnUse">
-          <path d="M0 30c15-12 30-12 45 0s30 12 45 0M0 52c15-12 30-12 45 0s30 12 45 0M0 8c15-12 30-12 45 0s30 12 45 0" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.18" />
+        <pattern id={contours} width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M0 10c10-8 20-8 30 0s20 8 30 0M0 30c10-8 20-8 30 0s20 8 30 0M0 50c10-8 20-8 30 0s20 8 30 0" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.18" />
         </pattern>
       </defs>
-      <rect width="320" height="150" rx="14" fill="url(#sketch-contours)" />
+      <rect width="320" height="150" rx="14" fill={`url(#${contours})`} />
       <path d={path} fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" opacity="0.7" />
       {marks.map((m, i) => (
         <g key={m.slug} className={cx(styles.mark, m.found && styles.markFound)} style={{ transformOrigin: `${m.at[0]}px ${m.at[1]}px`, animationDelay: `${i * 90}ms` }}>

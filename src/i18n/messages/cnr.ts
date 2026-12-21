@@ -649,6 +649,7 @@ export const cnr: Messages = {
     title: "Vodič koji vaša destinacija može prisvojiti",
     see: "Pogledajte kako radi",
     languages: "Jezika",
+    hunts: "Potrage za blagom",
     contact: "Zanima vas? Pišite na",
     pilot: "Kandidati za pilot",
   },

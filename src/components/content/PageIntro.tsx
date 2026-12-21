@@ -18,7 +18,7 @@ type Props = {
   kicker?: ReactNode;
   lead?: ReactNode;
   photo?: Photo;
-  /** [label, href] pairs; the current page is added automatically. */
+  /** [label, href] pairs for the pages above this one; the title below stands for the page itself. */
   crumbs?: [string, string][];
   /** The colour of what follows the header (the ridge at its foot is drawn in it). Defaults to the page colour. */
   ground?: string;

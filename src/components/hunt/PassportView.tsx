@@ -45,7 +45,7 @@ export function PassportView({ places, hunts, huntsHref }: { places: PassportPla
           <p className={styles.passportProgress} data-testid="passport-progress">
             {fill(t.hunt.passportProgress, { found, total })}
           </p>
-          <p className={styles.muted}>{found === 0 ? t.hunt.firstStamp : t.hunt.passportIntro}</p>
+          {found === 0 && <p className={styles.muted}>{t.hunt.firstStamp}</p>}
           <div className={styles.answerLinks}>
             <Link href={huntsHref} className={styles.linkPrimary}>
               {t.hunt.hunts}

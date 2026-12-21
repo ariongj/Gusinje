@@ -14,7 +14,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 20px clamp(16px, 2.4vw, 32px);
-  margin: 8px 0 0;
+  margin: clamp(28px, 3.4vw, 48px) 0 0;
 }
 
 .figures div {
@@ -91,19 +91,27 @@
 
 .reading {
   display: grid;
-  gap: 32px;
-  max-width: 760px;
+  gap: clamp(32px, 4vw, 56px);
   padding: clamp(24px, 4vw, 56px) 0 clamp(48px, 6vw, 88px);
 }
 
+/* The pilot, with its candidate places beside the text. */
 .pilot {
-  margin: -16px 0 0;
-  padding: 16px 16px 16px 40px;
-  border-radius: var(--r-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px clamp(28px, 5vw, 80px);
+  align-items: center;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: var(--r-xl);
   background: var(--card);
   border: 1px solid var(--line);
+}
+
+.pilot ol {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 0 24px;
   font: 500 15.5px/1.5 var(--font-text);
   color: var(--ink);
 }

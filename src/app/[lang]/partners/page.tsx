@@ -34,7 +34,7 @@ export default async function PartnersPage({ params }: PageProps<"/[lang]/partne
     [places.length, t.nav.places],
     [routes.length, t.footer.hikes],
     [tours.length + itineraries.length, t.footer.tours],
-    [hunts.length, t.hunt.hunts],
+    [hunts.length, t.partners.hunts],
     [locales.length, t.partners.languages],
     [Object.keys(sources).length, t.credits.sourcesTitle],
   ];
@@ -81,14 +81,16 @@ export default async function PartnersPage({ params }: PageProps<"/[lang]/partne
         </section>
 
         <div className={styles.reading}>
-          <Prose sections={partners.sections} lang={lang} t={t} />
-          <Prose sections={partners.pilot} lang={lang} t={t} />
-          <ol className={styles.pilot} aria-label={t.partners.pilot}>
-            {loc(partners.pilotPlaces, lang).map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ol>
-          <Prose sections={partners.running} lang={lang} t={t} />
+          <Prose id="offer" columns sections={partners.sections} lang={lang} t={t} />
+          <div className={styles.pilot}>
+            <Prose id="pilot" sections={partners.pilot} lang={lang} t={t} />
+            <ol aria-label={t.partners.pilot}>
+              {loc(partners.pilotPlaces, lang).map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ol>
+          </div>
+          <Prose id="running" columns sections={partners.running} lang={lang} t={t} />
           <pre className={styles.code} aria-label="Embed">
             {`<iframe src="${embedUrl}" title="${brand.region}" width="100%" height="560" loading="lazy" style="border:0"></iframe>`}
           </pre>

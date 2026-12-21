@@ -349,19 +349,19 @@ export const partners: {
   ],
   pilot: [
     {
-      heading: { en: "Proposed pilot: 5–8 verified locations", sq: "Pilot i propozuar: 5–8 vende të verifikuara", cnr: "Predloženi pilot: 5–8 provjerenih lokacija" },
+      heading: { en: "Proposed pilot: five to eight verified places", sq: "Pilot i propozuar: pesë deri në tetë vende të verifikuara", cnr: "Predloženi pilot: pet do osam provjerenih lokacija" },
       body: {
         en: [
           "Together with local partners, check a small set of places on the ground: exact positions, access, accessibility limits, warnings and seasonal notes, with photos taken with permission. Each would then be marked “checked on site” with the date and the partner responsible.",
-          "Candidate locations are listed below; the final choice would be the partners'.",
+          "These are candidates; the final choice would be the partners'.",
         ],
         sq: [
           "Së bashku me partnerët vendorë, të kontrollohet në terren një grup i vogël vendesh: pozicionet e sakta, qasja, kufizimet e aksesueshmërisë, paralajmërimet dhe shënimet sezonale, me foto të bëra me leje. Secili do të shënohej pastaj “i kontrolluar në vend” me datën dhe partnerin përgjegjës.",
-          "Vendet kandidate renditen më poshtë; zgjedhja përfundimtare do t'u takonte partnerëve.",
+          "Këto janë vende kandidate; zgjedhja përfundimtare do t'u takonte partnerëve.",
         ],
         cnr: [
           "Zajedno s lokalnim partnerima, provjeriti na terenu mali broj mjesta: tačne položaje, pristup, ograničenja pristupačnosti, upozorenja i sezonske napomene, s fotografijama snimljenim uz dozvolu. Svako bi zatim bilo označeno kao „provjereno na licu mjesta” s datumom i odgovornim partnerom.",
-          "Kandidati su navedeni ispod; konačan izbor bio bi na partnerima.",
+          "Ovo su kandidati; konačan izbor bio bi na partnerima.",
         ],
       },
     },
@@ -431,13 +431,13 @@ export const partners: {
       heading: { en: "Measuring use, privately", sq: "Matja e përdorimit, në mënyrë private", cnr: "Mjerenje korišćenja, privatno" },
       body: {
         en: [
-          "Today the site collects no analytics. For a pilot, we propose cookie-free, aggregate statistics only — page views by language and section, QR scans by location — with no personal data, shared with partners in a monthly summary. This would be switched on only with the partners' agreement and a published privacy notice.",
+          "Today the site collects no analytics. A pilot would use cookie-free, aggregate statistics only — page views by language and section, QR scans by location — with no personal data, shared with partners in a monthly summary. This would be switched on only with the partners' agreement and a published privacy notice.",
         ],
         sq: [
-          "Sot faqja nuk mbledh analitikë. Për një pilot, propozojmë vetëm statistika të përgjithshme pa cookies — shikime faqesh sipas gjuhës dhe seksionit, skanime QR sipas vendit — pa të dhëna personale, të ndara me partnerët në një përmbledhje mujore. Kjo do të aktivizohej vetëm me pëlqimin e partnerëve dhe me një njoftim privatësie të publikuar.",
+          "Sot faqja nuk mbledh analitikë. Një pilot do të përdorte vetëm statistika të përgjithshme pa cookies — shikime faqesh sipas gjuhës dhe seksionit, skanime QR sipas vendit — pa të dhëna personale, të ndara me partnerët në një përmbledhje mujore. Kjo do të aktivizohej vetëm me pëlqimin e partnerëve dhe me një njoftim privatësie të publikuar.",
         ],
         cnr: [
-          "Sajt danas ne prikuplja analitiku. Za pilot predlažemo samo zbirnu statistiku bez kolačića — preglede stranica po jeziku i rubrici, skeniranja QR kodova po lokaciji — bez ličnih podataka, s mjesečnim izvještajem za partnere. To bi se uključilo samo uz saglasnost partnera i objavljeno obavještenje o privatnosti.",
+          "Sajt danas ne prikuplja analitiku. Pilot bi koristio samo zbirnu statistiku bez kolačića — preglede stranica po jeziku i rubrici, skeniranja QR kodova po lokaciji — bez ličnih podataka, s mjesečnim izvještajem za partnere. To bi se uključilo samo uz saglasnost partnera i objavljeno obavještenje o privatnosti.",
         ],
       },
     },

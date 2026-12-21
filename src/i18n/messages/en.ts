@@ -643,6 +643,7 @@ export const en = {
     title: "A guide your destination can make its own",
     see: "See it working",
     languages: "Languages",
+    hunts: "Treasure hunts",
     contact: "Interested? Write to",
     pilot: "Candidate places for a pilot",
   },

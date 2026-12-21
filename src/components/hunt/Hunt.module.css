@@ -185,8 +185,8 @@
 
 .huntCards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: clamp(18px, 2vw, 28px);
 }
 
 .huntCard {
@@ -234,11 +234,6 @@
 .huntTagline {
   margin: 0;
   font: 500 14px/1.45 var(--font-text);
-  color: var(--text-soft);
-}
-
-.huntMeta {
-  font: 600 12.5px/1.3 var(--font-text);
   color: var(--text-soft);
 }
 
@@ -440,7 +435,7 @@
 
 .badges {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
   gap: 14px;
   margin: 0;
   padding: 0;
@@ -449,6 +444,7 @@
 
 .badge {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 6px;
   padding: 16px 12px;

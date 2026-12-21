@@ -6,6 +6,18 @@
 .section {
   display: grid;
   gap: 4px;
+  align-content: start;
+}
+
+.columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: clamp(28px, 3.4vw, 48px) clamp(28px, 5vw, 80px);
+}
+
+.columns h2 {
+  margin-bottom: 10px;
+  font-size: clamp(24px, 2.2vw, 30px);
+  line-height: 1.2;
 }
 
 .sources summary {

@@ -11,7 +11,7 @@ import { MAP_ICONS } from "@/components/map/icons";
 import { hunts, places } from "@/content";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
-import { fill, loc } from "@/i18n/localize";
+import { loc } from "@/i18n/localize";
 import { pickPlaces } from "@/lib/picks";
 import { pageMetadata } from "@/lib/seo";
 import ui from "@/styles/ui.module.css";
@@ -50,9 +50,9 @@ export default async function HuntPage({ params }: PageProps<"/[lang]/hunt">) {
               {t.hunt.hunts}
             </h2>
             <div className={styles.huntCards}>
-              {hunts.map((hunt) => (
+              {hunts.map((hunt, i) => (
                 <HuntCard key={hunt.slug} href={href(lang, `/hunt/${hunt.slug}`)} slug={hunt.slug}>
-                  <HuntSketch places={hunt.clues.map((c) => c.place)} />
+                  <HuntSketch places={hunt.clues.map((c) => c.place)} route={i} />
                   <div className={styles.huntCardHead}>
                     <span className={styles.huntIcon} aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -64,7 +64,6 @@ export default async function HuntPage({ params }: PageProps<"/[lang]/hunt">) {
                       <p className={styles.huntTagline}>{loc(hunt.tagline, lang)}</p>
                     </div>
                   </div>
-                  <span className={styles.huntMeta}>{fill(t.hunt.clues, { n: hunt.clues.length })}</span>
                   <HuntProgress places={hunt.clues.map((c) => c.place)} />
                   <span className={styles.huntCta}>{t.hunt.openHunt} →</span>
                 </HuntCard>

@@ -9,6 +9,7 @@ import { getMessages, resolveLocale } from "@/i18n";
 import { formatDate, href } from "@/i18n/config";
 import { fill, loc } from "@/i18n/localize";
 import { pageMetadata } from "@/lib/seo";
+import { cx } from "@/lib/cx";
 import ui from "@/styles/ui.module.css";
 
 import styles from "./services.module.css";
@@ -25,7 +26,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   return (
     <>
       <PageIntro lang={lang} t={t} title={t.services.title} lead={t.services.intro} crumbs={[[t.nav.home, href(lang)]]} />
-      <div className={ui.wrap}>
+      <div className={cx(ui.wrap, ui.afterIntro)}>
         <Notice tone="info">{t.services.note}</Notice>
         <nav className={styles.jump} aria-label={t.services.title}>
           {serviceGroups.map((group) => (

@@ -644,6 +644,7 @@ export const sq: Messages = {
     title: "Një udhëzues që destinacioni juaj mund ta bëjë të vetin",
     see: "Shiheni duke punuar",
     languages: "Gjuhë",
+    hunts: "Gjueti thesari",
     contact: "Ju intereson? Shkruani te",
     pilot: "Vende kandidate për një pilot",
   },

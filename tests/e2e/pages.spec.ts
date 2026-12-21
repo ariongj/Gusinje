@@ -146,10 +146,13 @@ test("accessibility: no serious axe violations on key pages", async ({ page, err
   void errors;
   // Settled colours: entrance fades would be measured half-way through.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/metro-hotel/", "/en/partners/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/"]) {
+  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/metro-hotel/", "/en/partners/", "/en/hunt/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).exclude(".leaflet-container").analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(serious.map((v) => `${path}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target}`)).toEqual([]);
+    // axe only notes repeated ids "for review", yet they give sections the wrong name.
+    const repeated = await page.evaluate(() => [...document.querySelectorAll("[id]")].map((el) => el.id).filter((id, i, all) => all.indexOf(id) !== i));
+    expect(repeated.map((id) => `${path}: #${id}`)).toEqual([]);
   }
 });

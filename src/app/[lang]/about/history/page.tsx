@@ -11,6 +11,7 @@ import { href, type Locale } from "@/i18n/config";
 import { loc } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
 import { pageMetadata } from "@/lib/seo";
+import { cx } from "@/lib/cx";
 import ui from "@/styles/ui.module.css";
 
 import styles from "./history.module.css";
@@ -62,7 +63,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/about/h
       >
         <TranslationNotice status={{ sq: "unreviewed", cnr: "unreviewed" }} lang={lang} t={t} />
       </PageIntro>
-      <div className={ui.wrap}>
+      <div className={cx(ui.wrap, ui.afterIntro)}>
         <Notice tone="info">{t.history.review}</Notice>
 
         <section className={styles.section} aria-labelledby="timeline">
