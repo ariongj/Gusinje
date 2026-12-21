@@ -1,7 +1,8 @@
 /**
- * Regional branding — kept in one place so it can change for a future
- * collaboration (name, wordmark, colours in globals.css) without touching
- * pages. Nothing here may imply an official status or endorsement.
+ * The identity of the site, in one place: whoever takes the concept on changes
+ * the name, wordmark, operator and address here (colours: globals.css). The
+ * names below are working titles. Nothing here may imply an official status or
+ * endorsement that does not exist.
  */
 
 import type { Localized } from "@/content/types";
@@ -17,14 +18,16 @@ export const brand = {
   wordmark: { en: "Valley Guide", sq: "Udhëzuesi i Luginës", cnr: "Vodič kroz dolinu" } satisfies Localized,
   /** Small line under the wordmark. */
   region: "Gusinje · Vusanje · Prokletije",
-  /** Who creates and hosts the site — always disclosed. */
-  creator: {
-    name: "ROSI",
-    /** ROSI's own accommodation website (unchanged by this platform). */
-    website: "https://ariongj.github.io/hotelplav/",
-  },
+  /**
+   * Who runs the site, once someone does: named in the footer and in the
+   * structured data. null = a concept, run by nobody yet. An operator that
+   * also owns a listed business discloses it there (`disclosure` in types.ts).
+   */
+  host: null as { name: string; website: string } | null,
+  /** Where interested destinations can write (shown on /partners). null = no contact shown. */
+  contactEmail: (process.env.NEXT_PUBLIC_CONTACT_EMAIL || null) as string | null,
   /** Public origin, no trailing slash: canonical URLs, sitemap, share links and QR codes. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ariongj.github.io/Gusinje").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://valley-guide.example").replace(/\/+$/, ""),
   /** Base path the static export is served under (GitHub Pages: /<repo>). */
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
   /**

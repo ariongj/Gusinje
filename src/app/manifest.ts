@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: `${base}/`,
     name: brand.name.en,
     short_name: brand.wordmark.en,
-    description: "An independent visitor guide to Gusinje, Vusanje and the Prokletije, created by ROSI.",
+    description: `A visitor guide to ${brand.region.replaceAll(" · ", ", ")}: 3D map, places, treasure hunt and trip planner.`,
     start_url: `${base}/`,
     scope: `${base}/`,
     display: "standalone",

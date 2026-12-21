@@ -204,7 +204,8 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 10px 14px;
 }
 
 /* ---------- chips & badges ---------- */
@@ -241,7 +242,10 @@
   color: #fff;
 }
 
-.badge {
+.badge,
+.badgeGold,
+.badgeWarn,
+.badgeMuted {
   display: inline-flex;
   align-items: center;
   gap: 5px;

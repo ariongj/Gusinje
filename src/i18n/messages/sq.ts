@@ -13,7 +13,7 @@ export const sq: Messages = {
       "Zbuloni luginat e Gucisë dhe të Vuthajve në rrëzë të Bjeshkëve të Nemuna — eksplorojini në 3D, gjeni vende vendore për të fjetur e ngrënë, dhe planifikoni vizitën tuaj.",
     description:
       "Një udhëzues i pavarur për vizitorët e Gucisë, Vuthajve dhe Bjeshkëve të Nemuna në Mal të Zi: luginë në 3D dhe hartë, vende me burime, listime vendore, shtigje, këshilla udhëtimi dhe planifikues udhëtimi.",
-    independent: "Udhëzues i pavarur për vizitorët, i krijuar dhe i mbajtur nga ROSI — nuk është faqe zyrtare turistike.",
+    independent: "Koncept për një udhëzues destinacioni — nuk është faqe zyrtare turistike.",
   },
   nav: {
     main: "Kryesore",
@@ -44,7 +44,7 @@ export const sq: Messages = {
     practical: "Praktike",
     project: "Ky udhëzues",
     aboutPlatform: "Për këtë udhëzues",
-    partners: "Për partnerët turistikë",
+    partners: "Për destinacione dhe partnerë",
     contribute: "Shto ose korrigjo informacion",
     credits: "Autorët e fotove dhe burimet",
     admin: "Paneli editorial",
@@ -54,10 +54,9 @@ export const sq: Messages = {
     itineraries: "Shabllone itineraresh",
     services: "Shërbime të dobishme",
     history: "Historia dhe kultura",
-    creator: "Krijuar dhe mbajtur nga ROSI.",
+    host: "E drejton {name}.",
     notOfficial: "Nuk është faqe zyrtare e ndonjë organizate turistike apo institucioni publik. Asnjë listim nuk paguan për pozicionin e vet.",
     mapData: "Të dhënat e hartës © kontribuuesit e OpenStreetMap. Autorët e fotove përmenden në çdo faqe.",
-    rosiSite: "Faqja e akomodimit të ROSI-t",
   },
   common: {
     gem: "Thesar i fshehur",
@@ -127,7 +126,7 @@ export const sq: Messages = {
       "Editorial team (outdoor safety)": "ekipi editorial (siguria në natyrë)",
       "Editorial team (culture)": "ekipi editorial (kultura)",
       "Editorial team (accessibility)": "ekipi editorial (aksesueshmëria)",
-      "The business (ROSI)": "biznesi (ROSI)",
+      "The business": "biznesi",
     },
     sourceKind: {
       official: "Zyrtar",
@@ -320,8 +319,8 @@ export const sq: Messages = {
     pricesNone: "Këtu nuk publikohen çmime. Pyesni biznesin për çmimet aktuale.",
     officialListings: "Listime zyrtare",
     viewListing: "Shih listimin",
-    disclosureCreator:
-      "Ky biznes i përket ROSI-t, i cili e ka krijuar dhe e mban këtë udhëzues. Renditet me të njëjtat kushte si të tjerët dhe nuk vendoset mbi ta.",
+    disclosureHost:
+      "Ky biznes i përket atij që e drejton këtë udhëzues. Renditet me të njëjtat kushte si të tjerët dhe nuk vendoset mbi ta.",
     partOf: "Pjesë e {name}",
     alsoHere: "Gjithashtu këtu",
     claimed: "I menaxhuar nga biznesi",
@@ -371,7 +370,7 @@ export const sq: Messages = {
     allTypes: "Të gjitha llojet",
     allAreas: "Të gjitha zonat",
     seeOnMap: "Shih listimet në hartë",
-    rosiBadge: "Mbajtësi i këtij udhëzuesi",
+    hostBadge: "Mbajtësi i këtij udhëzuesi",
     unclaimedBadge: "I pamarrë në pronësi",
     selfReportedBadge: "I vetëdeklaruar",
     openDataTitle: "Nga të dhënat e hapura të hartave — e pakontrolluar",
@@ -608,7 +607,7 @@ export const sq: Messages = {
     honesty: [
       "Çdo vend tregon burimet dhe kur u kontrollua për herë të fundit. Faktet që mungojnë mbeten të munguara — asgjë nuk hamendësohet.",
       "Harta 3D ndërtohet nga të dhënat e lartësisë dhe OpenStreetMap; çdo shënjues qëndron në koordinata nga burime të publikuara.",
-      "Listimet janë sipas alfabetit dhe askush nuk paguan për pozicionin. ROSI, që e mban këtë udhëzues, deklarohet në listimet e veta.",
+      "Listimet janë sipas alfabetit dhe askush nuk paguan për pozicionin. Nëse ai që e drejton udhëzuesin zotëron një biznes të listuar, listimi e thotë.",
       "Përkthimet shqip dhe malazisht janë drafte në pritje të shqyrtimit nga redaktorë që i flasin rrjedhshëm.",
     ],
     heroPhotos: "Fotografi të luginës",
@@ -641,11 +640,18 @@ export const sq: Messages = {
     title: "Për rajonin",
     platformTitle: "Për këtë udhëzues",
   },
-  partners: { title: "Për partnerët turistikë" },
+  partners: {
+    title: "Një udhëzues që destinacioni juaj mund ta bëjë të vetin",
+    see: "Shiheni duke punuar",
+    languages: "Gjuhë",
+    contact: "Ju intereson? Shkruani te",
+    pilot: "Vende kandidate për një pilot",
+  },
   credits: {
     title: "Autorët e fotove dhe burimet",
     intro: "Çdo foto me autorin dhe licencën, të dhënat e hartës dhe çdo burim mbi të cilin mbështetet përmbajtja.",
     photos: "Fotot",
+    businessPhotos: "Foto të dhëna nga bizneset",
     usedOn: "Përdorur në",
     mapData: "Të dhënat e hartës",
     sourcesTitle: "Burimet",

@@ -34,8 +34,8 @@ export default function GlobalNotFound() {
               </text>
             ))}
             <g className={styles.needle}>
-              <path d="M100 30l11 70H89z" fill="#b03a2e" />
-              <path d="M100 170l-11-70h22z" fill="#8fa3a2" />
+              <path d="M100 48l10 52H90z" fill="#b03a2e" />
+              <path d="M100 152l-10-52h20z" fill="#8fa3a2" />
             </g>
             <circle cx="100" cy="100" r="7" fill="#fbfaf7" stroke="#0f3b3f" strokeWidth="2.5" />
           </svg>

@@ -13,7 +13,7 @@ export const test = base.extend<{ errors: string[] }>({
     page.on("pageerror", (e) => errors.push(e.message));
     await page.route(/^https?:\/\/(?!localhost)/, (route) => {
       const url = route.request().url();
-      if (/upload\.wikimedia\.org|cf\.bstatic\.com/.test(url)) return route.fulfill({ status: 200, contentType: "image/svg+xml", body: PLACEHOLDER });
+      if (/upload\.wikimedia\.org/.test(url)) return route.fulfill({ status: 200, contentType: "image/svg+xml", body: PLACEHOLDER });
       return route.abort();
     });
     await use(errors);

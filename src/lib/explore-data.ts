@@ -90,7 +90,7 @@ export function businessItem(business: Business, lang: Locale): ExploreItem {
     location: location ? { lat: location.lat, lng: location.lng, precision: location.precision, status: location.status } : undefined,
     hostKey: host ? `business:${host.slug}` : undefined,
     hostName: host?.name,
-    disclosure: business.disclosure === "platform-creator" ? t.directory.rosiBadge : undefined,
+    disclosure: business.disclosure === "platform-host" ? t.directory.hostBadge : undefined,
     openData: business.origin?.kind === "open-data" ? true : undefined,
     demo: business.origin?.kind === "demo" ? true : undefined,
   };

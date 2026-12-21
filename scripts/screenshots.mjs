@@ -16,10 +16,10 @@ const shots = [
   { name: "03-explore-list", path: "/en/explore/?view=list", wait: 1500 },
   { name: "04-place-grlja", path: "/en/places/grlja/", full: true },
   { name: "05-stay-directory", path: "/en/stay/", full: true },
-  { name: "06-listing-hotel-rosi", path: "/en/directory/hotel-rosi/", full: true },
+  { name: "06-treasure-hunt", path: "/en/hunt/waters-of-the-valley/", full: true },
   { name: "07-hike-zla-kolata", path: "/en/hikes/zla-kolata-from-vusanje/", full: true },
   { name: "08-travel-tip-sq", path: "/sq/travel-tips/safety-and-emergencies/", full: true },
-  { name: "09-partners", path: "/en/partners/", full: true },
+  { name: "09-concept", path: "/en/partners/", full: true },
   { name: "10-admin", path: "/en/admin/" },
   { name: "11-explore-phone", path: "/en/explore/", device: "Pixel 7", wait: 20000 },
   { name: "12-home-phone-cnr", path: "/cnr/", device: "Pixel 7" },
@@ -28,14 +28,14 @@ const shots = [
   { name: "18-journey-3d", path: "/en/explore/?tour=weekend-in-the-prokletije", wait: 9000 },
 ];
 
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
+const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined, args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 // ONLY=02,18 retakes just those screenshots.
 const only = process.env.ONLY?.split(",");
 for (const shot of shots.filter((s) => !only || only.some((n) => s.name.startsWith(n)))) {
   const context = await browser.newContext(shot.device ? devices[shot.device] : { viewport: { width: 1366, height: 900 } });
   const page = await context.newPage();
   await page.route(/^https?:\/\/(?!localhost)/, (route) =>
-    /upload\.wikimedia\.org|cf\.bstatic\.com/.test(route.request().url())
+    /upload\.wikimedia\.org/.test(route.request().url())
       ? route.fulfill({ status: 200, contentType: "image/svg+xml", body: PLACEHOLDER })
       : TERRAIN.test(route.request().url())
         ? route.continue()
@@ -66,7 +66,7 @@ if (!only) {
   await context.close();
 }
 await browser.close();
-const noGl = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis", "--disable-gpu"] });
+const noGl = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined, args: ["--disable-webgl", "--disable-3d-apis", "--disable-gpu"] });
 if (!only) {
   const page = await noGl.newPage({ viewport: { width: 1366, height: 900 } });
   await page.route(/^https?:\/\/(?!localhost)/, (route) =>

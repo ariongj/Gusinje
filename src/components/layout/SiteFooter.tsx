@@ -3,6 +3,7 @@ import Link from "next/link";
 import { brand } from "@/config/brand";
 import { href, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n";
+import { fill } from "@/i18n/localize";
 
 import styles from "./SiteFooter.module.css";
 
@@ -68,15 +69,18 @@ export function SiteFooter({ lang }: { lang: Locale }) {
       </div>
       <div className={styles.bottom}>
         <p>
-          {t.footer.creator}{" "}
-          <a href={brand.creator.website} className={styles.inline}>
-            {t.footer.rosiSite}
-          </a>
-          . {t.footer.notOfficial}
+          {brand.host && (
+            <>
+              <a href={brand.host.website} className={styles.inline}>
+                {fill(t.footer.host, { name: brand.host.name })}
+              </a>{" "}
+            </>
+          )}
+          {t.footer.notOfficial}
         </p>
         <p>{t.footer.mapData}</p>
         <p>
-          © {brand.copyrightYear} ROSI ·{" "}
+          © {brand.copyrightYear} {brand.host?.name ?? brand.wordmark[lang]} ·{" "}
           <Link href={href(lang, "/admin")} className={styles.inline} prefetch={false}>
             {t.footer.admin}
           </Link>

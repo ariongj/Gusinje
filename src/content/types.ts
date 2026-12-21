@@ -238,10 +238,10 @@ export type Business = {
   /** Places this business is near or serves. */
   nearby: string[];
   /**
-   * Disclosures shown on the listing, e.g. that the business created this site.
+   * Disclosures shown on the listing, e.g. that the business belongs to whoever runs the guide.
    * A disclosure never changes the listing's order.
    */
-  disclosure?: "platform-creator";
+  disclosure?: "platform-host";
   /** Paid placement — none exist; if ever added it is labelled and kept apart from reviews. */
   sponsored: false;
   /** Whether the owner has claimed the listing through a verified claim. */

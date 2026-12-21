@@ -77,8 +77,8 @@ export function CompassPicker({ places, className }: { places: PickPlace[]; clas
             </text>
           ))}
           <g className={cx(styles.needle, !started && styles.idle)} style={{ transform: `rotate(${angle}deg)`, transitionDuration: spinning ? `${SPIN_MS}ms` : "0ms" }}>
-            <path d="M100 30l11 70H89z" className={styles.north} />
-            <path d="M100 170l-11-70h22z" className={styles.south} />
+            <path d="M100 48l10 52H90z" className={styles.north} />
+            <path d="M100 152l-10-52h20z" className={styles.south} />
           </g>
           <circle cx="100" cy="100" r="7" className={styles.hub} />
         </svg>

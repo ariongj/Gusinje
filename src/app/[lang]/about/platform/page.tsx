@@ -4,7 +4,6 @@ import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
 import { Prose } from "@/components/content/Prose";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
-import { brand } from "@/config/brand";
 import { aboutPlatform } from "@/content/pages";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
@@ -49,9 +48,6 @@ export default async function PlatformPage({ params }: PageProps<"/[lang]/about/
               <Link href={href(lang, "/partners")} className={ui.buttonGhost}>
                 {t.footer.partners}
               </Link>
-              <a href={brand.creator.website} className={ui.buttonGhost}>
-                {t.footer.rosiSite}
-              </a>
             </div>
           </aside>
         </div>

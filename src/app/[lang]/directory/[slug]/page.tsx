@@ -146,7 +146,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/direct
           </p>
         )}
         <div className={ui.chips}>
-          {b.disclosure === "platform-creator" && <span className={ui.badgeGold}>{t.directory.rosiBadge}</span>}
+          {b.disclosure === "platform-host" && <span className={ui.badgeGold}>{t.directory.hostBadge}</span>}
           {b.origin?.kind !== "demo" && (
             <span className={b.claimed ? ui.badge : ui.badgeMuted}>{b.claimed ? t.business.claimed : t.business.unclaimed}</span>
           )}
@@ -163,7 +163,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/direct
       <div className={ui.wrap}>
         <div className={detail.layout}>
           <div className={detail.main}>
-            {b.disclosure === "platform-creator" && <Notice tone="info">{t.business.disclosureCreator}</Notice>}
+            {b.disclosure === "platform-host" && <Notice tone="info">{t.business.disclosureHost}</Notice>}
             {b.origin?.kind === "demo" && (
               <Notice tone="preview" title={t.directory.demoTitle}>
                 <p>{t.directory.demoText}</p>

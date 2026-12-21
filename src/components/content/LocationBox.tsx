@@ -13,7 +13,7 @@ type Props = {
   location: Coordinates | null;
   /** Explorer query for this record, e.g. "place=grlja". */
   exploreQuery: string;
-  /** Shown instead of coordinates, e.g. "At Hotel ROSI". */
+  /** Shown instead of coordinates, e.g. "In the hotel of the same name". */
   hostNote?: string;
 };
 

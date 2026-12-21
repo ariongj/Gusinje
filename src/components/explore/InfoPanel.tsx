@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { TripButton } from "@/components/content/TripButton";
 import { StampButton } from "@/components/hunt/StampButton";
 import { Photo } from "@/components/ui/Photo";
+import { region } from "@/config/region";
 import { useI18n } from "@/i18n/client";
 import { fill } from "@/i18n/localize";
 import { km } from "@/lib/geo";
@@ -28,8 +29,6 @@ type Props = {
   nearby?: ExploreItem[];
   onPick?: (key: string) => void;
 };
-
-const GUSINJE = { lat: 42.56194, lng: 19.83389 };
 
 export { km };
 
@@ -119,8 +118,8 @@ export function InfoPanel({ item, view, webgl, onClose, onShowIn, step, nearby =
       {item.disclosure && <p className={styles.disclosure}>{item.disclosure}</p>}
       {item.hostName && <p className={styles.location}>{fill(t.business.partOf, { name: item.hostName })}</p>}
       <p className={styles.summary}>{item.summary}</p>
-      {location && km(GUSINJE, location) >= 0.5 && (
-        <p className={styles.distance}>{fill(t.explore.fromGusinje, { km: km(GUSINJE, location).toLocaleString(lang === "cnr" ? "sr-Latn" : lang, { maximumFractionDigits: 1 }) })}</p>
+      {location && km(region.base, location) >= 0.5 && (
+        <p className={styles.distance}>{fill(t.explore.fromGusinje, { km: km(region.base, location).toLocaleString(lang === "cnr" ? "sr-Latn" : lang, { maximumFractionDigits: 1 }) })}</p>
       )}
       <p className={styles.location}>
         {location

@@ -32,62 +32,62 @@ export default async function HuntPage({ params }: PageProps<"/[lang]/hunt">) {
       <PageIntro lang={lang} t={t} ground="#f6f0e4" kicker={t.hunt.kicker} title={t.hunt.title} lead={t.hunt.intro} crumbs={[[t.nav.home, href(lang)]]} />
       <div className={styles.expedition}>
         <div className={ui.wrap}>
-        <section className={ui.section} aria-labelledby="how">
-          <h2 id="how" className={ui.h2}>
-            {t.hunt.howTitle}
-          </h2>
-          <ol className={styles.steps}>
-            {t.hunt.how.map((step) => (
-              <li key={step} className={styles.step}>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </section>
+          <section className={ui.section} aria-labelledby="how">
+            <h2 id="how" className={ui.h2}>
+              {t.hunt.howTitle}
+            </h2>
+            <ol className={styles.steps}>
+              {t.hunt.how.map((step) => (
+                <li key={step} className={styles.step}>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </section>
 
-        <section className={ui.section} aria-labelledby="hunts">
-          <h2 id="hunts" className={ui.h2}>
-            {t.hunt.hunts}
-          </h2>
-          <div className={styles.huntCards}>
-            {hunts.map((hunt) => (
-              <HuntCard key={hunt.slug} href={href(lang, `/hunt/${hunt.slug}`)} slug={hunt.slug}>
-                <HuntSketch places={hunt.clues.map((c) => c.place)} />
-                <div className={styles.huntCardHead}>
-                  <span className={styles.huntIcon} aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={MAP_ICONS[hunt.icon]} />
-                    </svg>
-                  </span>
-                  <div>
-                    <h3 className={styles.huntTitle}>{loc(hunt.title, lang)}</h3>
-                    <p className={styles.huntTagline}>{loc(hunt.tagline, lang)}</p>
+          <section className={ui.section} aria-labelledby="hunts">
+            <h2 id="hunts" className={ui.h2}>
+              {t.hunt.hunts}
+            </h2>
+            <div className={styles.huntCards}>
+              {hunts.map((hunt) => (
+                <HuntCard key={hunt.slug} href={href(lang, `/hunt/${hunt.slug}`)} slug={hunt.slug}>
+                  <HuntSketch places={hunt.clues.map((c) => c.place)} />
+                  <div className={styles.huntCardHead}>
+                    <span className={styles.huntIcon} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={MAP_ICONS[hunt.icon]} />
+                      </svg>
+                    </span>
+                    <div>
+                      <h3 className={styles.huntTitle}>{loc(hunt.title, lang)}</h3>
+                      <p className={styles.huntTagline}>{loc(hunt.tagline, lang)}</p>
+                    </div>
                   </div>
-                </div>
-                <span className={styles.huntMeta}>{fill(t.hunt.clues, { n: hunt.clues.length })}</span>
-                <HuntProgress places={hunt.clues.map((c) => c.place)} />
-                <span className={styles.huntCta}>{t.hunt.openHunt} →</span>
-              </HuntCard>
-            ))}
-          </div>
-        </section>
+                  <span className={styles.huntMeta}>{fill(t.hunt.clues, { n: hunt.clues.length })}</span>
+                  <HuntProgress places={hunt.clues.map((c) => c.place)} />
+                  <span className={styles.huntCta}>{t.hunt.openHunt} →</span>
+                </HuntCard>
+              ))}
+            </div>
+          </section>
 
-        <section className={ui.sectionTight} aria-label={t.hunt.pickTitle}>
-          <CompassPicker places={pickPlaces(lang, t)} className={styles.pickerWide} />
-        </section>
+          <section className={ui.sectionTight} aria-label={t.hunt.pickTitle}>
+            <CompassPicker places={pickPlaces(lang, t)} className={styles.pickerWide} />
+          </section>
 
-        <section className={ui.section} aria-labelledby="passport">
-          <h2 id="passport" className={ui.h2}>
-            {t.hunt.passport}
-          </h2>
-          <p className={ui.muted}>{t.hunt.passportIntro}</p>
-          <HuntProgress places={all} large />
-          <div className={ui.actions}>
-            <Link href={href(lang, "/hunt/passport")} className={ui.button}>
-              {t.hunt.myPassport}
-            </Link>
-          </div>
-        </section>
+          <section className={ui.section} aria-labelledby="passport">
+            <h2 id="passport" className={ui.h2}>
+              {t.hunt.passport}
+            </h2>
+            <p className={ui.muted}>{t.hunt.passportIntro}</p>
+            <HuntProgress places={all} large />
+            <div className={ui.actions}>
+              <Link href={href(lang, "/hunt/passport")} className={ui.button}>
+                {t.hunt.myPassport}
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
     </>

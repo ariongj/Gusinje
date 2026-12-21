@@ -1,20 +1,22 @@
-# Gusinje & Vusanje Valley Guide
+# Valley Guide — a concept for a destination platform
 
-An independent, multilingual visitor guide to **Gusinje, Vusanje and the Prokletije** (Montenegro):
-a real-terrain 3D map of the valley with a flat map and a list of the same places, place pages with sources,
-hidden gems further afield, a local directory, useful services (emergency, health, money, buses, guides),
-history and culture, walks and hikes, travel tips, virtual tours, journeys flown on the map and a
-personal trip planner.
+A complete, multilingual visitor guide for a small destination, shown here with one real region as
+its example: **Gusinje, Vusanje and the Prokletije** (Montenegro). A real-terrain 3D map that also
+lies flat or reads as a list, place pages with sources, a treasure hunt with a hot-or-cold compass
+and an explorer's passport, narrated tours and trip plans flown over the map, a trip planner, a
+local directory, walks, travel tips, useful services, history and culture. English, Albanian and
+Montenegrin.
 
-Created and hosted by **ROSI**. It is not an official tourism website and is not endorsed by any
-tourism organisation or public body. ROSI's own accommodation website (with its booking links) is
-separate and unchanged: <https://ariongj.github.io/hotelplav/>.
+It carries no operator's brand. The name is a working title; the name, operator, contact, colours
+and region are set in `src/config/` and `src/app/globals.css` — see
+**[docs/HANDOVER.md](docs/HANDOVER.md)** for how to make it yours, what is included and whose rights
+apply. It is not an official tourism website and no tourism organisation or public body has
+commissioned or endorsed it.
 
-> **Status:** preview. Content has been checked against published sources but not on the ground,
-> Albanian and Montenegrin are unreviewed drafts, and reviews/submissions run in preview mode
-> (nothing is sent or stored). See [docs/LAUNCH.md](docs/LAUNCH.md).
-> A preview is published at <https://ariongj.github.io/Gusinje/> — hidden from search engines
-> (`noindex`) and not announced.
+> **Status:** a working concept. The content was checked against published sources but not on the
+> ground, the Albanian and Montenegrin texts are unreviewed drafts, the preview shows labelled demo
+> listings, and reviews and submissions run in preview mode (nothing is sent or stored).
+> [docs/LAUNCH.md](docs/LAUNCH.md) lists what a public launch still needs.
 
 ## Quick start
 
@@ -52,6 +54,7 @@ src/
   content/             the content model — one record per place, listing, route, tour, guide,
                        itinerary, service; history.ts (timeline, culture); sources.ts;
                        photos.ts (credits and rights); pages.ts (long text)
+  config/              brand.ts (name, operator, contact, address), region.ts (map settings), nav.ts
   i18n/                languages, UI strings (messages/en|sq|cnr.ts), helpers
   components/
     explore/           Explorer (3D + map + list), legend, info panel, place strip; Leaflet fallback map
@@ -62,7 +65,8 @@ src/
     contribute/ admin/ search/ layout/ ui/
   lib/                 trip store (localStorage), SEO/JSON-LD, search index, explorer data
 backend/               Phase 3 schema (Supabase/Postgres + RLS) and its tests — not deployed
-docs/PLAN.md           audit of the original project, plan, sitemap, data model, phases
+docs/HANDOVER.md       make it your own; what is included and whose rights apply
+docs/PLAN.md           sitemap, data model, phases, backend options
 docs/LAUNCH.md         what must happen before a public launch
 tests/                 content integrity + end-to-end tests
 ```
@@ -80,8 +84,8 @@ map, the lists, the detail pages, search, the sitemap and the planner all read t
   pages say "Not yet verified" — nothing is guessed.
 - **Routes** show every figure with the source that reported it, have no GPS tracks, and stay
   "awaiting verification" until checked with a guide or the park.
-- **Listings** label each feature self-reported or verified; ROSI's listings disclose that ROSI
-  hosts the site; all listings are A–Z; `sponsored` is always `false`.
+- **Listings** label each feature self-reported or verified; a listing that belongs to whoever runs
+  the guide says so (`disclosure`); all listings are A–Z; `sponsored` is always `false`.
 - **Text** is stored per language; Albanian and Montenegrin are marked unreviewed.
 
 To edit content: change the record, run `npm run check:content`, open a pull request.
@@ -136,7 +140,7 @@ times of day — a wooden guest house, a stone kula, a katun with sheep and hays
 terrace, coffee with a view, a hiker at a red-and-white trail mark, a waterfall, a lake, food from
 above. They're credited as "Illustration made for this guide", never as photos.
 
-**Phones**: a tab bar at the bottom (Home, Map, Stay, Eat, My trip); on Explore the title folds away,
+**Phones**: a tab bar at the bottom (Home, Map, Hunt, Stay, My trip); on Explore the title folds away,
 quick filters sit above the map (Everything, Town & villages, Springs & waterfalls …), the place card
 is a sheet and the strip stays above the tab bar.
 
@@ -261,7 +265,7 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
 
 ### Environment variables
 
-See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BASE_PATH` (GitHub Pages: `/<repo>`),
+See `.env.example`: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` (shown on the concept page when set), `NEXT_PUBLIC_BASE_PATH` (GitHub Pages: `/<repo>`),
 `NEXT_PUBLIC_NOINDEX`, `NEXT_PUBLIC_MAP_STYLE` (base map style URL, default OpenFreeMap "liberty"),
 `NEXT_PUBLIC_MAP_TERRAIN` (terrain tiles, default Mapzen terrarium on AWS), and for the no-WebGL
 fallback `NEXT_PUBLIC_MAP_TILES`, `NEXT_PUBLIC_MAP_ATTRIBUTION`.

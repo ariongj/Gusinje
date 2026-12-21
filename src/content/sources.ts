@@ -8,6 +8,8 @@
  * source, confirm the cited fact and update `accessed` (see docs/LAUNCH.md).
  */
 
+import { brand } from "@/config/brand";
+
 import type { Source } from "./types";
 
 const OCT_2026 = "2026-10-10";
@@ -247,22 +249,6 @@ const list: Source[] = [
     title: "Around the Skakavica (Oko Skakavice)",
     publisher: "Turistička organizacija Gusinje (togusinje.org)",
     url: "https://togusinje.org/en/post_type_offer/around-the-grasshopper/",
-    kind: "official",
-    accessed: OCT_2026,
-  },
-  {
-    id: "togusinje-hotel-rosi",
-    title: "Hotel Rosi",
-    publisher: "Turistička organizacija Gusinje (togusinje.org)",
-    url: "https://togusinje.org/post_type_hotels/hotel-rosi/",
-    kind: "official",
-    accessed: OCT_2026,
-  },
-  {
-    id: "togusinje-katun-rosi",
-    title: "Eko Katun Rosi – Old Tower",
-    publisher: "Turistička organizacija Gusinje (togusinje.org)",
-    url: "https://togusinje.org/post_type_hotels/eko-katun-rosi-old-tower/",
     kind: "official",
     accessed: OCT_2026,
   },
@@ -542,32 +528,6 @@ const list: Source[] = [
     accessed: OCT_2026,
   },
 
-  /* --------------------------------------------------------- business */
-  {
-    id: "rosi-website",
-    title: "Hotel & Eko Katun ROSI — website",
-    publisher: "ROSI (the host of this guide)",
-    url: "https://ariongj.github.io/hotelplav/",
-    kind: "business",
-    accessed: OCT_2026,
-  },
-  {
-    id: "booking-katun-rosi",
-    title: "Ethno Katun ROSI Agrotourism",
-    publisher: "Booking.com listing (supplied by the property)",
-    url: "https://www.booking.com/hotel/me/ethno-katun-rosi-agrotourism.html",
-    kind: "business",
-    accessed: OCT_2026,
-  },
-  {
-    id: "booking-hotel-rosi",
-    title: "Hotel Rosi",
-    publisher: "Booking.com listing (supplied by the property)",
-    url: "https://www.booking.com/hotel/me/rosi-gusinje.html",
-    kind: "business",
-    accessed: OCT_2026,
-  },
-
   /* ----------------------------------------- services (October 2026) */
   { id: "ekip-numbers", title: "Important numbers (emergency services)", publisher: "EKIP — Agency for Electronic Communications and Postal Services", url: "https://ekip.me/important-numbers", kind: "official", accessed: OCT_2026 },
   { id: "gov-112", title: "Day of the single European emergency number 112", publisher: "Government of Montenegro (gov.me)", url: "https://www.gov.me/clanak/dan-jedinstvenog-evropskog-broja-za-pozive-u-hitnim-situacijama-112", kind: "official", accessed: OCT_2026 },
@@ -575,7 +535,7 @@ const list: Source[] = [
     id: "demo-content",
     title: "Demo content — invented to show how the guide works (preview only)",
     publisher: "Valley Guide",
-    url: "https://ariongj.github.io/Gusinje/",
+    url: `${brand.url}/`,
     kind: "reference",
     accessed: OCT_2026,
   },

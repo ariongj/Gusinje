@@ -151,15 +151,15 @@ export const guides: Guide[] = [
         body: {
           en: [
             "The directory has just started and does not yet list every place to stay. Listings are shown A–Z. Each says whether its details were supplied by the business or checked independently.",
-            "This guide is created by ROSI, which runs two of the listed places; they are marked as such and are not ranked above others. The Gusinje Tourism Organisation publishes its own list of accommodation.",
+            "Nobody pays for position. The Gusinje Tourism Organisation publishes its own list of accommodation.",
           ],
           sq: [
             "Drejtoria sapo ka nisur dhe nuk i rendit ende të gjitha vendet ku mund të qëndroni. Listimet shfaqen sipas alfabetit. Secili tregon nëse të dhënat i ka dhënë biznesi apo janë kontrolluar në mënyrë të pavarur.",
-            "Ky udhëzues krijohet nga ROSI, që drejton dy nga vendet e listuara; ato janë të shënuara si të tilla dhe nuk renditen mbi të tjerët. Organizata Turistike e Gucisë publikon listën e vet të akomodimit.",
+            "Askush nuk paguan për pozicionin. Organizata Turistike e Gucisë publikon listën e vet të akomodimit.",
           ],
           cnr: [
             "Imenik je tek počeo i još ne navodi sva mjesta za boravak. Oglasi su poređani abecedno. Svaki navodi da li je podatke dao sam objekat ili su nezavisno provjereni.",
-            "Ovaj vodič pravi ROSI, koji vodi dva navedena objekta; oni su tako i označeni i nijesu rangirani iznad drugih. Turistička organizacija Gusinje objavljuje sopstveni spisak smještaja.",
+            "Niko ne plaća poziciju. Turistička organizacija Gusinje objavljuje sopstveni spisak smještaja.",
           ],
         },
         sources: ["togusinje-hotels"],
@@ -216,18 +216,18 @@ export const guides: Guide[] = [
         body: {
           en: [
             "Mountain weather changes quickly at any time of year: bring warm layers and a waterproof jacket, sturdy shoes for paths, sun protection and water.",
-            "Some local businesses report that they take cash only, so carry enough euros.",
+            "Carry some euros in cash: not every small place takes cards.",
           ],
           sq: [
             "Moti në mal ndryshon shpejt në çdo stinë: merrni rroba të ngrohta në shtresa dhe xhaketë kundër shiut, këpucë të forta për shtigje, mbrojtje nga dielli dhe ujë.",
-            "Disa biznese vendore raportojnë se pranojnë vetëm para në dorë, prandaj mbani mjaftueshëm euro.",
+            "Mbani me vete disa euro në dorë: jo çdo vend i vogël pranon kartë.",
           ],
           cnr: [
             "Vrijeme u planini se brzo mijenja u svako doba godine: ponesite toplu slojevitu odjeću i vodootpornu jaknu, čvrstu obuću za staze, zaštitu od sunca i vodu.",
-            "Neki lokalni objekti navode da primaju samo gotovinu, pa ponesite dovoljno eura.",
+            "Ponesite nešto eura u gotovini: ne prima svako manje mjesto kartice.",
           ],
         },
-        sources: ["rosi-website"],
+        sources: [],
         status: "needs-local-review",
       },
     ],

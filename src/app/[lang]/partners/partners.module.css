@@ -1,3 +1,101 @@
+.contact {
+  margin: 0;
+  font: 500 16px/1.5 var(--font-text);
+  color: var(--ink);
+}
+
+.contact a {
+  font-weight: 700;
+  color: var(--teal-2);
+}
+
+/* What is in it, counted from the content. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 20px clamp(16px, 2.4vw, 32px);
+  margin: 8px 0 0;
+}
+
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 2px solid var(--gold);
+}
+
+.figures dt {
+  font: 600 14px/1.35 var(--font-text);
+  color: var(--text-soft);
+}
+
+.figures dd {
+  margin: 0;
+  font: 500 clamp(34px, 4vw, 52px) / 1 var(--font-display);
+  color: var(--ink);
+}
+
+/* The working parts, each a way in. */
+.parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: clamp(28px, 3vw, 44px) clamp(18px, 2vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part {
+  position: relative;
+}
+
+.picture {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  transition: box-shadow 0.25s var(--ease-soft);
+}
+
+.part:hover .picture {
+  box-shadow: var(--shadow-lift);
+}
+
+.part:focus-within .picture {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.partTitle {
+  margin: 16px 0 6px;
+  font: 500 24px/1.2 var(--font-display);
+  color: var(--ink);
+}
+
+.partTitle a {
+  color: inherit;
+}
+
+/* The title's link covers the whole part. */
+.partTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.partText {
+  margin: 0;
+  font: 400 15.5px/1.6 var(--font-text);
+  color: var(--text);
+}
+
+.reading {
+  display: grid;
+  gap: 32px;
+  max-width: 760px;
+  padding: clamp(24px, 4vw, 56px) 0 clamp(48px, 6vw, 88px);
+}
+
 .pilot {
   margin: -16px 0 0;
   padding: 16px 16px 16px 40px;

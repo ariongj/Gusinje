@@ -40,7 +40,7 @@ for (const [name, id] of Object.entries(users)) {
   const role = name === "mod" ? "moderator" : name === "editor" ? "editor" : name === "owner" ? "business_owner" : "visitor";
   await db.query("insert into public.profiles (id, display_name, role) values ($1, $2, $3)", [id, name, role]);
 }
-await db.query("insert into public.business_owners (user_id, business_slug, verified_by, method) values ($1, 'hotel-rosi', $2, 'phone_callback')", [users.owner, users.editor]);
+await db.query("insert into public.business_owners (user_id, business_slug, verified_by, method) values ($1, 'example-hotel', $2, 'phone_callback')", [users.owner, users.editor]);
 
 /** Run SQL as a user (or anonymously), inside a transaction, like a PostgREST request. */
 async function as(user, sql, params = []) {
@@ -68,12 +68,12 @@ const review = (target, rating = 4) =>
   ]);
 
 console.log("Reviews");
-const { rows } = await review("hotel-rosi", 5);
+const { rows } = await review("example-hotel", 5);
 const reviewId = rows[0].id;
 ok("a signed-in visitor can write a review (pending)");
 check("pending reviews are hidden from the public", (await as(null, "select count(*)::int as n from public.reviews")).rows[0].n === 0);
 check("the author sees their own pending review", (await as("alice", "select count(*)::int as n from public.reviews")).rows[0].n === 1);
-await expectError("one review per visitor per listing", () => review("hotel-rosi"));
+await expectError("one review per visitor per listing", () => review("example-hotel"));
 await expectError("a visitor cannot self-publish", () =>
   as("bob", "insert into public.reviews (target_kind, target_slug, author_id, rating, body, visit_month, status) values ('place','grlja',$1,5,$2,date '2026-08-01','published')", [
     users.bob,
@@ -100,15 +100,15 @@ await expectError("the business owner cannot edit it", async () => {
 });
 
 console.log("Business responses");
-await as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'hotel-rosi', $2, 'Thank you for staying with us!')", [reviewId, users.owner]);
+await as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'example-hotel', $2, 'Thank you for staying with us!')", [reviewId, users.owner]);
 ok("a verified owner can reply to a review of their listing");
-const other = (await review("eko-katun-rosi")).rows[0].id;
+const other = (await review("example-cabins")).rows[0].id;
 await as("mod", "update public.reviews set status = 'published' where id = $1", [other]);
 await expectError("an owner cannot reply about a listing they don't own", () =>
-  as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'eko-katun-rosi', $2, 'Thanks a lot!')", [other, users.owner]),
+  as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'example-cabins', $2, 'Thanks a lot!')", [other, users.owner]),
 );
 await expectError("an owner cannot attach a reply to another listing's review by naming their own", () =>
-  as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'hotel-rosi', $2, 'Thanks a lot!')", [other, users.owner]),
+  as("owner", "insert into public.review_responses (review_id, business_slug, author_id, body) values ($1, 'example-hotel', $2, 'Thanks a lot!')", [other, users.owner]),
 );
 
 console.log("Author edits and removal");

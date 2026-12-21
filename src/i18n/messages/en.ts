@@ -12,7 +12,7 @@ export const en = {
     tagline: "Discover the valleys of Gusinje and Vusanje at the foot of the Prokletije — explore them in 3D, find local places to stay and eat, and plan your visit.",
     description:
       "An independent visitor guide to Gusinje, Vusanje and the Prokletije in Montenegro: a 3D valley and map, places with sources, local listings, walks, travel tips and a trip planner.",
-    independent: "Independent visitor guide created and hosted by ROSI — not an official tourism website.",
+    independent: "A concept for a destination guide — not an official tourism website.",
   },
   nav: {
     main: "Main",
@@ -43,7 +43,7 @@ export const en = {
     practical: "Practical",
     project: "This guide",
     aboutPlatform: "About this guide",
-    partners: "For tourism partners",
+    partners: "For destinations & partners",
     contribute: "Add or correct information",
     credits: "Photo credits & sources",
     admin: "Editorial dashboard",
@@ -53,10 +53,9 @@ export const en = {
     itineraries: "Itinerary templates",
     services: "Useful services",
     history: "History & culture",
-    creator: "Created and hosted by ROSI.",
+    host: "Run by {name}.",
     notOfficial: "Not an official site of any tourism organisation or public body. No listing pays for its position.",
     mapData: "Map data © OpenStreetMap contributors. Photos credited on each page.",
-    rosiSite: "ROSI's accommodation website",
   },
   common: {
     gem: "Hidden gem",
@@ -126,7 +125,7 @@ export const en = {
       "Editorial team (outdoor safety)": "the editorial team (outdoor safety)",
       "Editorial team (culture)": "the editorial team (culture)",
       "Editorial team (accessibility)": "the editorial team (accessibility)",
-      "The business (ROSI)": "the business (ROSI)",
+      "The business": "the business",
     },
     sourceKind: {
       official: "Official",
@@ -319,8 +318,8 @@ export const en = {
     pricesNone: "No prices are published here. Ask the business for current prices.",
     officialListings: "Official listings",
     viewListing: "View listing",
-    disclosureCreator:
-      "This business belongs to ROSI, which created and hosts this guide. It is listed on the same terms as others and is not ranked above them.",
+    disclosureHost:
+      "This business belongs to whoever runs this guide. It is listed on the same terms as others and is not ranked above them.",
     partOf: "Part of {name}",
     alsoHere: "Also here",
     claimed: "Managed by the business",
@@ -370,7 +369,7 @@ export const en = {
     allTypes: "All types",
     allAreas: "All areas",
     seeOnMap: "See listings on the map",
-    rosiBadge: "Host of this guide",
+    hostBadge: "Host of this guide",
     unclaimedBadge: "Unclaimed",
     selfReportedBadge: "Self-reported",
     openDataTitle: "From open map data — not checked",
@@ -607,7 +606,7 @@ export const en = {
     honesty: [
       "Every place shows its sources and when it was last checked. Missing facts stay missing — nothing is guessed.",
       "The 3D map is built from elevation data and OpenStreetMap; every marker sits at coordinates from published sources.",
-      "Listings are A–Z and nobody pays for position. ROSI, which hosts this guide, is disclosed on its own listings.",
+      "Listings are A–Z and nobody pays for position. If whoever runs the guide owns a listed business, that listing says so.",
       "Albanian and Montenegrin translations are drafts awaiting review by fluent editors.",
     ],
     heroPhotos: "Photos of the valley",
@@ -640,11 +639,18 @@ export const en = {
     title: "About the Region",
     platformTitle: "About this guide",
   },
-  partners: { title: "For tourism partners" },
+  partners: {
+    title: "A guide your destination can make its own",
+    see: "See it working",
+    languages: "Languages",
+    contact: "Interested? Write to",
+    pilot: "Candidate places for a pilot",
+  },
   credits: {
     title: "Photo credits & sources",
     intro: "Every photo with its author and licence, the map data, and every source the content rests on.",
     photos: "Photos",
+    businessPhotos: "Photos supplied by businesses",
     usedOn: "Used on",
     mapData: "Map data",
     sourcesTitle: "Sources",

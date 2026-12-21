@@ -1,17 +1,18 @@
 # Launch readiness
 
-Status on 10 October 2026: **not ready for public launch.** The platform works
-end to end as a preview, but its content has only been checked against
-published sources, translations are unreviewed, and no backend or partnership
-exists. A `noindex` preview is published on GitHub Pages
-(<https://ariongj.github.io/Gusinje/>, approved by the owner on 10 October 2026);
-it has not been announced or submitted anywhere.
+Status on 21 December 2026: **a working concept, not ready for public launch.** The platform works
+end to end, but its content has only been checked against published sources, the translations are
+unreviewed, nobody runs it, and no backend or partnership exists. A `noindex` preview with labelled
+demo listings is published on GitHub Pages; it has not been announced or submitted anywhere. This
+list is for whoever takes the concept on; see also [HANDOVER.md](HANDOVER.md).
 
 ## What works now
 
-- Language-prefixed static site (English, Albanian, Montenegrin) — about 220 pages.
+- Language-prefixed static site (English, Albanian, Montenegrin) — about 380 pages.
 - Explore: real-terrain 3D map (elevation data + OpenStreetMap) that also lies flat as a map, plus a list, on the same records, filters, legend, deep links, four themed virtual tours and four journeys (the trip plans flown stop by stop), map/photo fallback without WebGL.
-- 18 place pages (10 on the map; 7 marked as hidden gems further afield), 11 listings, 6 walk/hike pages, 9 travel guides, 4 itinerary templates, 4 tours and 129 cited sources — each page with sources, check dates, share link and QR code.
+- 18 place pages (10 on the map; 7 marked as hidden gems further afield), 57 listings (50 of them from open map data, marked "not checked"), 6 walk/hike pages, 9 travel guides, 4 itinerary templates, 4 tours and over 100 cited sources — each page with sources, check dates, share link and QR code.
+- Treasure hunt: 4 hunts with 18 clues, a hot-or-cold compass, stamps on site or by hand, an explorer's passport with badges, and "Spin the compass" to pick a place.
+- The concept page (`/partners`): what is in it, its working parts, what is left, a pilot.
 - Useful services (13 entries: emergency numbers, mountain rescue, police, tourist office, national park, health, pharmacy, hospital, cash, buses, guides) and a history & culture page (timeline of 7 periods, 6 culture notes).
 - My Trip planner (local only), search across languages, editorial dashboard.
 - Reviews, submissions, claims, corrections and moderation **in preview mode** (nothing is sent or stored); backend schema ready and tested.
@@ -44,11 +45,11 @@ it has not been announced or submitted anywhere.
 
 - [ ] A fluent Albanian editor reviews `src/i18n/messages/sq.ts` and all `sq` content fields; then set `meta.status` and each record's `translations.sq` to `"reviewed"`.
 - [ ] Same for Montenegrin (`cnr.ts`, `cnr` fields).
-- [ ] Decide the Albanian/Montenegrin names you want for the guide itself (`src/config/brand.ts`).
+- [ ] Decide the guide's own name in each language (`src/config/brand.ts`); today's are working titles.
 
 ### Listings and media
 
-- [ ] ROSI: confirm details (name variant, phone per property, WhatsApp yes/no, hours) and send **original photo files with written permission**; move them into `public/` and stop hot-linking Booking.com.
+- [ ] No listing carries a phone number, email or photos yet: they come from the businesses, when they claim theirs. The fields for them (calls, email enquiries, booking links, opening hours, features) are built.
 - [ ] Other listings come from the Gusinje Tourism Organisation's public pages (name and type only). Invite each business to claim and complete its listing — or remove listings a business does not want.
 - [ ] Decide whether to list restaurants shown only on the tourism organisation's index page (Restaurant-Guest House "Grlja", MountainView Resort, Restaurant „Napolis") — they were not added because no individual listing page was found.
 - [ ] Add licensed mountain guides only after checking their licences.
@@ -56,24 +57,23 @@ it has not been announced or submitted anywhere.
 ### Approvals and services (yours to decide)
 
 - [x] **Preview deployment** on GitHub Pages with `noindex` (manual workflow only).
+- [ ] **An operator**: set the name, operator, contact, colours and domain (see HANDOVER.md).
 - [ ] **Public launch**: domain, and when to drop `noindex` (remove `NEXT_PUBLIC_NOINDEX` from `pages.yml`).
 - [ ] **Map services**: the 3D map uses free, keyless public services — OpenFreeMap (base map, OpenStreetMap data) and Mapzen terrain tiles on AWS Open Data. Both are fine for a pilot; for heavy public traffic, review their terms or pick a provider (`NEXT_PUBLIC_MAP_STYLE`, `NEXT_PUBLIC_MAP_TERRAIN`). The no-WebGL fallback still uses OpenStreetMap's tile servers (`NEXT_PUBLIC_MAP_TILES`).
 - [ ] **Backend** for reviews, submissions and enquiries (see `backend/README.md`): approve a provider, create the account, appoint moderators.
 - [ ] **Treasure hunt**: have a native speaker review the clues in Albanian and Montenegrin (`src/content/hunts.ts`); decide whether the hidden-gem lakes get verified positions so they can be stamped on site.
 - [ ] **Privacy notice and moderation policy**: publish final versions with a named data controller.
 - [ ] **Analytics**: none today. If wanted, a cookie-free, aggregate tool — only with a published notice.
-- [ ] **Partnership**: any approach to the Gusinje Tourism Organisation or the national park, any use of their logos, sponsorship or data sharing — all still proposals.
+- [ ] **Partnership**: any approach to a tourism organisation or the national park, any use of their logos or photos, sponsorship or data sharing needs their written agreement. None has been approached.
 - [ ] **Demo content off at launch**: the preview builds with `NEXT_PUBLIC_DEMO=true` (`.github/workflows/pages.yml`) — 18 invented listings, example events, the "taste" and "what's on" sections and illustration placeholders, all labelled "Demo". Remove that line before any public launch; a build without it contains none of the demo content (checked by the content tests). Replace demo listings with real businesses as they join.
 - [ ] **Food and culture texts** (home "A taste of the valley", demo only for now): have a local editor check the descriptions of flija, burek and pite, trout, cheese, kajmak and honey before they appear outside the demo.
 - [ ] **Businesses from open map data** (50 listings, `src/content/openData.ts`): imported from Overture Maps on 10 October 2026 — name, type, position and own website/Facebook only, all marked "not checked". Before launch: check each one (open? right place? right type?), remove what's closed or wrong, and invite the rest to claim their listing. Positions shared by several records were dropped (31 listings have no pin).
 - [ ] **Photo quality**: Commons photos are now served up to 1920/3840 px where the original allows (`src/lib/image-loader.ts`, `photos.ts`). Several originals are small (Vuthaj 1440 px, Karanfili 1600 px, Krojet 1440 px) — replace them when better free or permitted photos are found. A professional shoot of Vusanje, Grlja and Oko Skakavice (with written permission) would lift the site most.
-- [ ] **Tourism Organisation brand and photos**: requested by the owner on 10 October 2026, not done. Needs (1) the organisation's written permission to use its name, logo and photos on this site, and (2) the files themselves — logo (SVG), colours and typefaces, and original photos with the photographers' names. Their website and files could not be reached from the build environment. Once both arrive: name, wordmark and colours in `src/config/brand.ts` and `src/app/globals.css`, logo in `public/`, photos in `src/content/photos.ts` with credits; the "independent guide" disclosures then change to say whose site it is.
-- [ ] **Tourism Organisation website option** (proposal on `/partners`): only if the organisation wants it and after a written agreement — then switch the name, logo, colours and domain in `src/config/brand.ts`, give its staff editor/moderator roles, bring across its listings, events and visitor-information details with its permission, and add an events calendar. Until then the guide must not use its name or logo as its own.
 
 ## Performance and accessibility notes
 
 - Home and content pages are static HTML; the map engine (MapLibre) loads only on the Explore page and when the home page's 3D band scrolls into view (never on data saver). Leaflet loads only where WebGL is unavailable.
-- Photos are Wikimedia thumbnails at the width each screen needs (500/960/1280 px), lazy-loaded below the fold. ROSI's Booking.com photos are still hot-linked at their single size until original files are supplied.
+- Photos are Wikimedia thumbnails at the width each screen needs (500/960/1280 px), lazy-loaded below the fold.
 - Page weight on a phone profile (uncompressed, photos excluded): home 1093 KB (was 1488 KB; the 3D band loads only when scrolled to), Explore 1582 KB (was 2013 KB; 1121 KB with data saver). Fonts 163 KB (was 532 KB).
 - The service worker stores only this site's public pages and build files on the visitor's device (mentioned in the privacy section of "About this guide"). Bump `VERSION` in `public/sw.js` if a release must drop old copies.
 - The production base map (OpenFreeMap) could not be loaded from the build environment, so it has only been checked in code: screenshots and tests show the built-in relief style over the real elevation data. Open the preview on a normal connection to see the full map.

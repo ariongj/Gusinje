@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 
-import { businesses } from "../../src/content";
+import { businesses, places } from "../../src/content";
 
 import { expect, test, trackWrites } from "./fixtures";
 
@@ -34,14 +34,13 @@ test("routes separate the waterfall walk from the canyon and give no GPS track",
   await expect(page.getByText("3.4 km (loop)")).toBeVisible();
 });
 
-test("directory: honest coverage, A–Z, filters and a map; ROSI not first", async ({ page, errors }) => {
+test("directory: honest coverage, A–Z, filters and a map", async ({ page, errors }) => {
   void errors;
   await page.goto("/en/stay/");
   await expect(page.getByText(/This directory has just started/)).toBeVisible();
   const names = await page.locator("article h2 a").allTextContents();
   const sorted = [...names].sort((a, b) => new Intl.Collator("en", { sensitivity: "base", ignorePunctuation: true }).compare(a, b));
   expect(names).toEqual(sorted);
-  expect(names[0]).not.toContain("ROSI");
   await page.locator('select[data-facet="type"]').selectOption("campsite");
   await expect(page.locator("article")).toHaveCount(businesses.filter((b) => b.categories.includes("campsite")).length);
   await expect(page).toHaveURL(/type=campsite/);
@@ -49,20 +48,32 @@ test("directory: honest coverage, A–Z, filters and a map; ROSI not first", asy
   await expect(page.locator(".leaflet-container")).toBeVisible();
 });
 
-test("listing page: contact actions, self-reported labels, enquiry by the visitor's own email, claim/correct", async ({ page, errors }) => {
+test("listing page: links to the business's own site, no contact copied from elsewhere, claim and correct", async ({ page, errors }) => {
   void errors;
-  await page.goto("/en/directory/hotel-rosi/");
-  await expect(page.getByText("This business belongs to ROSI, which created and hosts this guide.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Get directions" }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Visit website" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Call / })).toHaveAttribute("href", "tel:+38269610999");
-  await expect(page.getByRole("link", { name: "Send enquiry" })).toHaveAttribute("href", /^mailto:/);
-  await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveCount(0);
-  await expect(page.getByText("Upper floors by stairs only — no lift")).toBeVisible();
+  await page.goto("/en/directory/gusinje-tourism-organisation/");
+  await expect(page.getByRole("link", { name: "Visit website" })).toHaveAttribute("href", "https://gusinje.travel/");
   await expect(page.getByText("No prices are published here.")).toBeVisible();
   await page.goto("/en/directory/metro-hotel/");
   await expect(page.getByText("Not yet claimed by the business").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Call / })).toHaveCount(0);
+  await expect(page.locator('a[href^="tel:"], a[href^="mailto:"]')).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Claim this listing" })).toHaveAttribute("href", /type=claim&listing=metro-hotel/);
+});
+
+test("the concept page: figures from the content, a way into every part, and no operator named", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/partners/");
+  await expect(page.getByRole("heading", { level: 1, name: "A guide your destination can make its own" })).toBeVisible();
+  await expect(page.locator("dl > div").filter({ has: page.getByText("Places", { exact: true }) }).locator("dd")).toHaveText(String(places.length));
+  for (const [name, path] of [["The valley in 3D", "explore"], ["A treasure hunt", "hunt"], ["A trip planner", "plan"], ["An editor's overview", "admin"]]) {
+    await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", new RegExp(`/en/${path}/$`));
+  }
+  await expect(page.getByText("Nothing here has been agreed with", { exact: false })).toBeVisible();
+  // No contact is shown until one is set (NEXT_PUBLIC_CONTACT_EMAIL).
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+  const footer = page.locator("footer");
+  await expect(footer.getByText("A concept for a destination guide", { exact: false })).toBeVisible();
+  await expect(footer.getByText("Run by", { exact: false })).toHaveCount(0);
 });
 
 test("a business from open map data says it isn't checked, links to its own page only and can be claimed", async ({ page, errors }) => {
@@ -135,7 +146,7 @@ test("accessibility: no serious axe violations on key pages", async ({ page, err
   void errors;
   // Settled colours: entrance fades would be measured half-way through.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/eko-katun-rosi/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/"]) {
+  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/metro-hotel/", "/en/partners/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).exclude(".leaflet-container").analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

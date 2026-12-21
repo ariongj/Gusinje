@@ -97,13 +97,13 @@ test.describe("Explore: 3D, map and list share the same records", () => {
     await expect(page.getByText(/no verified location yet/)).toBeVisible();
   });
 
-  test("deep link selects a listing and ROSI is disclosed", async ({ page, errors }) => {
+  test("deep link selects a listing and says where it comes from", async ({ page, errors }) => {
     void errors;
-    await page.goto("/en/explore/?view=map&listing=hotel-rosi");
+    await page.goto("/en/explore/?view=map&listing=moonlight-house");
     const panel = page.getByTestId("info-panel");
-    await expect(panel.getByRole("heading", { name: "Hotel ROSI" })).toBeVisible();
-    await expect(panel.getByText("Host of this guide")).toBeVisible();
-    await expect(panel.getByText("Location supplied by the business")).toBeVisible();
+    await expect(panel.getByRole("heading", { name: "Moonlight House" })).toBeVisible();
+    await expect(panel.getByText("From open map data: name, type and position only.", { exact: false })).toBeVisible();
+    await expect(page.locator('button[data-key="business:moonlight-house"]')).toHaveAttribute("aria-pressed", "true");
   });
 
   test("a mouse click on a 3D marker selects that marker, not its neighbour", async ({ page, errors }) => {

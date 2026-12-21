@@ -12,7 +12,7 @@ export type LegendGroup = (typeof legendGroups)[number];
  * map and the list always show the same thing.
  */
 export type ExploreItem = {
-  /** "place:grlja" / "business:hotel-rosi" — stable across views and in URLs. */
+  /** "place:grlja" / "business:metro-hotel" — stable across views and in URLs. */
   key: string;
   kind: "place" | "business";
   slug: string;

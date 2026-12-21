@@ -71,10 +71,14 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credits
             {t.credits.photos} · Wikimedia Commons
           </h2>
           {list(free)}
-          <h2 className={ui.h2} style={{ marginTop: 32 }}>
-            {t.credits.photos} · ROSI ({t.common.rightsPending})
-          </h2>
-          {list(owner)}
+          {owner.length > 0 && (
+            <>
+              <h2 className={ui.h2} style={{ marginTop: 32 }}>
+                {t.credits.businessPhotos}
+              </h2>
+              {list(owner)}
+            </>
+          )}
           {drawn.length > 0 && (
             <>
               <h2 className={ui.h2} style={{ marginTop: 32 }}>

@@ -6,13 +6,14 @@ import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature, PointLike, Popup, 
 import { useEffect, useRef, useState } from "react";
 
 import type { CameraTarget, ExploreItem } from "@/components/explore/types";
+import { region, type RegionCamera } from "@/config/region";
 import { useI18n } from "@/i18n/client";
 import { fill } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
 import imageLoader from "@/lib/image-loader";
 
 import { contourTiles } from "./contours";
-import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, MAX_BOUNDS, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
+import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
 import {
   addMissingImage,
   addPlaceLayers,
@@ -58,20 +59,14 @@ type Props = {
   className?: string;
 };
 
-type Camera = { center: [number, number]; zoom: number; bearing: number; pitch: number };
+type Camera = RegionCamera;
 
-const GUSINJE: [number, number] = [19.8339, 42.5619];
-/** The whole valley, from above Gusinje looking south to the peaks on the border. */
-const OVERVIEW: Camera = { center: [19.826, 42.512], zoom: 11.75, bearing: 198, pitch: 58 };
-const OVERVIEW_FLAT: Camera = { center: [19.83, 42.52], zoom: 11.7, bearing: 0, pitch: 0 };
-/** Low over Gusinje, up the valley towards Vusanje and the peaks. */
-const VALLEY: Camera = { center: [19.836, 42.538], zoom: 12.7, bearing: 190, pitch: 72 };
-/** High above the Prokletije: where the first visit begins before descending into the valley. */
-const ABOVE: Camera = { center: [19.83, 42.53], zoom: 10.2, bearing: OVERVIEW.bearing, pitch: 28 };
+const BASE: [number, number] = [region.base.lng, region.base.lat];
+const { overview: OVERVIEW, overviewFlat: OVERVIEW_FLAT, valley: VALLEY, above: ABOVE } = region.cameras;
 
 const NO_ITEMS: ExploreItem[] = [];
-const HINT_SEEN = "gusinje:map-tip-seen";
-const INTRO_SEEN = "gusinje:map-intro-seen";
+const HINT_SEEN = "valley-guide:map-tip-seen";
+const INTRO_SEEN = "valley-guide:map-intro-seen";
 const NO_FOCUS: MapFocus = { key: null, nonce: 0 };
 const NO_FOUND: ReadonlySet<string> = new Set();
 
@@ -87,7 +82,7 @@ function offsetKm(from: [number, number], to: [number, number]): [number, number
  * is seen with its own valley or slope behind it.
  */
 function pointCamera(target: Extract<CameraTarget, { kind: "point" }>, mode: MapMode): Camera {
-  const [east, north] = offsetKm(GUSINJE, [target.lng, target.lat]);
+  const [east, north] = offsetKm(BASE, [target.lng, target.lat]);
   const away = (Math.atan2(east, north) * 180) / Math.PI;
   const bearing = target.bearing ?? (Math.hypot(east, north) < 1.2 ? 190 : (away + 360) % 360);
   // Close and low: the camera goes into the village or up to the spot, never out.
@@ -343,7 +338,7 @@ export function TerrainMap({
             maxPitch: 78,
             minZoom: 9.5,
             maxZoom: 17,
-            maxBounds: MAX_BOUNDS,
+            maxBounds: region.bounds,
             interactive: !showcase,
             attributionControl: showcase
               ? false
@@ -645,7 +640,7 @@ export function TerrainMap({
   };
 
   // "Show where I am": the browser's position, drawn on this screen only (nothing is sent anywhere).
-  // The first fix flies there when it's in the valley; later fixes just move the dot.
+  // The first fix inside the valley flies there; after that, fixes just move the dot.
   const stopLocating = () => {
     if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
     watchRef.current = null;
@@ -666,19 +661,22 @@ export function TerrainMap({
     }
     setLocating(true);
     setHint(false);
-    let first = true;
+    let wasInside: boolean | null = null;
+    let flown = false;
     watchRef.current = navigator.geolocation.watchPosition(
       (pos) => {
         const me = { lng: pos.coords.longitude, lat: pos.coords.latitude, accuracy: pos.coords.accuracy };
         meRef.current = me;
         const map = mapRef.current;
-        if (map) setMyPosition(map, me);
-        if (!first || !map) return;
-        first = false;
-        const [[west, south], [east, north]] = MAX_BOUNDS;
+        if (!map) return;
+        setMyPosition(map, me);
+        // The first fix can be one the phone remembered from elsewhere: the note follows the latest.
+        const [[west, south], [east, north]] = region.bounds;
         const inside = me.lng > west && me.lng < east && me.lat > south && me.lat < north;
-        setLocationNote(inside ? "private" : "outside");
-        if (!inside) return;
+        if (inside !== wasInside) setLocationNote(inside ? "private" : "outside");
+        wasInside = inside;
+        if (!inside || flown) return;
+        flown = true;
         if (orbitingRef.current) stopOrbit();
         const { left = 0, right = 0, bottom = 0 } = insetsRef.current ?? {};
         const camera = pointCamera({ kind: "point", lng: me.lng, lat: me.lat, area: false, zoom: 15 }, modeRef.current);
@@ -688,7 +686,7 @@ export function TerrainMap({
         if (error.code === error.PERMISSION_DENIED) {
           stopLocating();
           setLocationNote("denied");
-        } else if (first) {
+        } else if (wasInside === null) {
           setLocationNote("unavailable");
         }
       },

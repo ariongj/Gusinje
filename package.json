@@ -1,8 +1,8 @@
 {
-  "name": "gusinje-vusanje-valley-guide",
+  "name": "valley-guide",
   "version": "0.1.0",
   "private": true,
-  "description": "Interactive destination guide for Gusinje, Vusanje and the Prokletije (Montenegro): 3D valley, map, places, local directory, travel tips and trip planner. Created and hosted by ROSI. Next.js static export.",
+  "description": "A concept for a destination platform, shown with Gusinje, Vusanje and the Prokletije (Montenegro): 3D map, places, treasure hunt, tours, directory and trip planner. Next.js static export.",
   "engines": {
     "node": ">=20.9.0"
   },

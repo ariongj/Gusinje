@@ -4,6 +4,9 @@
  * section is a proposal only — nothing in it is agreed, approved or endorsed.
  */
 
+import type { MapIcon } from "@/components/map/icons";
+import type { ArtTone } from "@/components/ui/ArtTile";
+
 import type { Localized } from "./types";
 
 export type ProseSection = { heading: Localized; body: Localized<string[]>; sources?: string[] };
@@ -86,22 +89,22 @@ export const aboutRegion: { lead: Localized; sections: ProseSection[] } = {
 
 export const aboutPlatform: { lead: Localized; sections: ProseSection[] } = {
   lead: {
-    en: "An independent visitor guide to Gusinje, Vusanje and the Prokletije, created and hosted by ROSI. It is not an official tourism website and is not endorsed by any tourism organisation or public body.",
-    sq: "Një udhëzues i pavarur për vizitorët e Gucisë, Vuthajve dhe Bjeshkëve të Nemuna, i krijuar dhe i mbajtur nga ROSI. Nuk është faqe zyrtare turistike dhe nuk është i miratuar nga asnjë organizatë turistike apo institucion publik.",
-    cnr: "Nezavisni vodič za posjetioce Gusinja, Vusanja i Prokletija, koji je napravio i održava ROSI. Nije zvanični turistički sajt i ne podržava ga nijedna turistička organizacija niti javna institucija.",
+    en: "A concept for a destination guide, shown with Gusinje, Vusanje and the Prokletije as its example. It is not an official tourism website and is not endorsed by any tourism organisation or public body.",
+    sq: "Koncept për një udhëzues destinacioni, i treguar me Gucinë, Vuthajt dhe Bjeshkët e Nemuna si shembull. Nuk është faqe zyrtare turistike dhe nuk është i miratuar nga asnjë organizatë turistike apo institucion publik.",
+    cnr: "Koncept vodiča za destinaciju, prikazan na primjeru Gusinja, Vusanja i Prokletija. Nije zvanični turistički sajt i ne podržava ga nijedna turistička organizacija niti javna institucija.",
   },
   sections: [
     {
-      heading: { en: "Who runs it", sq: "Kush e drejton", cnr: "Ko ga vodi" },
+      heading: { en: "What this is", sq: "Çfarë është kjo", cnr: "Šta je ovo" },
       body: {
         en: [
-          "ROSI is a family business in the valley: Hotel ROSI in Gusinje and Eko Katun ROSI near Vusanje. Both appear in the directory like any other listing, marked as belonging to the host of this guide, and ordered A–Z with the rest. ROSI's own accommodation website is separate.",
+          "A working destination platform, complete enough to use, with one real valley as its example. Nobody runs it as a public service yet, and its name is a working title. The organisations and businesses it mentions have not commissioned or approved it.",
         ],
         sq: [
-          "ROSI është një biznes familjar në luginë: Hotel ROSI në Guci dhe Eko Katun ROSI pranë Vuthajve. Të dyja shfaqen në drejtori si çdo listim tjetër, të shënuara si pronë e mbajtësit të këtij udhëzuesi, dhe të renditura sipas alfabetit bashkë me të tjerat. Faqja e akomodimit të ROSI-t është e veçantë.",
+          "Një platformë destinacioni që funksionon, mjaft e plotë për t'u përdorur, me një luginë të vërtetë si shembull. Askush nuk e drejton ende si shërbim publik dhe emri i saj është i përkohshëm. Organizatat dhe bizneset që përmend nuk e kanë porositur as miratuar.",
         ],
         cnr: [
-          "ROSI je porodični biznis u dolini: hotel ROSI u Gusinju i Eko Katun ROSI kod Vusanja. Oba se pojavljuju u imeniku kao i svaki drugi oglas, označena kao objekti vlasnika ovog vodiča, i poređana abecedno s ostalima. ROSI-jev sajt za smještaj je odvojen.",
+          "Platforma za destinaciju koja radi i dovoljno je potpuna za korišćenje, sa stvarnom dolinom kao primjerom. Još je niko ne vodi kao javni servis, a naziv je radni. Organizacije i objekti koje pominje nijesu je naručili niti odobrili.",
         ],
       },
     },
@@ -164,15 +167,15 @@ export const aboutPlatform: { lead: Localized; sections: ProseSection[] } = {
       body: {
         en: [
           "This site sets no cookies and runs no analytics. My Trip is stored only in your browser; a shared trip link carries the trip itself, after the # sign, which browsers don't send to servers. Pages you open are also saved in your browser so they work without signal; clearing this site's data removes them. “Show where I am” on the map asks your browser for your position and draws it on your screen only; it is never sent or stored. The treasure hunt's passport — your stamps, badges and revealed clues — is stored in your browser only, and “I'm here” compares your position with the place on your device.",
-          "The map loads its tiles from OpenFreeMap (OpenStreetMap data) and elevation tiles from Amazon Web Services' open data, and photos load from Wikimedia Commons and, for ROSI's listings, from Booking.com. Those services receive your IP address when your browser fetches them. “Send enquiry” opens your own email app; nothing passes through this site.",
+          "The map loads its tiles from OpenFreeMap (OpenStreetMap data) and elevation tiles from Amazon Web Services' open data, and photos load from Wikimedia Commons. Those services receive your IP address when your browser fetches them. “Send enquiry” opens your own email app; nothing passes through this site.",
         ],
         sq: [
           "Kjo faqe nuk vendos cookies dhe nuk përdor analitikë. Udhëtimi im ruhet vetëm në shfletuesin tuaj; një lidhje e ndarë udhëtimi mbart vetë udhëtimin, pas shenjës #, të cilën shfletuesit nuk ua dërgojnë serverëve. Faqet që hapni ruhen gjithashtu në shfletuesin tuaj, që të punojnë edhe pa sinjal; fshirja e të dhënave të kësaj faqeje i heq ato. “Trego ku jam” në hartë i kërkon shfletuesit pozicionin tuaj dhe e vizaton vetëm në ekranin tuaj; nuk dërgohet e nuk ruhet kurrë. Pasaporta e gjuetisë së thesarit — vulat, stemat dhe të dhënat e zbuluara — ruhet vetëm në shfletuesin tuaj, dhe “Jam këtu” e krahason pozicionin tuaj me vendin në pajisjen tuaj.",
-          "Harta ngarkon pllakat nga OpenFreeMap (të dhëna të OpenStreetMap) dhe pllakat e lartësisë nga të dhënat e hapura të Amazon Web Services, dhe fotot ngarkohen nga Wikimedia Commons dhe, për listimet e ROSI-t, nga Booking.com. Këto shërbime marrin adresën tuaj IP kur shfletuesi juaj i shkarkon. “Dërgo pyetje” hap aplikacionin tuaj të emailit; asgjë nuk kalon përmes kësaj faqeje.",
+          "Harta ngarkon pllakat nga OpenFreeMap (të dhëna të OpenStreetMap) dhe pllakat e lartësisë nga të dhënat e hapura të Amazon Web Services, dhe fotot ngarkohen nga Wikimedia Commons. Këto shërbime marrin adresën tuaj IP kur shfletuesi juaj i shkarkon. “Dërgo pyetje” hap aplikacionin tuaj të emailit; asgjë nuk kalon përmes kësaj faqeje.",
         ],
         cnr: [
           "Ovaj sajt ne postavlja kolačiće i ne koristi analitiku. Moje putovanje čuva se samo u vašem pregledaču; podijeljeni link putovanja nosi samo putovanje, iza znaka #, koji pregledači ne šalju serverima. Stranice koje otvorite čuvaju se i u vašem pregledaču, da bi radile i bez signala; brisanje podataka ovog sajta ih uklanja. „Prikaži gdje sam” na karti traži od pregledača vašu poziciju i crta je samo na vašem ekranu; nikada se ne šalje niti čuva. Pasoš potrage za blagom — vaši pečati, značke i otkriveni tragovi — čuva se samo u vašem pregledaču, a „Ovdje sam” upoređuje vašu poziciju s mjestom na vašem uređaju.",
-          "Karta učitava pločice s OpenFreeMap-a (podaci OpenStreetMap-a) i pločice visina iz otvorenih podataka Amazon Web Services-a, a fotografije s Wikimedia Commons i, za ROSI-jeve oglase, s Booking.com-a. Ti servisi primaju vašu IP adresu kada ih vaš pregledač preuzme. „Pošalji upit” otvara vašu email aplikaciju; ništa ne prolazi kroz ovaj sajt.",
+          "Karta učitava pločice s OpenFreeMap-a (podaci OpenStreetMap-a) i pločice visina iz otvorenih podataka Amazon Web Services-a, a fotografije s Wikimedia Commons. Ti servisi primaju vašu IP adresu kada ih vaš pregledač preuzme. „Pošalji upit” otvara vašu email aplikaciju; ništa ne prolazi kroz ovaj sajt.",
         ],
       },
     },
@@ -189,22 +192,180 @@ export const aboutPlatform: { lead: Localized; sections: ProseSection[] } = {
   ],
 };
 
+/** One working part of the platform, shown on the concept page with a link into it. */
+export type ConceptPart = { path: string; icon: MapIcon; tone: ArtTone; title: Localized; text: Localized };
+
 export const partners: {
   status: Localized;
   lead: Localized;
+  parts: ConceptPart[];
+  /** Before and after the list of candidate places for a pilot. */
   sections: ProseSection[];
+  pilot: ProseSection[];
   pilotPlaces: Localized<string[]>;
+  running: ProseSection[];
 } = {
   status: {
-    en: "Proposal only. Nothing on this page has been agreed with, approved by or endorsed by any tourism organisation or public body. Any partnership, use of official logos, sponsorship or data sharing would need a separate written agreement.",
-    sq: "Vetëm propozim. Asgjë në këtë faqe nuk është rënë dakord, miratuar apo mbështetur nga ndonjë organizatë turistike apo institucion publik. Çdo partneritet, përdorim i logove zyrtare, sponsorizim apo ndarje të dhënash do të kërkonte marrëveshje të veçantë me shkrim.",
-    cnr: "Samo prijedlog. Ništa na ovoj stranici nije dogovoreno, odobreno niti podržano od strane bilo koje turističke organizacije ili javne institucije. Svako partnerstvo, korišćenje zvaničnih logotipa, sponzorstvo ili dijeljenje podataka zahtijevalo bi poseban pisani sporazum.",
+    en: "This is a concept. Nothing here has been agreed with, approved by or endorsed by any tourism organisation or public body. A partnership, the use of official logos, sponsorship or data sharing would each need a written agreement.",
+    sq: "Ky është një koncept. Asgjë këtu nuk është rënë dakord, miratuar apo mbështetur nga ndonjë organizatë turistike apo institucion publik. Partneriteti, përdorimi i logove zyrtare, sponsorizimi apo ndarja e të dhënave do të kërkonin secili marrëveshje me shkrim.",
+    cnr: "Ovo je koncept. Ništa ovdje nije dogovoreno, odobreno niti podržano od strane bilo koje turističke organizacije ili javne institucije. Partnerstvo, korišćenje zvaničnih logotipa, sponzorstvo ili dijeljenje podataka zahtijevali bi pisani sporazum.",
   },
   lead: {
-    en: "How this guide could support the Gusinje Tourism Organisation, the national park and local businesses — with a small, carefully verified pilot.",
-    sq: "Si mund ta mbështeste ky udhëzues Organizatën Turistike të Gucisë, parkun kombëtar dhe bizneset vendore — me një pilot të vogël e të verifikuar me kujdes.",
-    cnr: "Kako bi ovaj vodič mogao da podrži Turističku organizaciju Gusinje, nacionalni park i lokalne objekte — kroz mali, pažljivo provjeren pilot.",
+    en: "Everything a visitor needs in one place, shown here with one real valley. The name, colours, languages and region are yours to change.",
+    sq: "Gjithçka i duhet vizitorit në një vend, e treguar këtu me një luginë të vërtetë. Emri, ngjyrat, gjuhët dhe rajoni janë tuajat për t'i ndryshuar.",
+    cnr: "Sve što posjetiocu treba na jednom mjestu, prikazano na jednoj stvarnoj dolini. Naziv, boje, jezici i region su vaši da ih promijenite.",
   },
+  parts: [
+    {
+      path: "/explore",
+      icon: "mountain",
+      tone: "forest",
+      title: { en: "The valley in 3D", sq: "Lugina në 3D", cnr: "Dolina u 3D" },
+      text: {
+        en: "Real terrain from elevation data. Fly into a place, lay the map flat, or read the same places as a list.",
+        sq: "Terren i vërtetë nga të dhënat e lartësisë. Fluturoni drejt një vendi, shtrijeni hartën, ose lexoni të njëjtat vende si listë.",
+        cnr: "Stvarni teren iz podataka o visini. Doletite do mjesta, položite kartu ili čitajte ista mjesta kao spisak.",
+      },
+    },
+    {
+      path: "/hunt",
+      icon: "compass",
+      tone: "gold",
+      title: { en: "A treasure hunt", sq: "Një gjueti thesari", cnr: "Potraga za blagom" },
+      text: {
+        en: "Clues to real places, a hot-or-cold compass, stamps on site and badges: a reason to visit the next place too.",
+        sq: "Të dhëna për vende të vërteta, një busull ngrohtë-ftohtë, vula në vend dhe stema: një arsye për të vizituar edhe vendin tjetër.",
+        cnr: "Tragovi do stvarnih mjesta, kompas toplo-hladno, pečati na licu mjesta i značke: razlog da se posjeti i sljedeće mjesto.",
+      },
+    },
+    {
+      path: "/tours",
+      icon: "view",
+      tone: "dusk",
+      title: { en: "Guided flights", sq: "Fluturime të udhëhequra", cnr: "Vođeni letovi" },
+      text: {
+        en: "Narrated tours over the 3D map, and trip plans flown stop by stop. Each has a text version.",
+        sq: "Ture me rrëfim mbi hartën 3D dhe plane udhëtimi të fluturuara ndalesë pas ndalese. Secila ka edhe version me tekst.",
+        cnr: "Ture s naracijom iznad 3D karte i planovi puta, stanica po stanica. Svaka ima i tekstualnu verziju.",
+      },
+    },
+    {
+      path: "/plan",
+      icon: "route",
+      tone: "water",
+      title: { en: "A trip planner", sq: "Një planifikues udhëtimi", cnr: "Planer putovanja" },
+      text: {
+        en: "Save places, group them by day, print them or share a link. No account, and nothing leaves the phone.",
+        sq: "Ruani vende, grupojini sipas ditëve, printojini ose ndani një lidhje. Pa llogari dhe asgjë nuk del nga telefoni.",
+        cnr: "Sačuvajte mjesta, grupišite ih po danima, odštampajte ili podijelite link. Bez naloga, i ništa ne napušta telefon.",
+      },
+    },
+    {
+      path: "/stay",
+      icon: "bed",
+      tone: "clay",
+      title: { en: "A fair directory", sq: "Një drejtori e drejtë", cnr: "Pravičan imenik" },
+      text: {
+        en: "Listings in A–Z order that say what was checked and what the business said. Owners can claim theirs.",
+        sq: "Listime sipas alfabetit që tregojnë çfarë u kontrollua dhe çfarë tha biznesi. Pronarët mund ta marrin listimin e tyre.",
+        cnr: "Oglasi po abecedi koji kažu šta je provjereno, a šta navodi objekat. Vlasnici mogu preuzeti svoj oglas.",
+      },
+    },
+    {
+      path: "/admin",
+      icon: "shield",
+      tone: "stone",
+      title: { en: "An editor's overview", sq: "Një pasqyrë për redaktorët", cnr: "Pregled za urednike" },
+      text: {
+        en: "What is verified, what is missing and what still needs translating, for every record on the site.",
+        sq: "Çfarë është verifikuar, çfarë mungon dhe çfarë duhet ende përkthyer, për çdo regjistrim në faqe.",
+        cnr: "Šta je provjereno, šta nedostaje i šta još treba prevesti, za svaki zapis na sajtu.",
+      },
+    },
+  ],
+  sections: [
+    {
+      heading: { en: "Make it your own", sq: "Bëjeni tuajin", cnr: "Neka bude vaš" },
+      body: {
+        en: [
+          "The name, wordmark, operator and web address sit in one file, and the colours in another. Pages, search, the map, share cards and QR codes follow.",
+          "Another region needs its own records (places, walks, listings, tours and hunts, all in one folder), its map settings in one file, and its skyline, which the included script draws from elevation data.",
+        ],
+        sq: [
+          "Emri, shkrimi i logos, operatori dhe adresa e internetit janë në një skedar, ngjyrat në një tjetër. Faqet, kërkimi, harta, kartat e ndarjes dhe kodet QR i ndjekin.",
+          "Një rajon tjetër kërkon regjistrimet e veta (vende, shtigje, listime, ture dhe gjueti, të gjitha në një dosje), cilësimet e hartës në një skedar dhe vijën e maleve, të cilën skripti i përfshirë e vizaton nga të dhënat e lartësisë.",
+        ],
+        cnr: [
+          "Naziv, logotip, operater i web adresa nalaze se u jednom fajlu, a boje u drugom. Stranice, pretraga, karta, kartice za dijeljenje i QR kodovi ih prate.",
+          "Drugi region traži svoje zapise (mjesta, staze, oglase, ture i potrage, sve u jednom folderu), podešavanja karte u jednom fajlu i svoju liniju planina, koju priložena skripta crta iz podataka o visini.",
+        ],
+      },
+    },
+    {
+      heading: { en: "What works today, and what is left", sq: "Çfarë funksionon sot dhe çfarë mbetet", cnr: "Šta radi danas, a šta ostaje" },
+      body: {
+        en: [
+          "Working: everything linked above, in three languages, on phones and on computers. The site is a set of static files, so any web host can serve it. It needs no server or database and sets no cookies, and pages already opened keep working without signal.",
+          "Left for whoever takes it on: checking the content on the ground, a fluent review of the Albanian and Montenegrin texts, and real listings in place of the demo ones. Reviews and submissions open once accounts and moderation are connected; their database design is written and tested, but not running.",
+        ],
+        sq: [
+          "Funksionon: gjithçka e lidhur më sipër, në tri gjuhë, në telefon dhe në kompjuter. Faqja është një grup skedarësh statikë, ndaj çdo host mund ta shërbejë. Nuk kërkon server as bazë të dhënash, nuk vendos cookies, dhe faqet e hapura punojnë edhe pa sinjal.",
+          "Mbetet për atë që e merr përsipër: kontrolli i përmbajtjes në terren, rishikimi i teksteve shqip e malazisht nga një folës i rrjedhshëm dhe listime të vërteta në vend të atyre demo. Vlerësimet dhe dërgimet hapen kur të lidhen llogaritë dhe moderimi; projekti i bazës së të dhënave është shkruar dhe testuar, por nuk është në punë.",
+        ],
+        cnr: [
+          "Radi: sve što je povezano iznad, na tri jezika, na telefonu i na računaru. Sajt je skup statičkih fajlova, pa ga može služiti svaki hosting. Ne treba mu server ni baza, ne postavlja kolačiće, a već otvorene stranice rade i bez signala.",
+          "Ostaje onome ko ga preuzme: provjera sadržaja na terenu, pregled albanskih i crnogorskih tekstova od strane nekoga ko tečno govori jezik i pravi oglasi umjesto demo oglasa. Recenzije i prijave otvaraju se kada se povežu nalozi i moderacija; dizajn baze je napisan i testiran, ali nije pokrenut.",
+        ],
+      },
+    },
+    {
+      heading: { en: "For visitors", sq: "Për vizitorët", cnr: "Za posjetioce" },
+      body: {
+        en: [
+          "One place to explore the valley in 3D, on a map or as a list; pages for each place with sources and check dates; walks with honest information about what is and isn't verified; practical tips; and a trip planner that works without an account — in English, Albanian and Montenegrin, and on phones with slow connections.",
+        ],
+        sq: [
+          "Një vend për të eksploruar luginën në 3D, në hartë ose si listë; faqe për çdo vend me burime dhe data kontrolli; shtigje me informacion të ndershëm për atë që është dhe s'është verifikuar; këshilla praktike; dhe një planifikues udhëtimi që punon pa llogari — në anglisht, shqip dhe malazisht, dhe në telefona me lidhje të ngadalta.",
+        ],
+        cnr: [
+          "Jedno mjesto za istraživanje doline u 3D, na karti ili kao spisak; stranice za svako mjesto s izvorima i datumima provjere; staze s iskrenim informacijama o tome šta jeste, a šta nije provjereno; praktični savjeti; i planer putovanja koji radi bez naloga — na engleskom, albanskom i crnogorskom, i na telefonima sa sporim internetom.",
+        ],
+      },
+    },
+    {
+      heading: { en: "For local businesses", sq: "Për bizneset vendore", cnr: "Za lokalne objekte" },
+      body: {
+        en: [
+          "A free, fair listing: A–Z order, no paid placement, a clear line between what a business says and what has been checked, direct contact links (call, website, email enquiry, WhatsApp where approved), and the chance to claim and maintain their own listing after verification.",
+        ],
+        sq: [
+          "Një listim falas dhe i drejtë: renditje sipas alfabetit, pa pozicion me pagesë, ndarje e qartë mes asaj që thotë biznesi dhe asaj që është kontrolluar, lidhje kontakti direkte (telefon, faqe interneti, pyetje me email, WhatsApp kur miratohet), dhe mundësia për ta marrë në pronësi e për ta mirëmbajtur listimin pas verifikimit.",
+        ],
+        cnr: [
+          "Besplatan i pravičan oglas: abecedni redosljed, bez plaćenih pozicija, jasna razlika između onoga što objekat navodi i onoga što je provjereno, direktni kontakti (poziv, sajt, upit emailom, WhatsApp gdje je odobren) i mogućnost da nakon provjere preuzmu i održavaju svoj oglas.",
+        ],
+      },
+    },
+  ],
+  pilot: [
+    {
+      heading: { en: "Proposed pilot: 5–8 verified locations", sq: "Pilot i propozuar: 5–8 vende të verifikuara", cnr: "Predloženi pilot: 5–8 provjerenih lokacija" },
+      body: {
+        en: [
+          "Together with local partners, check a small set of places on the ground: exact positions, access, accessibility limits, warnings and seasonal notes, with photos taken with permission. Each would then be marked “checked on site” with the date and the partner responsible.",
+          "Candidate locations are listed below; the final choice would be the partners'.",
+        ],
+        sq: [
+          "Së bashku me partnerët vendorë, të kontrollohet në terren një grup i vogël vendesh: pozicionet e sakta, qasja, kufizimet e aksesueshmërisë, paralajmërimet dhe shënimet sezonale, me foto të bëra me leje. Secili do të shënohej pastaj “i kontrolluar në vend” me datën dhe partnerin përgjegjës.",
+          "Vendet kandidate renditen më poshtë; zgjedhja përfundimtare do t'u takonte partnerëve.",
+        ],
+        cnr: [
+          "Zajedno s lokalnim partnerima, provjeriti na terenu mali broj mjesta: tačne položaje, pristup, ograničenja pristupačnosti, upozorenja i sezonske napomene, s fotografijama snimljenim uz dozvolu. Svako bi zatim bilo označeno kao „provjereno na licu mjesta” s datumom i odgovornim partnerom.",
+          "Kandidati su navedeni ispod; konačan izbor bio bi na partnerima.",
+        ],
+      },
+    },
+  ],
   pilotPlaces: {
     en: [
       "Ali Pasha's Springs",
@@ -237,66 +398,7 @@ export const partners: {
       "Info-punkt za posjetioce",
     ],
   },
-  sections: [
-    {
-      heading: { en: "For visitors", sq: "Për vizitorët", cnr: "Za posjetioce" },
-      body: {
-        en: [
-          "One place to explore the valley in 3D, on a map or as a list; pages for each place with sources and check dates; walks with honest information about what is and isn't verified; practical tips; and a trip planner that works without an account — in English, Albanian and Montenegrin, and on phones with slow connections.",
-        ],
-        sq: [
-          "Një vend për të eksploruar luginën në 3D, në hartë ose si listë; faqe për çdo vend me burime dhe data kontrolli; shtigje me informacion të ndershëm për atë që është dhe s'është verifikuar; këshilla praktike; dhe një planifikues udhëtimi që punon pa llogari — në anglisht, shqip dhe malazisht, dhe në telefona me lidhje të ngadalta.",
-        ],
-        cnr: [
-          "Jedno mjesto za istraživanje doline u 3D, na karti ili kao spisak; stranice za svako mjesto s izvorima i datumima provjere; staze s iskrenim informacijama o tome šta jeste, a šta nije provjereno; praktični savjeti; i planer putovanja koji radi bez naloga — na engleskom, albanskom i crnogorskom, i na telefonima sa sporim internetom.",
-        ],
-      },
-    },
-    {
-      heading: { en: "For local businesses", sq: "Për bizneset vendore", cnr: "Za lokalne objekte" },
-      body: {
-        en: [
-          "A free, fair listing: A–Z order, no paid placement, a clear line between what a business says and what has been checked, direct contact links (call, website, email enquiry, WhatsApp where approved), and the chance to claim and maintain their own listing after verification.",
-        ],
-        sq: [
-          "Një listim falas dhe i drejtë: renditje sipas alfabetit, pa pozicion me pagesë, ndarje e qartë mes asaj që thotë biznesi dhe asaj që është kontrolluar, lidhje kontakti direkte (telefon, faqe interneti, pyetje me email, WhatsApp kur miratohet), dhe mundësia për ta marrë në pronësi e për ta mirëmbajtur listimin pas verifikimit.",
-        ],
-        cnr: [
-          "Besplatan i pravičan oglas: abecedni redosljed, bez plaćenih pozicija, jasna razlika između onoga što objekat navodi i onoga što je provjereno, direktni kontakti (poziv, sajt, upit emailom, WhatsApp gdje je odobren) i mogućnost da nakon provjere preuzmu i održavaju svoj oglas.",
-        ],
-      },
-    },
-    {
-      heading: { en: "The region already has virtual tours", sq: "Rajoni ka tashmë ture virtuale", cnr: "Region već ima virtuelne ture" },
-      body: {
-        en: [
-          "This would not be the region's first virtual tour, and we don't claim it is. What it adds is local depth and maintenance: a connected 3D view, map and list; a directory that is honest about its coverage; multilingual guides; mobile access; and content that shows its sources and is kept up to date.",
-        ],
-        sq: [
-          "Ky nuk do të ishte turi i parë virtual i rajonit dhe nuk pretendojmë se është. Ajo që shton është thellësia vendore dhe mirëmbajtja: pamje 3D, hartë dhe listë të lidhura; një drejtori e ndershme për mbulimin e saj; udhëzues shumëgjuhësh; qasje nga telefoni; dhe përmbajtje që tregon burimet dhe mbahet e përditësuar.",
-        ],
-        cnr: [
-          "Ovo ne bi bila prva virtuelna tura u regionu i to ne tvrdimo. Ono što donosi jeste lokalna dubina i održavanje: povezani 3D prikaz, karta i spisak; imenik koji je iskren o svojoj pokrivenosti; višejezični vodiči; pristup s telefona; i sadržaj koji pokazuje izvore i redovno se ažurira.",
-        ],
-      },
-    },
-    {
-      heading: { en: "Proposed pilot: 5–8 verified locations", sq: "Pilot i propozuar: 5–8 vende të verifikuara", cnr: "Predloženi pilot: 5–8 provjerenih lokacija" },
-      body: {
-        en: [
-          "Together with local partners, check a small set of places on the ground: exact positions, access, accessibility limits, warnings and seasonal notes, with photos taken with permission. Each would then be marked “checked on site” with the date and the partner responsible.",
-          "Candidate locations are listed below; the final choice would be the partners'.",
-        ],
-        sq: [
-          "Së bashku me partnerët vendorë, të kontrollohet në terren një grup i vogël vendesh: pozicionet e sakta, qasja, kufizimet e aksesueshmërisë, paralajmërimet dhe shënimet sezonale, me foto të bëra me leje. Secili do të shënohej pastaj “i kontrolluar në vend” me datën dhe partnerin përgjegjës.",
-          "Vendet kandidate renditen më poshtë; zgjedhja përfundimtare do t'u takonte partnerëve.",
-        ],
-        cnr: [
-          "Zajedno s lokalnim partnerima, provjeriti na terenu mali broj mjesta: tačne položaje, pristup, ograničenja pristupačnosti, upozorenja i sezonske napomene, s fotografijama snimljenim uz dozvolu. Svako bi zatim bilo označeno kao „provjereno na licu mjesta” s datumom i odgovornim partnerom.",
-          "Kandidati su navedeni ispod; konačan izbor bio bi na partnerima.",
-        ],
-      },
-    },
+  running: [
     {
       heading: { en: "Verification and corrections", sq: "Verifikimi dhe korrigjimet", cnr: "Provjera i ispravke" },
       body: {
@@ -326,20 +428,6 @@ export const partners: {
       },
     },
     {
-      heading: { en: "Link or embed", sq: "Lidhje ose integrim", cnr: "Link ili ugradnja" },
-      body: {
-        en: [
-          "Partners could link to the guide or embed the map on their own website. The embed would show the same places, with attribution, and could be removed at any time.",
-        ],
-        sq: [
-          "Partnerët mund të lidheshin me udhëzuesin ose të integronin hartën në faqen e tyre. Integrimi do të tregonte të njëjtat vende, me atribuim, dhe mund të hiqej në çdo kohë.",
-        ],
-        cnr: [
-          "Partneri bi mogli da postave link ka vodiču ili da ugrade kartu na svoj sajt. Ugrađena karta prikazivala bi ista mjesta, uz navođenje izvora, i mogla bi se ukloniti u svakom trenutku.",
-        ],
-      },
-    },
-    {
       heading: { en: "Measuring use, privately", sq: "Matja e përdorimit, në mënyrë private", cnr: "Mjerenje korišćenja, privatno" },
       body: {
         en: [
@@ -354,26 +442,16 @@ export const partners: {
       },
     },
     {
-      heading: {
-        en: "Option: the Tourism Organisation's own website",
-        sq: "Mundësi: faqja e vetë Organizatës Turistike",
-        cnr: "Opcija: sopstveni sajt Turističke organizacije",
-      },
+      heading: { en: "Link or embed", sq: "Lidhje ose integrim", cnr: "Link ili ugradnja" },
       body: {
         en: [
-          "Beyond a pilot, the platform could become the Gusinje Tourism Organisation's website if the organisation wanted that. It was built so the name, logo, colours and web address can change in one place, and so the organisation's staff could run it themselves: editors for places and listings, moderators for reviews and corrections, and owners verified for their own listings.",
-          "What would change, only after a written agreement: the organisation's name and branding, its own domain, its staff as editors, its listings, events and visitor-information office brought across from its current website with its permission, and an events calendar added. What would not change: every fact keeps its source and check date, listings stay A–Z with nobody paying for position, and ROSI's own listings follow the same rules as everyone else's.",
-          "Nothing of this has been discussed with or offered to the organisation yet. This guide does not use its name or logo as its own, and is not its website.",
+          "Partners could link to the guide or embed the map on their own website. The embed would show the same places, with attribution, and could be removed at any time.",
         ],
         sq: [
-          "Përtej një piloti, platforma mund të bëhej faqja e Organizatës Turistike të Gucisë, nëse organizata e dëshiron. Ajo është ndërtuar që emri, logoja, ngjyrat dhe adresa e internetit të ndryshojnë në një vend të vetëm, dhe që stafi i organizatës ta drejtojë vetë: redaktorë për vendet dhe listimet, moderatorë për vlerësimet dhe korrigjimet, dhe pronarë të verifikuar për listimet e tyre.",
-          "Çfarë do të ndryshonte, vetëm pas një marrëveshjeje me shkrim: emri dhe identiteti vizual i organizatës, domeni i saj, stafi i saj si redaktorë, listimet, ngjarjet dhe zyra e informimit turistik të sjella nga faqja e saj aktuale me lejen e saj, dhe një kalendar ngjarjesh. Çfarë nuk do të ndryshonte: çdo fakt ruan burimin dhe datën e kontrollit, listimet mbeten A–Zh pa pagesë për pozicion, dhe listimet e vetë ROSI-t ndjekin të njëjtat rregulla si të gjithë të tjerët.",
-          "Asgjë nga kjo nuk është diskutuar apo ofruar ende me organizatën. Ky udhëzues nuk e përdor emrin apo logon e saj si të vetin dhe nuk është faqja e saj.",
+          "Partnerët mund të lidheshin me udhëzuesin ose të integronin hartën në faqen e tyre. Integrimi do të tregonte të njëjtat vende, me atribuim, dhe mund të hiqej në çdo kohë.",
         ],
         cnr: [
-          "Osim pilota, platforma bi mogla postati sajt Turističke organizacije Gusinje, ako organizacija to želi. Napravljena je tako da se naziv, logo, boje i web adresa mijenjaju na jednom mjestu, i da je osoblje organizacije može samo voditi: urednici za mjesta i oglase, moderatori za recenzije i ispravke, i provjereni vlasnici za svoje oglase.",
-          "Šta bi se promijenilo, tek nakon pisanog sporazuma: naziv i vizuelni identitet organizacije, njen domen, njeno osoblje kao urednici, njeni oglasi, događaji i turistički info centar preneseni s njenog sadašnjeg sajta uz njenu dozvolu, i dodat kalendar događaja. Šta se ne bi promijenilo: svaka činjenica zadržava izvor i datum provjere, oglasi ostaju po abecedi i niko ne plaća poziciju, a ROSI-jevi oglasi poštuju ista pravila kao i svi ostali.",
-          "Ništa od ovoga još nije razgovarano niti ponuđeno organizaciji. Ovaj vodič ne koristi njen naziv ni logo kao svoje i nije njen sajt.",
+          "Partneri bi mogli da postave link ka vodiču ili da ugrade kartu na svoj sajt. Ugrađena karta prikazivala bi ista mjesta, uz navođenje izvora, i mogla bi se ukloniti u svakom trenutku.",
         ],
       },
     },

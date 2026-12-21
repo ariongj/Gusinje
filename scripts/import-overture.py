@@ -17,8 +17,8 @@ clearly where they come from and that nobody has checked them:
 - a position goes on the map only when it is the business's own: records
   sharing one spot (a town centre the source fell back to) are listed
   without a pin.
-- businesses already in the directory (ROSI's and the tourism organisation's
-  listings) are not duplicated.
+- businesses already in the directory (from the tourism organisation's pages)
+  are not duplicated.
 
 Set OVERTURE_CACHE=places.json to reuse a previous download.
 """
@@ -71,7 +71,7 @@ CATEGORY = {
 }
 
 # Records that are not businesses for visitors, or are places the guide already covers.
-SKIP_NAMES = re.compile(r"^(oko skakavice|name not known)$|rosi|dedushi|vucetaj|mountain view inn", re.I)
+SKIP_NAMES = re.compile(r"^(oko skakavice|name not known)$|dedushi|vucetaj|mountain view inn", re.I)
 
 # The same business listed twice under different spellings: drop the first, keep the second.
 SAME_AS = {

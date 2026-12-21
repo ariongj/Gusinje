@@ -13,7 +13,7 @@ export const cnr: Messages = {
       "Otkrijte doline Gusinja i Vusanja u podnožju Prokletija — istražite ih u 3D, pronađite lokalna mjesta za smještaj i hranu i isplanirajte posjetu.",
     description:
       "Nezavisni vodič za posjetioce Gusinja, Vusanja i Prokletija u Crnoj Gori: dolina u 3D i karta, mjesta s izvorima, lokalni oglasi, staze, savjeti za putovanje i planer putovanja.",
-    independent: "Nezavisni vodič za posjetioce koji je napravio i održava ROSI — nije zvanični turistički sajt.",
+    independent: "Koncept vodiča za destinaciju — nije zvanični turistički sajt.",
   },
   nav: {
     main: "Glavna navigacija",
@@ -44,7 +44,7 @@ export const cnr: Messages = {
     practical: "Praktično",
     project: "Ovaj vodič",
     aboutPlatform: "O ovom vodiču",
-    partners: "Za turističke partnere",
+    partners: "Za destinacije i partnere",
     contribute: "Dodaj ili ispravi informacije",
     credits: "Autori fotografija i izvori",
     admin: "Urednički pregled",
@@ -54,10 +54,9 @@ export const cnr: Messages = {
     itineraries: "Primjeri plana putovanja",
     services: "Korisne usluge",
     history: "Istorija i kultura",
-    creator: "Napravio i održava ROSI.",
+    host: "Vodi ga {name}.",
     notOfficial: "Nije zvanični sajt nijedne turističke organizacije ni javne institucije. Nijedan oglas ne plaća svoju poziciju.",
     mapData: "Podaci karte © saradnici OpenStreetMap-a. Autori fotografija navedeni su na svakoj stranici.",
-    rosiSite: "ROSI-jev sajt za smještaj",
   },
   common: {
     gem: "Skriveni dragulj",
@@ -127,7 +126,7 @@ export const cnr: Messages = {
       "Editorial team (outdoor safety)": "urednički tim (bezbjednost u prirodi)",
       "Editorial team (culture)": "urednički tim (kultura)",
       "Editorial team (accessibility)": "urednički tim (pristupačnost)",
-      "The business (ROSI)": "objekat (ROSI)",
+      "The business": "objekat",
     },
     sourceKind: {
       official: "Zvanično",
@@ -324,8 +323,8 @@ export const cnr: Messages = {
     pricesNone: "Ovdje se ne objavljuju cijene. Aktuelne cijene provjerite kod objekta.",
     officialListings: "Zvanični oglasi",
     viewListing: "Pogledaj oglas",
-    disclosureCreator:
-      "Ovaj objekat pripada ROSI-ju, koji je napravio i održava ovaj vodič. Naveden je pod istim uslovima kao i ostali i nije rangiran iznad njih.",
+    disclosureHost:
+      "Ovaj objekat pripada onome ko vodi ovaj vodič. Naveden je pod istim uslovima kao i ostali i nije rangiran iznad njih.",
     partOf: "Dio objekta {name}",
     alsoHere: "Takođe ovdje",
     claimed: "Oglasom upravlja objekat",
@@ -376,7 +375,7 @@ export const cnr: Messages = {
     allTypes: "Sve vrste",
     allAreas: "Sva područja",
     seeOnMap: "Pogledaj oglase na karti",
-    rosiBadge: "Vlasnik ovog vodiča",
+    hostBadge: "Vlasnik ovog vodiča",
     unclaimedBadge: "Nepreuzet",
     selfReportedBadge: "Navodi objekat",
     openDataTitle: "Iz otvorenih podataka o mapama — nije provjereno",
@@ -613,7 +612,7 @@ export const cnr: Messages = {
     honesty: [
       "Svako mjesto prikazuje izvore i kada je posljednji put provjereno. Ono što nedostaje ostaje prazno — ništa se ne nagađa.",
       "3D karta je napravljena od podataka o visinama i OpenStreetMap-a; svaka oznaka stoji na koordinatama iz objavljenih izvora.",
-      "Oglasi su poređani abecedno i niko ne plaća poziciju. ROSI, koji održava ovaj vodič, to navodi na svojim oglasima.",
+      "Oglasi su poređani abecedno i niko ne plaća poziciju. Ako onaj ko vodi vodič posjeduje navedeni objekat, to piše na oglasu.",
       "Albanski i crnogorski prevodi su nacrti koji čekaju pregled urednika koji tečno govore jezik.",
     ],
     heroPhotos: "Fotografije doline",
@@ -646,11 +645,18 @@ export const cnr: Messages = {
     title: "O regionu",
     platformTitle: "O ovom vodiču",
   },
-  partners: { title: "Za turističke partnere" },
+  partners: {
+    title: "Vodič koji vaša destinacija može prisvojiti",
+    see: "Pogledajte kako radi",
+    languages: "Jezika",
+    contact: "Zanima vas? Pišite na",
+    pilot: "Kandidati za pilot",
+  },
   credits: {
     title: "Autori fotografija i izvori",
     intro: "Svaka fotografija s autorom i licencom, podaci karte i svi izvori na kojima se sadržaj zasniva.",
     photos: "Fotografije",
+    businessPhotos: "Fotografije koje su dostavili objekti",
     usedOn: "Korišćeno na",
     mapData: "Podaci karte",
     sourcesTitle: "Izvori",

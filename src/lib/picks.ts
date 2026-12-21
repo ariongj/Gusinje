@@ -1,5 +1,6 @@
 import type { MapIcon } from "@/components/map/icons";
 import type { ArtTone } from "@/components/ui/ArtTile";
+import { region } from "@/config/region";
 import { places } from "@/content";
 import { placeholderPicture } from "@/content/demo";
 import { href, type Locale } from "@/i18n/config";
@@ -8,8 +9,6 @@ import type { Messages } from "@/i18n/messages/en";
 
 import { placeIcon } from "./explore-data";
 import { bearing, km } from "./geo";
-
-const GUSINJE = { lat: 42.5619, lng: 19.8339 };
 
 export type PickPlace = {
   slug: string;
@@ -34,7 +33,7 @@ export function pickPlaces(lang: Locale, t: Messages): PickPlace[] {
   return places
     .filter((p) => p.location)
     .map((p) => {
-      const distance = km(GUSINJE, p.location!);
+      const distance = km(region.base, p.location!);
       const photo = p.photos[0] ?? placeholderPicture(p.category);
       return {
         slug: p.slug,
@@ -43,7 +42,7 @@ export function pickPlaces(lang: Locale, t: Messages): PickPlace[] {
         summary: loc(p.summary, lang),
         href: href(lang, `/places/${p.slug}`),
         mapHref: `${href(lang, "/explore")}/?place=${p.slug}`,
-        bearing: distance < 0.5 ? null : bearing(GUSINJE, p.location!),
+        bearing: distance < 0.5 ? null : bearing(region.base, p.location!),
         km: distance,
         photo: photo ? { src: photo.srcSmall ?? photo.src, alt: (lang !== "en" && photo.altLocalized?.[lang]) || photo.alt } : null,
         icon: placeIcon[p.category],

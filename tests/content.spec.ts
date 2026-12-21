@@ -10,6 +10,7 @@ import { existsSync } from "node:fs";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import type { StyleSpecification } from "maplibre-gl";
 
+import { brand } from "../src/config/brand";
 import { decorateBaseStyle, reliefStyle } from "../src/components/map/mapStyle";
 import { businesses, guides, hunts, itineraries, places, routes, tours } from "../src/content";
 import { demoBusinesses, demoEvents } from "../src/content/demo";
@@ -118,9 +119,8 @@ test("listings follow the directory rules", () => {
       expect(b.contact.email, `${b.slug} unclaimed listing has an email`).toBeUndefined();
     }
   }
-  const rosi = businesses.filter((b) => b.name.toUpperCase().includes("ROSI"));
-  expect(rosi.length).toBeGreaterThan(0);
-  for (const b of rosi) expect(b.disclosure, `${b.slug} must disclose the host relationship`).toBe("platform-creator");
+  // A concept without an operator can't have a listing that belongs to one.
+  if (!brand.host) for (const b of businesses) expect(b.disclosure, b.slug).toBeUndefined();
 });
 
 test("businesses from open map data say so and carry nothing copied beyond name, type, position and own pages", () => {
@@ -200,7 +200,8 @@ test("photos carry credits and rights", () => {
     expect(p.alt.length).toBeGreaterThan(10);
     if (p.rights === "free-licence" && p.credit.license !== "Public domain") expect(p.credit.licenseUrl, p.src).toMatch(/^https:\/\/creativecommons\.org\//);
   }
-  // Owner photos (rights pending) only appear on the owner's own listings.
+  // Nothing is shown before its rights are settled; a business's own photos stay on its listing.
+  for (const p of photos) expect(p.rights, p.src).not.toBe("owner-pending");
   for (const p of places) for (const photo of p.photos) expect(photo.rights).toBe("free-licence");
 });
 

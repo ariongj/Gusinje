@@ -83,7 +83,7 @@ export function BusinessCard({ business, lang, t, headingLevel }: Common & { bus
       headingLevel={headingLevel}
       badges={
         <>
-          {business.disclosure === "platform-creator" && <span className={ui.badgeGold}>{t.directory.rosiBadge}</span>}
+          {business.disclosure === "platform-host" && <span className={ui.badgeGold}>{t.directory.hostBadge}</span>}
           {selfReported && <span className={ui.badge}>{t.directory.selfReportedBadge}</span>}
           {business.origin?.kind === "demo" ? (
             <span className={ui.badgeGold}>{t.common.demo}</span>

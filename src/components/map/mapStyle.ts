@@ -33,12 +33,6 @@ export const TERRAIN_ATTRIBUTION =
 /** How much taller the mountains are drawn than they are (they read better a little steeper). */
 export const EXAGGERATION = 1.35;
 
-/** The valley, with room around it: the map doesn't wander off to the rest of the Balkans. */
-export const MAX_BOUNDS: [[number, number], [number, number]] = [
-  [19.45, 42.3],
-  [20.2, 42.75],
-];
-
 export const TERRAIN_SOURCE = "valley-terrain";
 export const HILLSHADE_SOURCE = "valley-hillshade";
 export const HILLSHADE_LAYER = "valley-hillshade-shading";

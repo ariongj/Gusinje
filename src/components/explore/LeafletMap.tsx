@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import type { LayerGroup, Map as LMap, Marker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 
+import { region } from "@/config/region";
 import { useI18n } from "@/i18n/client";
 
 import styles from "./LeafletMap.module.css";
@@ -21,10 +22,7 @@ const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
 /** The valley from Plav to the border, used when nothing else sets the view. */
-const DEFAULT_BOUNDS: [[number, number], [number, number]] = [
-  [42.47, 19.74],
-  [42.6, 19.93],
-];
+const DEFAULT_BOUNDS = region.start;
 
 export type MapFocus = { key: string | null; nonce: number };
 

@@ -80,7 +80,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     name: brand.name[lang],
     inLanguage: lang,
     url: `${brand.url}${href(lang)}/`,
-    publisher: { "@type": "Organization", name: "ROSI", url: brand.creator.website },
+    ...(brand.host ? { publisher: { "@type": "Organization", name: brand.host.name, url: brand.host.website } } : {}),
   };
 
   return (
