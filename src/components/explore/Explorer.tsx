@@ -43,7 +43,10 @@ type Props = {
   journeys?: ExploreTour[];
 };
 
-type Insets = { left: number; right: number; bottom: number };
+type Insets = { left: number; right: number; bottom: number; top: number };
+
+/** The row of small buttons over the map while a card is open on a phone (px). */
+const PHONE_ROW = 58;
 
 const VIEWS: ExploreView[] = ["3d", "map", "list"];
 
@@ -80,6 +83,7 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     left: 0,
     right: 0,
     bottom: 0,
+    top: 0,
   });
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -328,13 +332,15 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
             left: legend && legendOpen ? legend.offsetWidth + 16 : 0,
             right: panel ? panel.offsetWidth + 16 : 0,
             bottom: rail ? rail + 8 : 0,
+            top: 0,
           }
         : {
             left: 0,
             right: 0,
             bottom: panel ? panel.offsetHeight + 8 : rail ? rail + 8 : 0,
+            top: panel ? PHONE_ROW : 0,
           };
-      setInsets((prev) => (prev.left === next.left && prev.right === next.right && prev.bottom === next.bottom ? prev : next));
+      setInsets((prev) => (prev.left === next.left && prev.right === next.right && prev.bottom === next.bottom && prev.top === next.top ? prev : next));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -639,7 +645,7 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
-                {t.explore.legendTitle}
+                <span className={styles.legendLabel}>{t.explore.legendTitle}</span>
                 {!allOn && <span className={styles.legendBadge}>{groups.size}</span>}
               </button>
               <div id="explore-legend" hidden={!legendOpen}>

@@ -284,6 +284,72 @@ test.describe("Map tools", () => {
   });
 });
 
+test("first visit through a link to a place: the camera goes in and stays there", async ({ page, errors }) => {
+  void errors;
+  // A phone, and heights that arrive late, as on a slow connection: the opening flight is then due after the place's own.
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.route(/elevation-tiles-prod/, async (route) => {
+    await new Promise((go) => setTimeout(go, 4000));
+    await route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }).catch(() => {});
+  });
+  await page.goto("/en/explore/?place=grlja");
+  const zoom = () => page.evaluate(() => (window as unknown as { __valleyMap?: { getZoom(): number } }).__valleyMap?.getZoom() ?? 0);
+  await expect.poll(zoom, { timeout: 20_000 }).toBeGreaterThan(14.5);
+  // The opening flight over the mountains must not pull it back out afterwards.
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(600);
+    expect(await zoom()).toBeGreaterThan(14.5);
+  }
+  // The place stands in the open between the buttons and its card, with room for its name above it.
+  const pin = await page.evaluate(() => {
+    const map = (window as unknown as { __valleyMap: { getCenter(): unknown; project(at: unknown): { y: number }; getContainer(): HTMLElement } }).__valleyMap;
+    return map.project(map.getCenter()).y + map.getContainer().getBoundingClientRect().top;
+  });
+  const button = (await page.getByRole("button", { name: "Show the whole valley" }).boundingBox())!;
+  const card = (await page.getByRole("heading", { name: "Grlja waterfall" }).boundingBox())!;
+  expect(pin).toBeGreaterThan(button.y + button.height + 36);
+  expect(pin).toBeLessThan(card.y - 40);
+  // The tip on moving the map waits its turn: it would cover the place.
+  await expect(page.getByText("Drag to move, turn and tilt", { exact: false })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show the whole valley" }).click();
+  await expect(page.getByText("Drag to move, turn and tilt", { exact: false })).toBeVisible();
+});
+
+test("the map never waits for the graphics chip while the mouse or the camera moves", async ({ page, errors }) => {
+  void errors;
+  // Reading back from the graphics chip holds everything up. It is fine for a tap, never per picture.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __reads: number };
+    w.__reads = 0;
+    const read = WebGL2RenderingContext.prototype.readPixels as (...args: unknown[]) => void;
+    WebGL2RenderingContext.prototype.readPixels = function (this: WebGL2RenderingContext, ...args: unknown[]) {
+      w.__reads += 1;
+      read.apply(this, args);
+    } as typeof WebGL2RenderingContext.prototype.readPixels;
+  });
+  await page.route(/elevation-tiles-prod/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }));
+  await page.goto("/en/explore/");
+  const { x, y } = await pinPoint(page, "place:grlja");
+  const reads = () => page.evaluate(() => (window as unknown as { __reads: number }).__reads);
+  // Twenty moves at once, so a slow test machine can't turn them into twenty rests.
+  const moving = await page.evaluate(
+    ([x, y]) => {
+      const w = window as unknown as { __reads: number };
+      const before = w.__reads;
+      const canvas = document.querySelector(".maplibregl-canvas")!;
+      for (let i = 0; i < 20; i++) canvas.dispatchEvent(new MouseEvent("mousemove", { clientX: x - 200 + i * 6, clientY: y - 120 + i * 3, bubbles: true }));
+      canvas.dispatchEvent(new MouseEvent("mouseleave"));
+      return w.__reads - before;
+    },
+    [x, y],
+  );
+  expect(moving, "moving the mouse").toBe(0);
+  const before = await reads();
+  await page.getByRole("navigation", { name: "Places in this view" }).getByRole("button", { name: /Zla Kolata/ }).click();
+  await page.waitForTimeout(2500);
+  expect((await reads()) - before, "flying to a place").toBeLessThan(3);
+});
+
 test.describe("Show where I am", () => {
   test("the position is drawn on this screen only; inside the valley the map flies there", async ({ page, context, errors }) => {
     void errors;

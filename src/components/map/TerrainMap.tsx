@@ -13,6 +13,7 @@ import { cx } from "@/lib/cx";
 import imageLoader from "@/lib/image-loader";
 
 import { contourTiles } from "./contours";
+import { keepAboveGround } from "./ground";
 import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
 import {
   addMissingImage,
@@ -29,6 +30,7 @@ import {
   SOURCE_BUSINESSES,
   SOURCE_PLACES,
 } from "./placeLayers";
+import { cheapPositions, keepSmooth, ScaleBar } from "./smooth";
 import styles from "./TerrainMap.module.css";
 
 export type MapMode = "3d" | "2d";
@@ -36,7 +38,7 @@ export type MapMode = "3d" | "2d";
 /** Fly to an item, a camera target, or (key and camera both empty) the whole valley — whenever nonce changes. */
 export type MapFocus = { key: string | null; nonce: number; camera?: CameraTarget };
 
-type Insets = { left?: number; right?: number; bottom?: number };
+type Insets = { left?: number; right?: number; bottom?: number; top?: number };
 
 type Props = {
   mode?: MapMode;
@@ -63,6 +65,8 @@ const BASE: [number, number] = [region.base.lng, region.base.lat];
 const { overview: OVERVIEW, valley: VALLEY, above: ABOVE } = region.cameras;
 
 const NO_ITEMS: ExploreItem[] = [];
+/** How long the mouse rests before the map looks what is under it. */
+const HOVER_REST_MS = 70;
 const HINT_SEEN = "valley-guide:map-tip-seen";
 const INTRO_SEEN = "valley-guide:map-intro-seen";
 const NO_FOCUS: MapFocus = { key: null, nonce: 0 };
@@ -276,6 +280,8 @@ export function TerrainMap({
   const photoLoadRef = useRef<(() => void) | null>(null);
   /** Stops the camera flight in progress, if any. */
   const flightRef = useRef<(() => void) | null>(null);
+  /** A place, a tour or the visitor's own hand has the camera: the opening flight stays out of it. */
+  const takenRef = useRef(false);
   const modeRef = useRef(mode);
   const insetsRef = useRef(insets);
   const onSelectRef = useRef(onSelect);
@@ -285,6 +291,7 @@ export function TerrainMap({
   const [tilesFailed, setTilesFailed] = useState(false);
   const [orbiting, setOrbiting] = useState(false);
   const orbitingRef = useRef(false);
+  const orbitPitchRef = useRef(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(false);
   const [hint, setHint] = useState(false);
@@ -387,7 +394,7 @@ export function TerrainMap({
             // Once the first tiles are drawn (or soon anyway), descend — unless something else has moved the camera.
             let started = false;
             const descend = () => {
-              if (started || cancelled || flightRef.current) return;
+              if (started || cancelled || flightRef.current || takenRef.current) return;
               started = true;
               flightRef.current = fly(m, { ...overview3d(host), padding: paddingOf(m) }, 3200, () => {
                 flightRef.current = null;
@@ -417,7 +424,12 @@ export function TerrainMap({
         m.on("styleimagemissing", (e) => addMissingImage(m, e.id));
         // Automated tests reach the map to find where a place is drawn.
         if (navigator.webdriver) (window as unknown as { __valleyMap?: MLMap }).__valleyMap = m;
-        m.addControl(new lib.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
+        m.addControl(new ScaleBar(120), "bottom-left");
+        const onGround = cheapPositions(m, lib);
+        // (The guide's own flights are not "moving" to MapLibre.)
+        const moving = () => m.isMoving() || flightRef.current !== null;
+        keepSmooth(m, moving);
+        keepAboveGround(m, lib);
         // Close up, pins show the place's photo: loaded once the visitor comes near
         // (and again for new items after a filter or a search).
         const loadPhotos = () => {
@@ -452,6 +464,7 @@ export function TerrainMap({
         // The visitor takes the controls: stop any flight or orbit.
         for (const type of ["mousedown", "touchstart", "wheel"] as const) {
           m.on(type, () => {
+            takenRef.current = true;
             flightRef.current?.();
             flightRef.current = null;
             if (orbitingRef.current) {
@@ -468,7 +481,7 @@ export function TerrainMap({
         });
         // Keep circling while the orbit is on.
         m.on("moveend", () => {
-          if (orbitingRef.current) m.rotateTo(m.getBearing() - 60, { duration: 20000, easing: (x) => x });
+          if (orbitingRef.current) m.rotateTo(m.getBearing() - 60, { pitch: orbitPitchRef.current, duration: 20000, easing: (x) => x });
         });
         // A tap picks the nearest place within a finger's width; a bubble opens up; elsewhere in 3D,
         // the ground's height from the elevation data.
@@ -501,7 +514,8 @@ export function TerrainMap({
             return;
           }
           if (modeRef.current !== "3d") return;
-          const raw = m.queryTerrainElevation(e.lngLat);
+          const spot = onGround(e.point);
+          const raw = m.queryTerrainElevation(spot);
           if (raw === null || raw === undefined) return;
           const metres = Math.round(raw / EXAGGERATION / 10) * 10;
           const box = document.createElement("div");
@@ -513,27 +527,31 @@ export function TerrainMap({
           box.append(value, note);
           popupRef.current?.remove();
           popupRef.current = new lib.Popup({ closeButton: true, closeOnClick: true, className: styles.heightPopup, maxWidth: "240px", offset: 10 })
-            .setLngLat(e.lngLat)
+            .setLngLat(spot)
             .setDOMContent(box)
             .addTo(m);
           setHint(false);
         });
-        // Mouse over a place: pointer cursor and a small photo card.
-        let hoverFrame = 0;
+        // Mouse over a place: pointer cursor and a small photo card. Looking for what lies under
+        // the mouse is slow in 3D, so it waits until the mouse rests, and the map with it.
+        let hoverTimer = 0;
         let hovered: string | null = null;
+        // (A tap on a touch screen counts as a mouse move too: nothing to look for there.)
+        const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
         m.on("mousemove", (e) => {
-          if (hoverFrame) return;
-          hoverFrame = requestAnimationFrame(() => {
-            hoverFrame = 0;
-            const hit = near(e.point, PICKABLE);
-            const key = hit ? String(hit.properties.key) : near(e.point, [LAYER_CLUSTERS]) ? "cluster" : null;
+          if (!mouse.matches) return;
+          window.clearTimeout(hoverTimer);
+          hoverTimer = window.setTimeout(() => {
+            if (cancelled || moving()) return;
+            const hit = near(e.point, [...PICKABLE, LAYER_CLUSTERS]);
+            const key = !hit ? null : hit.layer.id === LAYER_CLUSTERS ? "cluster" : String(hit.properties.key);
             m.getCanvas().style.cursor = key ? "pointer" : "";
             if (key === hovered) return;
             hovered = key;
             previewRef.current?.remove();
             previewRef.current = null;
             const item = key ? itemsRef.current.find((i) => i.key === key) : undefined;
-            if (!item?.location || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+            if (!item?.location) return;
             const card = document.createElement("div");
             card.className = styles.previewCard;
             card.dataset.part = "preview";
@@ -554,9 +572,10 @@ export function TerrainMap({
               .setLngLat([item.location.lng, item.location.lat])
               .setDOMContent(card)
               .addTo(m);
-          });
+          }, HOVER_REST_MS);
         });
         m.getCanvas().addEventListener("mouseleave", () => {
+          window.clearTimeout(hoverTimer);
           hovered = null;
           previewRef.current?.remove();
           previewRef.current = null;
@@ -609,8 +628,11 @@ export function TerrainMap({
     }
     flightRef.current?.();
     flightRef.current = null;
+    takenRef.current = true;
     orbitingRef.current = true;
     setOrbiting(true);
+    // Kept from the start: passing a slope flattens the view for a while.
+    orbitPitchRef.current = map.getPitch();
     map.rotateTo(map.getBearing() - 60, { duration: 20000, easing: (x) => x });
   };
 
@@ -660,9 +682,10 @@ export function TerrainMap({
         if (!inside || flown) return;
         flown = true;
         if (orbitingRef.current) stopOrbit();
-        const { left = 0, right = 0, bottom = 0 } = insetsRef.current ?? {};
+        const { left = 0, right = 0, bottom = 0, top = 0 } = insetsRef.current ?? {};
         const camera = pointCamera({ kind: "point", lng: me.lng, lat: me.lat, area: false, zoom: 15 }, modeRef.current);
-        moveCamera(map, { ...camera, padding: { left, right, bottom, top: 0 } }, 1800);
+        takenRef.current = true;
+        moveCamera(map, { ...camera, padding: { left, right, bottom, top } }, 1800);
       },
       (error) => {
         if (error.code === error.PERMISSION_DENIED) {
@@ -699,8 +722,10 @@ export function TerrainMap({
   }, []);
 
   // A short tip on what the map can do: once per browser, until the visitor touches the map.
+  // On a phone it waits while a card is open: it would lie on the very place that was picked.
+  const crowded = (insets?.top ?? 0) > 0;
   useEffect(() => {
-    if (touring || status !== "ready" || mode !== "3d") return;
+    if (touring || crowded || status !== "ready" || mode !== "3d") return;
     try {
       if (localStorage.getItem(HINT_SEEN)) return;
       localStorage.setItem(HINT_SEEN, "1");
@@ -711,8 +736,11 @@ export function TerrainMap({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHint(true);
     const timer = window.setTimeout(() => setHint(false), 9000);
-    return () => window.clearTimeout(timer);
-  }, [touring, status, mode]);
+    return () => {
+      window.clearTimeout(timer);
+      setHint(false);
+    };
+  }, [touring, crowded, status, mode]);
 
   // 3D or flat.
   useEffect(() => {
@@ -741,6 +769,7 @@ export function TerrainMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || status !== "ready") return;
+    if (focus.camera || focus.key) takenRef.current = true;
     let target: CameraTarget = focus.camera ?? { kind: "overview" };
     if (!focus.camera && focus.key) {
       const item = items.find((i) => i.key === focus.key);
@@ -759,8 +788,8 @@ export function TerrainMap({
         const ground = (map.queryTerrainElevation(camera.center) ?? 0) / EXAGGERATION;
         camera.zoom -= Math.min(1.6, Math.max(0, (ground - 1200) / 800));
       }
-      const { left = 0, right = 0, bottom = 0 } = insetsRef.current ?? {};
-      moveCamera(map, { ...camera, padding: { left, right, bottom, top: 0 } }, 2000);
+      const { left = 0, right = 0, bottom = 0, top = 0 } = insetsRef.current ?? {};
+      moveCamera(map, { ...camera, padding: { left, right, bottom, top } }, 2000);
     }, 80);
     return () => window.clearTimeout(timer);
     // Only an explicit request moves the camera.
@@ -771,12 +800,13 @@ export function TerrainMap({
   const left = insets?.left ?? 0;
   const right = insets?.right ?? 0;
   const bottom = insets?.bottom ?? 0;
+  const top = insets?.top ?? 0;
   useEffect(() => {
     const map = mapRef.current;
     // A flight in progress already aims for the open area; never cut it short.
     if (!map || status !== "ready" || flightRef.current) return;
-    moveCamera(map, { ...currentShot(map), padding: { left, right, bottom, top: 0 } }, 400);
-  }, [left, right, bottom, status]);
+    moveCamera(map, { ...currentShot(map), padding: { left, right, bottom, top } }, 400);
+  }, [left, right, bottom, top, status]);
 
   return (
     <div className={cx(styles.wrap, className)}>

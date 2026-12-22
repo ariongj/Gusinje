@@ -387,7 +387,8 @@ export const places: Place[] = [
       sq: ["Pamje nga muret e Karanfilit", "Nisja e ecjes për në Volushnicë", "Brenda Parkut Kombëtar të Bjeshkëve të Nemuna"],
       cnr: ["Pogled na zidove Karanfila", "Početak ture na Volušnicu", "U Nacionalnom parku Prokletije"],
     },
-    location: { lat: 42.5106, lng: 19.7926, precision: "area", status: "desk-verified", sources: ["summitpost-grbaja", "reliefmaps-grebaje"] },
+    // The valley's drinking fountain, Suljova česma, on the valley floor: the published points for "Grbaja" lie 500 m up the slope.
+    location: { lat: 42.52115, lng: 19.78637, precision: "area", status: "desk-verified", sources: ["osm", "summitpost-suljova-cesma"] },
     photos: [C.grbajaUpper, C.grbajaEvening, C.grbajaFromTalijanka],
     fees: PARK_FEES,
     officialLinks: ["np-montenegro", "np-prokletije-active"],

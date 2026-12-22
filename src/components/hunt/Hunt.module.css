@@ -770,7 +770,7 @@
 .level-here {
   background: var(--gold);
   color: var(--on-gold);
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: pulse 1.4s ease-in-out 4;
 }
 
 @keyframes pulse {

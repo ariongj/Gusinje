@@ -232,7 +232,7 @@ export const demoBusinesses: Business[] = [
     name: "Katun Lisa",
     categories: ["cabin"],
     area: "grbaja",
-    at: [42.5121, 19.7959],
+    at: [42.5192, 19.7872],
     nearby: ["grbaja", "karanfili"],
     pictures: ["katun-day", "dish-board"],
     summary: L(
@@ -327,7 +327,7 @@ export const demoBusinesses: Business[] = [
     name: "Mountain Tavern Stani",
     categories: ["restaurant"],
     area: "grbaja",
-    at: [42.5098, 19.7902],
+    at: [42.5165, 19.7844],
     nearby: ["grbaja"],
     pictures: ["katun-day", "dish-board"],
     summary: L(

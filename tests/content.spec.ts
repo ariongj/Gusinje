@@ -25,6 +25,8 @@ import type { Photo } from "../src/content/types";
 import imageLoader from "../src/lib/image-loader";
 import { fileName, WIDTHS } from "../src/lib/photo-files";
 import { localTime, sunPosition } from "../src/lib/sun";
+import { clearPitch, easedPitch } from "../src/components/map/ground";
+import { metresPerPixel, scaleFor } from "../src/components/map/smooth";
 import { points, storySteps, sunDay } from "../src/components/valley/state";
 import { cnr } from "../src/i18n/messages/cnr";
 import { en } from "../src/i18n/messages/en";
@@ -403,4 +405,47 @@ test("the sun stands where it should, and the mountains shorten the day", () => 
   // The deeper the valley, the shorter its winter day.
   expect(sunDay("grbaja", 11, 21).total).toBeLessThan(sunDay("vusanje", 11, 21).total);
   expect(sunDay("vusanje", 11, 21).total).toBeLessThan(sunDay("gusinje", 11, 21).total);
+});
+
+test("the map's distance scale", () => {
+  // Zoom 0 shows the whole equator on 512 px; every step in halves it.
+  expect(metresPerPixel(0, 0) * 512).toBeCloseTo(40075016.686, 0);
+  expect(metresPerPixel(42.56, 11)).toBeCloseTo(metresPerPixel(42.56, 10) / 2, 6);
+  for (const zoom of [9.5, 11, 12.3, 14, 17]) {
+    const perPixel = metresPerPixel(42.56, zoom);
+    const { label, width } = scaleFor(perPixel, 120);
+    const [value, unit] = label.split("\u00a0");
+    expect(Number(value) * (unit === "km" ? 1000 : 1) / perPixel, label).toBeCloseTo(width, 0);
+    expect(width, label).toBeGreaterThan(55);
+    expect(width, label).toBeLessThanOrEqual(120);
+  }
+});
+
+test("the map's camera stays above the mountains, without jerks", () => {
+  const at = { lat: 42.52, lng: 19.84, pitch: 66, bearing: 0, elevation: 1300 };
+  const distance = 1100;
+  // Room behind: nothing changes. A slope rising to the south, where the camera stands: it looks down more steeply.
+  expect(clearPitch(at, distance, () => 1300)).toBe(66);
+  const slope = (_lng: number, lat: number) => 1300 + Math.max(0, at.lat - lat) * 110570 * 0.7;
+  const pitch = clearPitch(at, distance, slope);
+  expect(pitch).toBeLessThan(60);
+  expect(pitch).toBeGreaterThan(20);
+  const back = (distance * Math.sin((pitch * Math.PI) / 180)) / 110570;
+  expect(1300 + distance * Math.cos((pitch * Math.PI) / 180) - slope(at.lng, at.lat - back)).toBeGreaterThanOrEqual(69);
+
+  // A ridge between the camera and the place counts too, even with free air where the camera stands.
+  const ridge = (_lng: number, lat: number) => (Math.abs((at.lat - lat) * 110570 - 400) < 120 ? 1600 : 1300);
+  expect(clearPitch(at, distance, ridge)).toBeLessThan(60);
+
+  // One movement past the slope, its end, and at once the next one from the flattened view.
+  const eased = easedPitch();
+  const shown = [66];
+  for (let i = 0; i < 60; i++) shown.push(eased(66, pitch, 16));
+  expect(shown.at(-1)).toBeCloseTo(pitch, 1);
+  const flat = shown.at(-1)!;
+  for (let i = 0; i < 20; i++) shown.push(eased(flat, Math.min(flat, pitch), 16));
+  expect(shown.at(-1)).toBeCloseTo(flat, 1);
+  // Past the slope it comes back to the wanted view.
+  for (let i = 0; i < 20; i++) shown.push(eased(flat + i * 0.3, flat + i * 0.3, 16));
+  for (let i = 1; i < shown.length; i++) expect(Math.abs(shown[i] - shown[i - 1]), `frame ${i}`).toBeLessThan(6);
 });

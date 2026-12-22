@@ -88,3 +88,23 @@ test("home: the photos go on after the visitor comes back to the tab", async ({ 
   await page.clock.runFor(8_000);
   await expect(page.locator('[aria-roledescription="slide"][aria-hidden="false"]')).toHaveAttribute("aria-label", "2 of 7");
 });
+
+test("home: at rest the page asks nothing of the processor, even with the compass in view", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/");
+  const compass = page.getByTestId("compass-picker");
+  await compass.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Performance.enable");
+  const layouts = async () => (await cdp.send("Performance.getMetrics")).metrics.find((m) => m.name === "LayoutCount")!.value;
+  const before = await layouts();
+  await page.waitForTimeout(1000);
+  // (It was 60 a second while the needle was part of the drawing.)
+  expect((await layouts()) - before).toBeLessThan(8);
+
+  // The needle still turns, and stops where the place lies.
+  await compass.getByRole("button", { name: "Spin the compass" }).click();
+  await expect(compass.getByRole("button", { name: "Spin again" })).toBeVisible({ timeout: 10_000 });
+  await expect(compass.getByRole("article")).toBeVisible();
+});

@@ -72,7 +72,7 @@ const onFloor = (glacier: number, height: number): LabelPoint => {
   return { u, v, h };
 };
 
-/** The published point for Grbaja lies on its slope; the valley itself is where its floor passes the mountain hut's height. */
+/** Grbaja is marked in the middle of its floor, where that passes the mountain hut's height. */
 const GRBAJA = onFloor(2, 1160);
 
 export const points = {

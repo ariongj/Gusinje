@@ -51,7 +51,7 @@ const PLACES = [
   ["grlja", 42.52283, 19.84138],
   ["oko-skakavice", 42.51187, 19.834791],
   ["ropojana", 42.50194, 19.81583],
-  ["grbaja", 42.5106, 19.7926],
+  ["grbaja", 42.52115, 19.78637],
   ["karanfili", 42.49639, 19.78694],
   ["zla-kolata", 42.485, 19.89722],
 ];
@@ -491,8 +491,8 @@ console.log("  rivers", riverLines.map((r) => `${r.name}:${r.pts.length}`).join(
 
 // ----------------------------------------------------------------- horizons
 console.log("horizons…");
-// The published point for Grbaja stands for the valley and lies on its slope: sunlight is
-// worked out on the floor, where it reaches the height given for the mountain hut (1,160 m).
+// In Grbaja sunlight is worked out in the middle of the valley floor, where it reaches the
+// height given for the mountain hut (1,160 m).
 const grbaja = glaciers.find((g) => g.id === "grbaja").line.reduce((a, b) => (Math.abs(b[2] - 1160) < Math.abs(a[2] - 1160) ? b : a));
 const horizons = {};
 for (const slug of SUNLIT) {

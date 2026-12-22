@@ -498,6 +498,21 @@
     --controls-display: none;
   }
 
+  /* One slim row over it, so nothing lies on the chosen place: the filters as an icon, the way back beside it. */
+  .panelOpen .legendLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .panelOpen .mapReset {
+    top: 14px;
+    left: 68px;
+  }
+
   /* The selected place: a sheet over the bottom of the view. */
   .panelSlot {
     top: auto;

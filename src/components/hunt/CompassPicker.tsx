@@ -28,6 +28,16 @@ export function CompassPicker({ places, className }: { places: PickPlace[]; clas
   const [spinning, setSpinning] = useState(false);
   const [started, setStarted] = useState(false);
   const timer = useRef<number | null>(null);
+  const faceRef = useRef<HTMLDivElement>(null);
+
+  // The needle only sways while somebody can see it.
+  useEffect(() => {
+    const face = faceRef.current;
+    if (!face) return;
+    const seen = new IntersectionObserver(([entry]) => face.toggleAttribute("data-seen", entry.isIntersecting));
+    seen.observe(face);
+    return () => seen.disconnect();
+  }, []);
 
   useEffect(
     () => () => {
@@ -65,23 +75,26 @@ export function CompassPicker({ places, className }: { places: PickPlace[]; clas
   return (
     <div className={cx(styles.picker, className)} data-testid="compass-picker">
       <div className={styles.dial}>
-        <svg className={styles.rose} viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="96" className={styles.rim} />
-          <circle cx="100" cy="100" r="82" className={styles.ring} />
-          {Array.from({ length: 24 }, (_, i) => (
-            <path key={i} d={i % 6 === 0 ? "M100 8v14" : i % 2 === 0 ? "M100 8v9" : "M100 8v5"} transform={`rotate(${i * 15} 100 100)`} className={styles.tick} />
-          ))}
-          {(["N", "E", "S", "W"] as const).map((letter, i) => (
-            <text key={letter} x="100" y="42" textAnchor="middle" transform={`rotate(${i * 90} 100 100)`} className={styles.letter}>
-              {letter}
-            </text>
-          ))}
-          <g className={cx(styles.needle, !started && styles.idle)} style={{ transform: `rotate(${angle}deg)`, transitionDuration: spinning ? `${SPIN_MS}ms` : "0ms" }}>
+        <div ref={faceRef} className={styles.face}>
+          <svg className={styles.rose} viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" className={styles.rim} />
+            <circle cx="100" cy="100" r="82" className={styles.ring} />
+            {Array.from({ length: 24 }, (_, i) => (
+              <path key={i} d={i % 6 === 0 ? "M100 8v14" : i % 2 === 0 ? "M100 8v9" : "M100 8v5"} transform={`rotate(${i * 15} 100 100)`} className={styles.tick} />
+            ))}
+            {(["N", "E", "S", "W"] as const).map((letter, i) => (
+              <text key={letter} x="100" y="42" textAnchor="middle" transform={`rotate(${i * 90} 100 100)`} className={styles.letter}>
+                {letter}
+              </text>
+            ))}
+          </svg>
+          {/* A picture of its own, so the graphics chip can turn it without the browser laying out the page for every frame. */}
+          <svg className={cx(styles.needle, !started && styles.idle)} viewBox="0 0 200 200" aria-hidden="true" style={{ transform: `rotate(${angle}deg)`, transitionDuration: spinning ? `${SPIN_MS}ms` : "0ms" }}>
             <path d="M100 48l10 52H90z" className={styles.north} />
             <path d="M100 152l-10-52h20z" className={styles.south} />
-          </g>
-          <circle cx="100" cy="100" r="7" className={styles.hub} />
-        </svg>
+            <circle cx="100" cy="100" r="7" className={styles.hub} />
+          </svg>
+        </div>
         <button type="button" className={styles.spin} onClick={spin} disabled={spinning}>
           {spinning ? t.hunt.spinning : place ? t.hunt.spinAgain : t.hunt.spin}
         </button>

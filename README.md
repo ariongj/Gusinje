@@ -175,8 +175,21 @@ hundreds of places don't slow it down; labels make room for each other, town and
 first. Each marker also has a button in a hidden list for keyboards and screen readers. Camera
 flights follow one smooth curve and glide over the ground's height instead of riding every
 ridge. Panels over the map are solid rather than blurred (a blur is redrawn every frame). The
-tip on how to move the map shows once, the legend starts closed (the chips filter), and "Show
-the whole valley" appears once there is something to reset.
+tip on how to move the map shows once (not while a card is open on a phone), the legend starts
+closed (the chips filter), and "Show the whole valley" appears once there is something to reset.
+
+**What keeps the map from stuttering** (`src/components/map/smooth.ts`): with 3D ground on,
+asking MapLibre what lies under a point (`unproject`, `queryRenderedFeatures`) draws the whole
+scene again and waits for the graphics chip to hand the pixels back. Its own scale bar did that
+twice per frame and every mouse or touch event once. So the scale is worked out from the zoom
+alone, positions while moving use the flat calculation, a marker is looked up only once the
+mouse rests, and the exact answer is kept for taps. A test counts these read-backs: keep them at
+zero while anything moves. If frames still take too long, the map gives up some sharpness, one
+step at a time, after a movement has ended.
+
+**The camera stays above ground** (`src/components/map/ground.ts`): MapLibre's own guard looks
+the ground up at a zoom that has no tiles and lets the camera sink into slopes. Ours flattens
+the view just enough to keep the camera, and its line of sight to the place, above the ground.
 
 **A mountain map**: the base map (OpenFreeMap's "liberty" style) is turned into a hiking map on
 the way in (`decorateBaseStyle` in `src/components/map/mapStyle.ts`, pure and unit-tested): a
@@ -233,7 +246,8 @@ draw text a little wider).
 card everywhere, and the stamp count shows beside "Treasure Hunt" in the menu and on the
 phone's Hunt tab. **"Spin the compass"** (home page and hunt page) picks a place for the
 visitor — one not yet found, while there are any — and stops the needle in its real direction
-from Gusinje, with the distance; only places with a verified position take part. The 404 page
+from Gusinje, with the distance; only places with a verified position take part. The needle is
+a layer of its own and sways only while it is in view, so it costs the processor nothing. The 404 page
 is a compass that has lost north, with the way back in all three languages.
 
 **Guided tours** go one stop at a time: a big "Next stop" button names the next place, with
@@ -250,6 +264,7 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
 `public/valley/` (heights, colours, the shape of the ground) and `src/content/valley-model.ts`
 (places, rivers, glacier lines, share of the land above each height). `scene.ts` draws it with
 WebGL2 and no library, only while something changes, at a lower resolution when a device is slow.
+It starts in slices of a few milliseconds, so the page keeps scrolling while it gets ready.
 After changing a view or the model, build the site and run `node scripts/valley-stills.mjs`: it
 photographs each chapter into `public/valley/stills/`. Those pictures stand in where WebGL is
 missing, on data saver and while the model loads.

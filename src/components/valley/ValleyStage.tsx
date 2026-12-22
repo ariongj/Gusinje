@@ -99,16 +99,21 @@ export function ValleyStage({ ref, start, labels, alt, still, shift = NONE, clas
       const host = labelsRef.current;
       if (!host) return;
       const taken: [number, number, number][] = [];
+      // Measure everything first, then move everything: mixing the two makes the browser lay out the page again for each name.
+      const room = host.clientWidth;
+      const names = pointsRef.current.map((_, i) => host.children[i] as HTMLElement | undefined);
+      const halves = names.map((el) => (el ? el.offsetWidth / 2 : 0));
       pointsRef.current.forEach((label, i) => {
-        const el = host.children[i] as HTMLElement | undefined;
+        const el = names[i];
         if (!el) return;
         const { x, y, visible } = project(label);
         // Two names never sit on top of each other: the first in the list wins.
-        const w = el.offsetWidth / 2;
-        const free = visible && x - w > 4 && x + w < host.clientWidth - 4 && taken.every(([tx, ty, tw]) => Math.abs(tx - x) > tw + w + 6 || Math.abs(ty - y) > 34);
+        const w = halves[i];
+        const free = visible && x - w > 4 && x + w < room - 4 && taken.every(([tx, ty, tw]) => Math.abs(tx - x) > tw + w + 6 || Math.abs(ty - y) > 34);
         if (free) taken.push([x, y, w]);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
-        el.dataset.on = free ? "" : "no";
+        const on = free ? "" : "no";
+        if (el.dataset.on !== on) el.dataset.on = on;
       });
     };
 

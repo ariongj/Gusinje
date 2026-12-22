@@ -390,6 +390,7 @@ const list: Source[] = [
     kind: "reference",
     accessed: OCT_2026,
   },
+  { id: "summitpost-suljova-cesma", title: "Veliki vrh & Šuplja vrata (Karanfili) from Grbaja — trailhead at Suljova česma", publisher: "SummitPost", url: "https://www.summitpost.org/view_object.php?object_id=1090543", kind: "reference", accessed: "2026-12-22" },
   { id: "summitpost-karanfili", title: "Karanfili", publisher: "SummitPost", url: "https://www.summitpost.org/karanfili/154538", kind: "reference", accessed: OCT_2026 },
   { id: "wiki-de-veliki-vrh", title: "Veliki vrh (Prokletije)", publisher: "Wikipedia (German)", url: "https://de.wikipedia.org/wiki/Veliki_vrh_(Prokletije)", kind: "reference", accessed: OCT_2026 },
   { id: "peakvisor-veliki-vrh", title: "Veliki Vrh", publisher: "PeakVisor", url: "https://peakvisor.com/peak/veliki-vrh-lyqbr.html", kind: "reference", accessed: OCT_2026 },

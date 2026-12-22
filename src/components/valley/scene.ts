@@ -270,60 +270,91 @@ void main() {
 
 type Land = { height: Float32Array; reach: Float32Array; floor: Float32Array; grbaja: Uint8Array; lake: Uint8Array };
 
-async function loadLand(url: string, signal: AbortSignal): Promise<Land> {
+/** Lets the page draw and answer whenever this work has kept it busy for a few milliseconds. */
+type Pause = () => Promise<void>;
+function pauses(gone: () => boolean): Pause {
+  const page = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  let since = performance.now();
+  return async () => {
+    if (performance.now() - since < 5) return;
+    await (page?.yield ? page.yield() : new Promise((go) => setTimeout(go, 0)));
+    if (gone()) throw new DOMException("aborted", "AbortError");
+    since = performance.now();
+  };
+}
+
+async function loadLand(url: string, signal: AbortSignal, pause: Pause): Promise<Land> {
   const res = await fetch(url, { signal });
   if (!res.ok || !res.body) throw new Error(`land: ${res.status}`);
   const bytes = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
-  const layer = (l: number) => {
+  const layers: Uint8Array[] = [];
+  for (let l = 0; l < 5; l++) {
     const out = bytes.slice(l * N * N, (l + 1) * N * N);
     for (let i = 0; i < out.length; i++) if (i % N) out[i] += out[i - 1];
-    return out;
-  };
-  const [hi, lo, along, bed, wet] = [0, 1, 2, 3, 4].map(layer);
+    layers.push(out);
+    await pause();
+  }
+  const [hi, lo, along, bed, wet] = layers;
   const height = new Float32Array(N * N);
   const reach = new Float32Array(N * N);
   const floor = new Float32Array(N * N);
   const grbaja = new Uint8Array(N * N);
-  for (let i = 0; i < N * N; i++) {
-    height[i] = (hi[i] * 256 + lo[i]) / 2;
-    reach[i] = along[i] * model.reachStep;
-    floor[i] = bed[i] ? (bed[i] - 1) * model.bedStep : -1;
-    grbaja[i] = wet[i] & 1;
-    wet[i] = Math.round(((wet[i] >> 1) / 126) * 255);
+  for (let y = 0; y < N; y++) {
+    for (let i = y * N; i < (y + 1) * N; i++) {
+      height[i] = (hi[i] * 256 + lo[i]) / 2;
+      reach[i] = along[i] * model.reachStep;
+      floor[i] = bed[i] ? (bed[i] - 1) * model.bedStep : -1;
+      grbaja[i] = wet[i] & 1;
+      wet[i] = Math.round(((wet[i] >> 1) / 126) * 255);
+    }
+    if (y % 32 === 31) await pause();
   }
-  // Stored in steps; eased here so the ice has no terraces.
-  const ease = (a: Float32Array) => {
+  // Stored in steps; eased here so the ice has no terraces. Only where there was ice.
+  const icy: number[] = [];
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (floor[y * N + x] >= 0) icy.push(y * N + x);
+  const around = [0, -1, 1, -N, N];
+  const ease = async (a: Float32Array, inside: Float32Array) => {
     for (let pass = 0; pass < 3; pass++) {
       const from = a.slice();
-      for (let y = 1; y < N - 1; y++)
-        for (let x = 1; x < N - 1; x++) {
-          const i = y * N + x;
-          if (floor[i] < 0) continue;
-          let sum = 0;
-          let n = 0;
-          for (const j of [i, i - 1, i + 1, i - N, i + N]) 
-            if (floor[j] >= 0) {
-              sum += from[j];
-              n++;
-            }
-          a[i] = sum / n;
-        }
+      const ice = inside === a ? from : inside;
+      for (const i of icy) {
+        let sum = 0;
+        let n = 0;
+        for (const d of around)
+          if (ice[i + d] >= 0) {
+            sum += from[i + d];
+            n++;
+          }
+        a[i] = sum / n;
+      }
+      await pause();
     }
   };
-  ease(reach);
-  ease(floor);
+  await ease(reach, floor);
+  await ease(floor, floor);
   return { height, reach, floor, grbaja, lake: wet };
 }
 
-function loadPicture(url: string, signal: AbortSignal): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
+type Picture = ImageBitmap | HTMLImageElement;
+
+/** Unpacked away from the page's own work where the browser can. */
+async function loadPicture(url: string, signal: AbortSignal): Promise<Picture> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`picture: ${res.status}`);
+  const blob = await res.blob();
+  try {
+    return await createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  } catch {
     const img = new Image();
-    img.decoding = "async";
-    signal.addEventListener("abort", () => ((img.src = ""), reject(new DOMException("aborted", "AbortError"))));
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`picture: ${url}`));
-    img.src = url;
-  });
+    const at = URL.createObjectURL(blob);
+    try {
+      img.src = at;
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(at);
+    }
+  }
 }
 
 /** Column-major 4 × 4 matrices, just enough of them. */
@@ -425,14 +456,16 @@ export class ValleyScene {
     const { base, small } = this.options;
     const s = small ? "-small" : "";
     try {
+      const pause = pauses(() => this.gone);
+      this.compile();
       const [land, colours, shape] = await Promise.all([
-        loadLand(`${base}/land.bin`, this.abort.signal),
+        loadLand(`${base}/land.bin`, this.abort.signal, pause),
         loadPicture(`${base}/colours${s}.webp`, this.abort.signal),
         loadPicture(`${base}/shape${s}.webp`, this.abort.signal),
       ]);
       if (this.gone) return;
       this.land = land;
-      this.build(colours, shape);
+      await this.build(colours, shape, pause);
       this.ready = true;
       this.resize();
       this.wake();
@@ -443,27 +476,48 @@ export class ValleyScene {
   }
 
   // ------------------------------------------------------------- setting up
-  private program(name: string, vs: string, fs: string) {
+  /** Hands all programs to the graphics driver at once; it works on them while the files arrive. */
+  private compile() {
     const gl = this.gl;
-    const program = gl.createProgram();
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, vs],
-      [gl.FRAGMENT_SHADER, fs],
-    ] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`${name}: ${gl.getShaderInfoLog(shader)}`);
+    for (const [name, vs, fs] of [
+      ["sky", SKY_VS, SKY_FS],
+      ["land", LAND_VS, LAND_FS],
+      ["wall", WALL_VS, WALL_FS],
+      ["ice", ICE_VS, ICE_FS],
+      ["river", RIVER_VS, RIVER_FS],
+    ]) {
+      const program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      this.programs[name] = { program, at: {} };
     }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`${name}: ${gl.getProgramInfoLog(program)}`);
-    const at: Record<string, WebGLUniformLocation | null> = {};
-    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
-      const { name: uniform } = gl.getActiveUniform(program, i)!;
-      at[uniform] = gl.getUniformLocation(program, uniform);
+  }
+
+  /** Waits for the driver without holding up the page, then looks up what each program takes. */
+  private async compiled(pause: Pause) {
+    const gl = this.gl;
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    for (const [name, { program, at }] of Object.entries(this.programs)) {
+      for (let i = 0; parallel && i < 300 && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR); i++) await new Promise((go) => setTimeout(go, 16));
+      if (this.gone) return;
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const logs = (gl.getAttachedShaders(program) ?? []).map((shader) => gl.getShaderInfoLog(shader));
+        throw new Error(`${name}: ${[gl.getProgramInfoLog(program), ...logs].join(" ")}`);
+      }
+      for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+        const { name: uniform } = gl.getActiveUniform(program, i)!;
+        at[uniform] = gl.getUniformLocation(program, uniform);
+      }
+      await pause();
     }
-    this.programs[name] = { program, at };
   }
 
   private mesh(name: string, attributes: [Float32Array, number][], indices: Uint32Array) {
@@ -482,7 +536,7 @@ export class ValleyScene {
     this.vaos[name] = { vao, count: indices.length };
   }
 
-  private picture(name: string, image: HTMLImageElement) {
+  private picture(name: string, image: Picture) {
     const gl = this.gl;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -494,6 +548,7 @@ export class ValleyScene {
     if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, this.options.small ? 2 : 4);
     this.clamp();
     this.textures[name] = texture;
+    if ("close" in image) image.close();
   }
 
   /** A square of numbers (0–255) laid over the land. */
@@ -514,15 +569,14 @@ export class ValleyScene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
 
-  private build(colours: HTMLImageElement, shape: HTMLImageElement) {
+  private async build(colours: Picture, shape: Picture, pause: Pause) {
     const land = this.land!;
-    this.program("sky", SKY_VS, SKY_FS);
-    this.program("land", LAND_VS, LAND_FS);
-    this.program("wall", WALL_VS, WALL_FS);
-    this.program("ice", ICE_VS, ICE_FS);
-    this.program("river", RIVER_VS, RIVER_FS);
+    await this.compiled(pause);
+    if (this.gone) return;
     this.picture("colours", colours);
+    await pause();
     this.picture("shape", shape);
+    await pause();
     const M = this.options.small ? N / 2 : N;
     this.grid("light", M, new Uint8Array(M * M));
     this.grid("basin", N, land.lake);
@@ -532,26 +586,39 @@ export class ValleyScene {
     const step = (N - 1) / (side - 1);
     const heights = new Float32Array(side * side);
     const ice = new Float32Array(side * side * 3);
-    for (let y = 0; y < side; y++)
+    for (let y = 0; y < side; y++) {
       for (let x = 0; x < side; x++) {
         const from = Math.round(y * step) * N + Math.round(x * step);
         const i = y * side + x;
         heights[i] = land.height[from];
-        ice.set([land.reach[from], land.floor[from], land.grbaja[from]], i * 3);
+        ice[i * 3] = land.reach[from];
+        ice[i * 3 + 1] = land.floor[from];
+        ice[i * 3 + 2] = land.grbaja[from];
       }
+      if (y % 32 === 31) await pause();
+    }
     const all = new Uint32Array((side - 1) * (side - 1) * 6);
     const icy: number[] = [];
     let k = 0;
-    for (let y = 0; y < side - 1; y++)
+    const wasIce = (i: number) => ice[i * 3 + 1] >= 0;
+    for (let y = 0; y < side - 1; y++) {
       for (let x = 0; x < side - 1; x++) {
         const a = y * side + x;
-        const quad = [a, a + side, a + 1, a + 1, a + side, a + side + 1];
-        all.set(quad, k);
-        k += 6;
-        if ([a, a + 1, a + side, a + side + 1].every((i) => ice[i * 3 + 1] >= 0)) icy.push(...quad);
+        const c = a + side;
+        all[k++] = a;
+        all[k++] = c;
+        all[k++] = a + 1;
+        all[k++] = a + 1;
+        all[k++] = c;
+        all[k++] = c + 1;
+        if (wasIce(a) && wasIce(a + 1) && wasIce(c) && wasIce(c + 1)) icy.push(a, c, a + 1, a + 1, c, c + 1);
       }
+      if (y % 32 === 31) await pause();
+    }
     this.mesh("land", [[heights, 1]], all);
+    await pause();
     this.mesh("ice", [[heights, 1], [ice, 3]], Uint32Array.from(icy));
+    await pause();
 
     // The four cut sides.
     const points: number[] = [];
@@ -572,12 +639,14 @@ export class ValleyScene {
     edge((i) => [0, i]);
     edge((i) => [side - 1, i]);
     this.mesh("wall", [[Float32Array.from(points), 4]], Uint32Array.from(faces));
+    await pause();
 
     // Rivers: a ribbon each, lying on the land.
     const centre: number[] = [];
     const across: number[] = [];
     const ribbon: number[] = [];
     for (const river of model.rivers) {
+      await pause();
       // Corners rounded off, then set on the ground.
       let line = river.pts as [number, number][];
       for (let pass = 0; pass < 2; pass++)
