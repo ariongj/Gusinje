@@ -39,12 +39,13 @@ test("the header fits laptop screens in every language, with the passport count 
     const slugs = ["grlja", "gusinje", "vusanje", "karanfili", "ropojana", "grbaja", "zla-kolata", "oko-skakavice", "ali-pashas-springs", "viziers-mosque"];
     localStorage.setItem("valley-guide:passport", JSON.stringify({ version: 1, stamps: Object.fromEntries(slugs.map((slug) => [slug, { at: "2026-10-15T10:00:00.000Z", how: "hand" }])), revealed: [] }));
   });
-  for (const width of [1280, 1366, 1419, 1420, 1440, 1639, 1640, 1920]) {
+  for (const width of [1280, 1366, 1419, 1420, 1440, 1699, 1700, 1920]) {
     await page.setViewportSize({ width, height: 800 });
     for (const lang of ["en", "sq", "cnr"]) {
       await page.goto(`/${lang}/about/`);
+      // The count appears once the page's script runs; it takes 28 px of the row.
+      await expect(page.locator("header nav").first().getByText("10", { exact: true })).toBeVisible();
       const fit = await page.evaluate(async () => {
-        // In its own font: the stand-in shown until that has arrived is wider.
         await document.fonts.ready;
         const bar = document.querySelector("header > div")!;
         const logo = bar.firstElementChild!.getBoundingClientRect();

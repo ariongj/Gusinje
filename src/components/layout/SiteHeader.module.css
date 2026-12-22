@@ -238,7 +238,7 @@
 
 /* Laptops: the nine sections fit by drawing closer together (measured in all
    three languages; Albanian is the widest). */
-@media (min-width: 1280px) and (max-width: 1639.98px) {
+@media (min-width: 1280px) and (max-width: 1699.98px) {
   .bar {
     gap: 10px;
     padding-inline: 16px;

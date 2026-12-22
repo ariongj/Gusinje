@@ -263,8 +263,9 @@ test.describe("Map tools", () => {
       const { x, y } = await pinPoint(page, "place:ali-pashas-springs");
       await page.mouse.move(x - 60, y - 60);
       await page.mouse.move(x, y, { steps: 3 });
-      await expect(preview).toBeVisible({ timeout: 5_000 });
-    }).toPass({ timeout: 30_000 });
+      // One look at what lies under the mouse redraws the scene: seconds without a graphics chip.
+      await expect(preview).toBeVisible({ timeout: 25_000 });
+    }).toPass({ timeout: 100_000 });
     await expect(preview).toContainText("Spring");
 
     // A mouse that comes to rest while the map still moves gets its card once the map stands still.
@@ -279,7 +280,7 @@ test.describe("Map tools", () => {
       },
       [x, y],
     );
-    await expect(preview).toContainText("Spring", { timeout: 15_000 });
+    await expect(preview).toContainText("Spring", { timeout: 30_000 });
 
     // Orbit on, then any touch of the map turns it off; the compass faces north.
     const orbit = page.getByRole("button", { name: "Circle around this view" });
