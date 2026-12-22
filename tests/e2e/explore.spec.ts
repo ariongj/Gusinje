@@ -263,9 +263,23 @@ test.describe("Map tools", () => {
       const { x, y } = await pinPoint(page, "place:ali-pashas-springs");
       await page.mouse.move(x - 60, y - 60);
       await page.mouse.move(x, y, { steps: 3 });
-      await expect(preview).toBeVisible({ timeout: 2_000 });
+      await expect(preview).toBeVisible({ timeout: 5_000 });
     }).toPass({ timeout: 30_000 });
     await expect(preview).toContainText("Spring");
+
+    // A mouse that comes to rest while the map still moves gets its card once the map stands still.
+    await page.mouse.move(5, 5);
+    await expect(preview).toHaveCount(0);
+    const { x, y } = await pinPoint(page, "place:ali-pashas-springs");
+    await page.evaluate(
+      ([x, y]) => {
+        const map = (window as unknown as { __valleyMap: { getCenter(): unknown; easeTo(to: object): void } }).__valleyMap;
+        map.easeTo({ center: map.getCenter(), duration: 700 });
+        document.querySelector(".maplibregl-canvas")!.dispatchEvent(new MouseEvent("mousemove", { clientX: x, clientY: y, bubbles: true }));
+      },
+      [x, y],
+    );
+    await expect(preview).toContainText("Spring", { timeout: 15_000 });
 
     // Orbit on, then any touch of the map turns it off; the compass faces north.
     const orbit = page.getByRole("button", { name: "Circle around this view" });

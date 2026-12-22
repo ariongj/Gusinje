@@ -43,7 +43,9 @@ test("the header fits laptop screens in every language, with the passport count 
     await page.setViewportSize({ width, height: 800 });
     for (const lang of ["en", "sq", "cnr"]) {
       await page.goto(`/${lang}/about/`);
-      const fit = await page.evaluate(() => {
+      const fit = await page.evaluate(async () => {
+        // In its own font: the stand-in shown until that has arrived is wider.
+        await document.fonts.ready;
         const bar = document.querySelector("header > div")!;
         const logo = bar.firstElementChild!.getBoundingClientRect();
         const nav = bar.querySelector("nav")!.getBoundingClientRect();

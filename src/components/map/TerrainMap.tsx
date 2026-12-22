@@ -536,20 +536,33 @@ export function TerrainMap({
         // the mouse is slow in 3D, so it waits until the mouse rests, and the map with it.
         let hoverTimer = 0;
         let hovered: string | null = null;
+        let foundAt = { x: 0, y: 0 };
+        const dropCard = () => {
+          hovered = null;
+          previewRef.current?.remove();
+          previewRef.current = null;
+        };
         // (A tap on a touch screen counts as a mouse move too: nothing to look for there.)
         const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
         m.on("mousemove", (e) => {
           if (!mouse.matches) return;
           window.clearTimeout(hoverTimer);
-          hoverTimer = window.setTimeout(() => {
-            if (cancelled || moving()) return;
+          // Clearly off the pin: its card goes at once, whatever the map is doing.
+          if (previewRef.current && Math.hypot(e.point.x - foundAt.x, e.point.y - foundAt.y) > 40) dropCard();
+          const look = () => {
+            if (cancelled) return;
+            // Still flying or turning: the mouse may already lie on a place, so look again shortly.
+            if (moving()) {
+              hoverTimer = window.setTimeout(look, HOVER_REST_MS);
+              return;
+            }
             const hit = near(e.point, [...PICKABLE, LAYER_CLUSTERS]);
             const key = !hit ? null : hit.layer.id === LAYER_CLUSTERS ? "cluster" : String(hit.properties.key);
             m.getCanvas().style.cursor = key ? "pointer" : "";
             if (key === hovered) return;
+            dropCard();
             hovered = key;
-            previewRef.current?.remove();
-            previewRef.current = null;
+            foundAt = e.point;
             const item = key ? itemsRef.current.find((i) => i.key === key) : undefined;
             if (!item?.location) return;
             const card = document.createElement("div");
@@ -572,13 +585,12 @@ export function TerrainMap({
               .setLngLat([item.location.lng, item.location.lat])
               .setDOMContent(card)
               .addTo(m);
-          }, HOVER_REST_MS);
+          };
+          hoverTimer = window.setTimeout(look, HOVER_REST_MS);
         });
         m.getCanvas().addEventListener("mouseleave", () => {
           window.clearTimeout(hoverTimer);
-          hovered = null;
-          previewRef.current?.remove();
-          previewRef.current = null;
+          dropCard();
         });
 
       })
