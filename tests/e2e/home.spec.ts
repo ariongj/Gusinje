@@ -30,23 +30,44 @@ test("home: the hero's photos name their places; pause, step and the peaks link 
   await expect(time.getByRole("link", { name: "See the days" }).first()).toHaveAttribute("href", /\/en\/plan\/itineraries\/a-few-hours\/$/);
 });
 
-test("home: the 3D band shows a photo first, and keeps it when the map can't load", async ({ page, errors }) => {
+test("home: the valley's story follows the reader, and every chapter names its place", async ({ page, errors }) => {
   void errors;
   await page.goto("/en/");
-  const band = page.getByRole("region", { name: "The whole valley, in three dimensions" });
-  await band.scrollIntoViewIfNeeded();
-  const photo = band.locator("img");
-  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const story = page.getByRole("region", { name: "How the mountains made this valley" });
+  await story.scrollIntoViewIfNeeded();
+  await expect(story.locator('[data-status="live"]')).toHaveCount(1, { timeout: 30_000 });
+  await expect(story.getByRole("img", { name: /Model of the valley/ })).toBeVisible();
 
-  // The map comes with its sources named; without any tiles it bows out instead of showing bare ground.
-  const map = band.locator(".maplibregl-map");
-  const source = band.getByRole("link", { name: "© OpenStreetMap" });
-  await expect(map).toHaveCount(1, { timeout: 20_000 });
-  await expect(source).toHaveCount(1);
-  await expect(map).toHaveCount(0, { timeout: 20_000 });
-  await expect(source).toHaveCount(0);
-  await expect(photo).toBeVisible();
-  await expect(band.getByRole("link", { name: "Open the 3D valley" })).toBeVisible();
+  // The list of chapters goes to each; the figure on the card follows the page.
+  await story.getByRole("link", { name: "A river of ice" }).click();
+  const ice = story.locator("#story-ice");
+  await expect(ice).toHaveAttribute("data-active", "");
+  await expect(ice.getByRole("link", { name: "See Ropojana valley" })).toHaveAttribute("href", /\/en\/places\/ropojana\/$/);
+  const figure = ice.locator("[data-figure]");
+  await expect(figure).toHaveText(/^\d+\.\d km$/);
+  await page.evaluate(() => {
+    const box = document.querySelector("#story-ice")!.getBoundingClientRect();
+    window.scrollBy({ top: box.top + box.height * 0.82 - window.innerHeight / 2, behavior: "instant" });
+  });
+  await expect(figure).toHaveText("12.5 km");
+  await expect(story.getByRole("link", { name: "Open the model" })).toHaveAttribute("href", /\/en\/valley\/$/);
+
+  // Skipping lands after it, on the hunt.
+  await page.evaluate(() => document.querySelector("#story")!.scrollIntoView());
+  await story.getByRole("link", { name: "Skip the story" }).click();
+  await expect(page.locator("#hunt")).toBeInViewport();
+});
+
+test("home: the story can be read without scripts, and its figures agree with the words", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/en/");
+  for (const [id, figure, words] of [["heights", "2,530 m", "reaches 2,534"], ["ice", "12.5 km", "12.5 kilometres"], ["lake", "Full", "gathers into a lake in early summer"]]) {
+    const card = page.locator(`#story-${id}`);
+    await expect(card.locator("[data-figure]")).toHaveText(figure);
+    await expect(card.getByText(words, { exact: false })).toBeVisible();
+  }
+  await context.close();
 });
 
 test("home: the photos go on after the visitor comes back to the tab", async ({ page, errors }) => {

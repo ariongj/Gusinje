@@ -4,20 +4,22 @@ import Link from "next/link";
 import { BusinessCard, PlaceCard } from "@/components/content/cards";
 import { HeroSlides, type HeroSlide } from "@/components/home/HeroSlides";
 import { Ridgeline } from "@/components/home/Ridgeline";
-import { ValleyShowcase } from "@/components/home/ValleyShowcase";
 import { CompassPicker } from "@/components/hunt/CompassPicker";
 import { HuntProgress } from "@/components/hunt/HuntProgress";
 import { Photo } from "@/components/ui/Photo";
 import { photoAlt } from "@/components/ui/PhotoFigure";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
+import { clock, points, sunDay } from "@/components/valley/state";
+import { ValleyStory } from "@/components/valley/ValleyStory";
 import { brand } from "@/config/brand";
 import { businesses, guides, inSection, itineraries, places, recordPath, routes, tours } from "@/content";
 import { DEMO, demoEvents, illustration } from "@/content/demo";
 import { commonsPhotos } from "@/content/photos";
 import type { Photo as PhotoRecord, Place } from "@/content/types";
+import { chapters, iceStages } from "@/content/valley-story";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
-import { loc, plural } from "@/i18n/localize";
+import { fill, loc, localizeNumbers, plural } from "@/i18n/localize";
 import { pickPlaces } from "@/lib/picks";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import ui from "@/styles/ui.module.css";
@@ -35,7 +37,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const lang = resolveLocale((await params).lang);
   const t = getMessages(lang);
-  const featured = ["grlja", "ali-pashas-springs", "ropojana", "oko-skakavice", "grbaja"].map((s) => places.find((p) => p.slug === s)!);
   // Six fill the rows evenly; "See all" has the rest.
   const gems = places.filter((p) => p.gem).slice(0, 6);
   const heritage = commonsPhotos.gusinjeHouses;
@@ -72,8 +73,25 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { label: t.nav.guides, meta: plural(lang, count("guides-experiences"), t.common.results), path: "/guides-experiences", photo: commonsPhotos.karanfilWest },
     { label: t.footer.itineraries, meta: plural(lang, itineraries.length, t.common.results), path: "/plan", photo: commonsPhotos.vusanjePeaks },
   ];
-  const shown = [...heroSlides.map(([photo]) => photo), ...featured.map((p) => p.photos[0]), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0])].filter(Boolean) as PhotoRecord[];
+  const shown = [...heroSlides.map(([photo]) => photo), ...chapters.flatMap((c) => (c.photo ? [commonsPhotos[c.photo]] : [])), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0])].filter(Boolean) as PhotoRecord[];
   const credited = shown.filter((photo, i) => shown.findIndex((other) => other.src === photo.src) === i);
+
+  // The story of the land: its times of sunlight are worked out from the model.
+  const winter = sunDay("vusanje", 11, 21);
+  const summer = sunDay("vusanje", 5, 21);
+  const times = { first: clock(winter.first ?? 0), last: clock(winter.last ?? 0), hours: localizeNumbers(String(Math.round(summer.total / 60)), lang) };
+  const story = chapters.map((c) => {
+    const photo = c.photo ? commonsPhotos[c.photo] : undefined;
+    const about = c.place ? place(c.place) : undefined;
+    return {
+      id: c.id,
+      title: loc(c.title, lang),
+      text: fill(loc(c.text, lang), times),
+      photo: photo && { src: photo.src, alt: photoAlt(photo, lang), position: photo.position },
+      place: about && { name: loc(about.name, lang), href: href(lang, recordPath("place", about.slug)) },
+    };
+  });
+  const storyNames = { ...Object.fromEntries(Object.keys(points).flatMap((id) => places.filter((p) => p.slug === id).map((p) => [id, loc(p.name, lang)]))), lake: t.valley.lakeName };
 
   const website = {
     "@context": "https://schema.org",
@@ -118,6 +136,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className={styles.intro} aria-label={brand.region}>
         <p className={styles.introText}>{t.home.intro}</p>
       </section>
+
+      {/* ------------------------------------------- how the valley was made */}
+      <ValleyStory chapters={story} stages={iceStages.slice(0, 3).map((x) => x.reach).concat([[0, 0]])} names={storyNames} />
 
       <div className={styles.motif} aria-hidden="true" />
 
@@ -206,42 +227,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
           </section>
         ))}
-
-      {/* -------------------------------------------------------- places */}
-      <section className={styles.block} aria-labelledby="places">
-        <div className={styles.head}>
-          <div>
-            <h2 id="places" className={styles.h2}>
-              {t.home.placesTitle}
-            </h2>
-            <p className={styles.lede}>{t.home.placesIntro}</p>
-          </div>
-          <Link href={href(lang, "/places")} className={styles.more}>
-            {t.common.seeAll}
-          </Link>
-        </div>
-        <ul className={styles.mosaic}>
-          {featured.map((p, i) => {
-            const photo = p.photos[0];
-            return (
-              <li key={p.slug} className={i === 0 ? styles.mosaicLead : undefined}>
-                <Link href={href(lang, recordPath("place", p.slug))} className={styles.tile} prefetch={false}>
-                  {photo && <Photo src={photo.src} alt={photoAlt(photo, lang)} sizes={i === 0 ? "(max-width: 700px) 86vw, 50vw" : "(max-width: 700px) 86vw, 25vw"} position={photo.position} className={styles.tilePhoto} />}
-                  <span className={styles.tileText}>
-                    <span className={styles.tileKicker}>
-                      {t.placeCategory[p.category]} · {t.area[p.area]}
-                    </span>
-                    <span className={styles.tileTitle}>{loc(p.name, lang)}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* ------------------------------------------------------- 3D band */}
-      <ValleyShowcase still={<Photo src={commonsPhotos.grbajaUpper.src} alt="" position={commonsPhotos.grbajaUpper.position} />} />
 
       {/* ---------------------------------------------------- things to do */}
       <section className={styles.block} aria-labelledby="things">
@@ -367,35 +352,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </ul>
         </section>
       )}
-
-      {/* --------------------------------------------------------- tours */}
-      <section className={styles.toursBand} aria-labelledby="tours">
-        <div className={styles.blockInner}>
-          <div className={styles.head}>
-            <h2 id="tours" className={styles.h2}>
-              {t.home.toursTitle}
-            </h2>
-            <Link href={href(lang, "/tours")} className={styles.more}>
-              {t.common.seeAll}
-            </Link>
-          </div>
-          <ol className={styles.tours}>
-            {tours.map((tour, i) => (
-              <li key={tour.slug} className={styles.tour}>
-                <span className={styles.tourNumber} aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className={styles.tourTitle}>{loc(tour.title, lang)}</h3>
-                <p className={styles.tourText}>{loc(tour.intro, lang)}</p>
-                <p className={styles.tourMeta}>{plural(lang, tour.stops.length, t.explore.stops)}</p>
-                <Link href={`${href(lang, "/explore")}/?tour=${tour.slug}`} className={styles.tourLink} prefetch={false}>
-                  {t.home.startTour}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
 
       {/* ---------------------------------------------------- before you go */}
       <section className={styles.block} aria-labelledby="tips">

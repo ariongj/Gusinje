@@ -13,20 +13,6 @@
   font-family: var(--font-text);
 }
 
-/* Over a photo until the model is drawn. */
-.showcase {
-  background: none;
-}
-
-.showcase .map {
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-
-.showcase.ready .map {
-  opacity: 1;
-}
-
 /* Attribution: small, legible, above the place strip. */
 .map :global(.maplibregl-ctrl-bottom-right),
 .map :global(.maplibregl-ctrl-bottom-left) {

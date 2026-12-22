@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 
 import { TripButton } from "@/components/content/TripButton";
 import { TerrainMap, type MapFocus, type MapMode } from "@/components/map/TerrainMap";
+import { lightweight } from "@/lib/lightweight";
 import { GuideCard, type GuideCardStop } from "@/components/tour/GuideCard";
 import { useGuidedTour } from "@/components/tour/useGuidedTour";
 import { useI18n } from "@/i18n/client";
@@ -43,21 +44,6 @@ type Props = {
 };
 
 type Insets = { left: number; right: number; bottom: number };
-
-/**
- * Data saver on, a very slow connection or a low-memory phone: start with the
- * map rather than downloading the 3D engine. Visitors can still switch.
- */
-function preferLightweight(): boolean {
-  const nav = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-    deviceMemory?: number;
-  };
-  if (nav.connection?.saveData) return true;
-  if (nav.connection?.effectiveType?.endsWith("2g")) return true;
-  if (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 1) return true;
-  return window.matchMedia?.("(prefers-reduced-data: reduce)").matches ?? false;
-}
 
 const VIEWS: ExploreView[] = ["3d", "map", "list"];
 
@@ -264,7 +250,7 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     if (initialView === "3d" && !supported) {
       initialView = "map";
       setNotice(t.explore.switchedToMap);
-    } else if (initialView === "3d" && !params.has("view") && preferLightweight()) {
+    } else if (initialView === "3d" && !params.has("view") && lightweight()) {
       initialView = "map";
       setNotice(t.explore.savingData);
     }

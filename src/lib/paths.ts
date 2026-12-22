@@ -27,6 +27,7 @@ export function allPaths(): string[] {
     "/about",
     "/about/platform",
     "/about/history",
+    "/valley",
     "/search",
     "/contribute",
     "/partners",

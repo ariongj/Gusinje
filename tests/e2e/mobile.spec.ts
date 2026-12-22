@@ -1,6 +1,6 @@
 import { expect, expectVillagesInView, pinPoint, test } from "./fixtures";
 
-const PAGES = ["/en/", "/sq/", "/cnr/", "/en/explore/", "/en/places/", "/en/places/zla-kolata/", "/en/stay/", "/en/directory/metro-hotel/", "/en/hikes/vusanje-theth/", "/en/travel-tips/", "/en/plan/", "/en/contribute/", "/en/partners/", "/cnr/about/"];
+const PAGES = ["/en/", "/sq/", "/cnr/", "/en/explore/", "/en/places/", "/en/places/zla-kolata/", "/en/stay/", "/en/directory/metro-hotel/", "/en/hikes/vusanje-theth/", "/en/travel-tips/", "/en/plan/", "/en/contribute/", "/en/partners/", "/cnr/about/", "/en/valley/", "/sq/valley/"];
 
 test("no horizontal scrolling at phone width", async ({ page, errors, isMobile }) => {
   void errors;
@@ -10,6 +10,19 @@ test("no horizontal scrolling at phone width", async ({ page, errors, isMobile }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("opening the home page does not download the model; scrolling towards it does", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  const model: string[] = [];
+  page.on("request", (r) => {
+    if (/\/valley\/(land|colours|shape)/.test(r.url())) model.push(r.url());
+  });
+  await page.goto("/en/", { waitUntil: "networkidle" });
+  expect(model).toEqual([]);
+  await page.evaluate(() => window.scrollBy({ top: 300, behavior: "instant" }));
+  await expect.poll(() => model.length).toBe(3);
 });
 
 test("the tab bar's words fit a small phone in every language", async ({ page, errors, isMobile }) => {

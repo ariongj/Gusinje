@@ -1,0 +1,417 @@
+.lab {
+  position: relative;
+  background: #1b3539;
+  color: #fff;
+}
+
+.screen {
+  position: relative;
+  height: clamp(620px, calc(100vh - var(--header-h) - 130px), 900px);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sideways drags turn the model; up and down stays with the page. */
+.grab {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.grab:active {
+  cursor: grabbing;
+}
+
+/* ---------- the panel ---------- */
+
+.panel {
+  position: absolute;
+  z-index: 2;
+  top: clamp(16px, 3vh, 36px);
+  left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  width: 404px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 2 * clamp(16px, 3vh, 36px));
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  border-radius: var(--r-lg);
+  background: rgba(8, 34, 37, 0.95);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tabs button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: #fff;
+  font: 700 14px/1.15 var(--font-text);
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--highlight);
+  color: var(--on-gold);
+}
+
+.controls {
+  display: grid;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.figureRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.figure {
+  margin: 0;
+  font: 500 54px/1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.say {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #e6efee;
+}
+
+/* ---------- slider ---------- */
+
+.slider {
+  display: grid;
+  gap: 4px;
+  font: 600 14px/1.3 var(--font-text);
+  color: #d3e1e0;
+}
+
+.slider input {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.slider input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.slider input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.slider input:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 0;
+  border-radius: 10px;
+}
+
+/* ---------- choices ---------- */
+
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  padding: 0 0 8px;
+  font: 600 14px/1.3 var(--font-text);
+  color: #d3e1e0;
+}
+
+.choice > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 12px;
+  font: 600 14.5px/1.2 var(--font-text);
+  text-align: center;
+}
+
+.option input:hover + span {
+  border-color: #fff;
+}
+
+.option input:checked + span {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
+}
+
+.option input:focus-visible + span {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--highlight);
+  color: var(--on-gold);
+  font: 700 15px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.play:hover {
+  background: #fff;
+}
+
+.jump {
+  flex-basis: 100%;
+  font: 600 14px/1.3 var(--font-text);
+  color: #d3e1e0;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: var(--r-pill);
+  background: none;
+  color: #fff;
+  font: 600 14px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: #fff;
+}
+
+.tabs button:focus-visible,
+.play:focus-visible,
+.chip:focus-visible,
+.camera button:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* ---------- the table of sunlight ---------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 500 14.5px/1.3 var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: 4px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  color: #d3e1e0;
+}
+
+.table th,
+.table td {
+  padding: 8px 8px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  text-align: left;
+}
+
+.table thead th,
+.table thead td {
+  border-top: 0;
+  font-weight: 600;
+  font-size: 13px;
+  color: #c6d9d8;
+}
+
+.table tbody th {
+  font-weight: 700;
+}
+
+/* A small sun beside a place while it is lit; the labels on the model say the same in words. */
+.table tbody th::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+.table tr[data-lit] th::before {
+  border-color: #ffd98a;
+  background: #ffd98a;
+  box-shadow: 0 0 10px #ffc95c;
+}
+
+/* ---------- turning the model ---------- */
+
+.camera {
+  position: absolute;
+  z-index: 2;
+  right: clamp(12px, 2vw, 28px);
+  bottom: 24px;
+  display: grid;
+  gap: 6px;
+}
+
+.camera button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 13px;
+  background: rgba(8, 34, 37, 0.92);
+  color: #fff;
+  cursor: pointer;
+}
+
+.camera button:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+.hint {
+  position: absolute;
+  z-index: 1;
+  right: 90px;
+  bottom: 30px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: rgba(8, 34, 37, 0.85);
+  font-size: 13.5px;
+  pointer-events: none;
+}
+
+.stillNote {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #e6efee;
+}
+
+/* ---------- phones: the model stays in sight above the controls ---------- */
+
+@media (max-width: 860px) {
+  .screen {
+    position: sticky;
+    z-index: 1;
+    top: var(--header-h);
+    height: clamp(260px, 44svh, 460px);
+  }
+
+  .panel {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 16px 16px 24px;
+    border-radius: 0;
+    background: #0a2a2d;
+    box-shadow: none;
+  }
+
+  .figure {
+    font-size: 44px;
+  }
+
+  .camera {
+    right: 10px;
+    bottom: 10px;
+    grid-auto-flow: column;
+  }
+
+  .camera button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hint {
+    display: none;
+  }
+}

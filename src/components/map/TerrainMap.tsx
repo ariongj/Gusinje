@@ -39,8 +39,6 @@ export type MapFocus = { key: string | null; nonce: number; camera?: CameraTarge
 type Insets = { left?: number; right?: number; bottom?: number };
 
 type Props = {
-  /** "explore": the interactive map. "showcase": a slow, hands-off flight (home page). */
-  variant?: "explore" | "showcase";
   mode?: MapMode;
   items?: ExploreItem[];
   selectedKey?: string | null;
@@ -252,7 +250,6 @@ function fly(map: MLMap, to: Shot, duration: number, done?: () => void): () => v
  * sourced coordinates. The same map lies flat for the 2D view.
  */
 export function TerrainMap({
-  variant = "explore",
   mode = "3d",
   items = NO_ITEMS,
   selectedKey = null,
@@ -300,7 +297,6 @@ export function TerrainMap({
   const popupRef = useRef<Popup | null>(null);
   const tRef = useRef(t);
   const previewRef = useRef<Popup | null>(null);
-  const showcase = variant === "showcase";
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -315,7 +311,6 @@ export function TerrainMap({
   useEffect(() => {
     let cancelled = false;
     let map: MLMap | null = null;
-    let observer: IntersectionObserver | null = null;
 
     const fail = () => {
       if (cancelled) return;
@@ -324,14 +319,14 @@ export function TerrainMap({
     };
 
     Promise.all([import("maplibre-gl"), fetchBaseStyle()])
-      .then(async ([lib, base]) => [lib, base, showcase ? null : await contourTiles(lib)] as const)
+      .then(async ([lib, base]) => [lib, base, await contourTiles(lib)] as const)
       .then(([lib, base, contours]) => {
         const host = hostRef.current;
         if (cancelled || !host) return;
         libRef.current = lib;
         // The first visit (per tab) begins high above the mountains and descends into the valley.
         let intro = false;
-        if (!showcase && modeRef.current === "3d" && !reducedMotion()) {
+        if (modeRef.current === "3d" && !reducedMotion()) {
           try {
             intro = !sessionStorage.getItem(INTRO_SEEN);
             sessionStorage.setItem(INTRO_SEEN, "1");
@@ -339,10 +334,8 @@ export function TerrainMap({
             intro = true;
           }
         }
-        const start = showcase ? VALLEY : intro ? ABOVE : modeRef.current === "3d" ? overview3d(host) : overviewFlat(host, insetsRef.current);
+        const start = intro ? ABOVE : modeRef.current === "3d" ? overview3d(host) : overviewFlat(host, insetsRef.current);
         const style = base ? decorateBaseStyle(base, contours) : reliefStyle(contours);
-        // Behind the home page's words: the land alone, without names.
-        if (showcase) style.layers = style.layers.filter((layer) => layer.type !== "symbol");
         try {
           map = new lib.Map({
             container: host,
@@ -355,10 +348,7 @@ export function TerrainMap({
             minZoom: 9.5,
             maxZoom: 17,
             maxBounds: region.bounds,
-            interactive: !showcase,
-            attributionControl: showcase
-              ? false
-              : { compact: true, customAttribution: '<a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (businesses)' },
+            attributionControl: { compact: true, customAttribution: '<a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> (businesses)' },
             fadeDuration: 150,
             // Phones with very sharp screens would draw the 3D scene at up to 3× its size; 2× looks the same and runs smoothly.
             pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
@@ -379,21 +369,19 @@ export function TerrainMap({
             m.addLayer(hillshadeLayer, before?.id);
           }
           m.setSky(SKY);
-          m.setTerrain(showcase || modeRef.current === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
+          m.setTerrain(modeRef.current === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
           // The guide's places, drawn by the map; labels use the page's font once it has loaded.
-          if (!showcase) {
-            const add = () => {
-              if (cancelled || !m.getStyle()) return;
-              setLabelFont(host);
-              addPlaceLayers(m);
-              if (dataRef.current) setPlaceData(m, dataRef.current);
-              setMyPosition(m, meRef.current);
-            };
-            if (document.fonts?.status === "loaded") add();
-            else void document.fonts?.ready.then(add);
-          }
+          const add = () => {
+            if (cancelled || !m.getStyle()) return;
+            setLabelFont(host);
+            addPlaceLayers(m);
+            if (dataRef.current) setPlaceData(m, dataRef.current);
+            setMyPosition(m, meRef.current);
+          };
+          if (document.fonts?.status === "loaded") add();
+          else void document.fonts?.ready.then(add);
           // Markers and controls need the style, not the tiles: with no signal the tiles may never come.
-          if (!cancelled && !showcase) setStatus("ready");
+          if (!cancelled) setStatus("ready");
           if (intro && !cancelled) {
             intro = false;
             // Once the first tiles are drawn (or soon anyway), descend — unless something else has moved the camera.
@@ -418,8 +406,6 @@ export function TerrainMap({
           if ((e as { sourceId?: string }).sourceId || /tile|fetch|load/i.test(String(e.error?.message ?? ""))) {
             failures += 1;
             if (failures >= 3) setTilesFailed(true);
-            // On the home page the photo behind the map does better than bare ground.
-            if (failures >= 3 && showcase) fail();
           }
         });
         m.on("data", (e) => {
@@ -431,185 +417,156 @@ export function TerrainMap({
         m.on("styleimagemissing", (e) => addMissingImage(m, e.id));
         // Automated tests reach the map to find where a place is drawn.
         if (navigator.webdriver) (window as unknown as { __valleyMap?: MLMap }).__valleyMap = m;
-        if (!showcase) {
-          m.addControl(new lib.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
-          // Close up, pins show the place's photo: loaded once the visitor comes near
-          // (and again for new items after a filter or a search).
-          const loadPhotos = () => {
-            if (m.getZoom() < PHOTO_ZOOM - 0.6) return;
-            const stop = loadPhotoPins(m, itemsRef.current, photosRef.current, () => {
-              if (cancelled) return;
-              dataRef.current = placeData(itemsRef.current, highlightRef.current, photosRef.current, foundRef.current);
-              setPlaceData(m, dataRef.current);
-            });
-            if (!stop) return;
-            const before = photoLoadRef.current;
-            photoLoadRef.current = () => {
-              before?.();
-              stop();
-            };
+        m.addControl(new lib.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
+        // Close up, pins show the place's photo: loaded once the visitor comes near
+        // (and again for new items after a filter or a search).
+        const loadPhotos = () => {
+          if (m.getZoom() < PHOTO_ZOOM - 0.6) return;
+          const stop = loadPhotoPins(m, itemsRef.current, photosRef.current, () => {
+            if (cancelled) return;
+            dataRef.current = placeData(itemsRef.current, highlightRef.current, photosRef.current, foundRef.current);
+            setPlaceData(m, dataRef.current);
+          });
+          if (!stop) return;
+          const before = photoLoadRef.current;
+          photoLoadRef.current = () => {
+            before?.();
+            stop();
           };
-          m.on("zoomend", loadPhotos);
-          m.on("sourcedata", (e) => {
-            if (e.sourceId === SOURCE_PLACES && e.dataType === "source") loadPhotos();
+        };
+        m.on("zoomend", loadPhotos);
+        m.on("sourcedata", (e) => {
+          if (e.sourceId === SOURCE_PLACES && e.dataType === "source") loadPhotos();
+        });
+
+        // Ctrl/⌘ + wheel (and trackpad pinch) zooms; a plain wheel scrolls the page.
+        m.scrollZoom.disable();
+        host.addEventListener(
+          "wheel",
+          (e) => {
+            if (e.ctrlKey || e.metaKey) m.scrollZoom.enable();
+            else m.scrollZoom.disable();
+          },
+          { capture: true, passive: true },
+        );
+        // The visitor takes the controls: stop any flight or orbit.
+        for (const type of ["mousedown", "touchstart", "wheel"] as const) {
+          m.on(type, () => {
+            flightRef.current?.();
+            flightRef.current = null;
+            if (orbitingRef.current) {
+              orbitingRef.current = false;
+              setOrbiting(false);
+            }
+            setHint(false);
+            onInteractRef.current?.();
           });
         }
-
-        if (!showcase) {
-          // Ctrl/⌘ + wheel (and trackpad pinch) zooms; a plain wheel scrolls the page.
-          m.scrollZoom.disable();
-          host.addEventListener(
-            "wheel",
-            (e) => {
-              if (e.ctrlKey || e.metaKey) m.scrollZoom.enable();
-              else m.scrollZoom.disable();
-            },
-            { capture: true, passive: true },
-          );
-          // The visitor takes the controls: stop any flight or orbit.
-          for (const type of ["mousedown", "touchstart", "wheel"] as const) {
-            m.on(type, () => {
-              flightRef.current?.();
-              flightRef.current = null;
-              if (orbitingRef.current) {
-                orbitingRef.current = false;
-                setOrbiting(false);
-              }
-              setHint(false);
-              onInteractRef.current?.();
-            });
-          }
-          // The compass needle follows the bearing.
-          m.on("rotate", () => {
-            if (needleRef.current) needleRef.current.style.transform = `rotate(${-m.getBearing()}deg)`;
-          });
-          // Keep circling while the orbit is on.
-          m.on("moveend", () => {
-            if (orbitingRef.current) m.rotateTo(m.getBearing() - 60, { duration: 20000, easing: (x) => x });
-          });
-          // A tap picks the nearest place within a finger's width; a bubble opens up; elsewhere in 3D,
-          // the ground's height from the elevation data.
-          const near = (point: { x: number; y: number }, layers: string[]) => {
-            const box: [PointLike, PointLike] = [
-              [point.x - 14, point.y - 14],
-              [point.x + 14, point.y + 14],
-            ];
-            const hits = m.queryRenderedFeatures(box, { layers: layers.filter((id) => m.getLayer(id)) });
-            const dist = (f: MapGeoJSONFeature) => {
-              const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates;
-              const p = m.project([lng, lat]);
-              return Math.hypot(p.x - point.x, p.y - point.y);
-            };
-            return hits.sort((a, b) => dist(a) - dist(b))[0];
+        // The compass needle follows the bearing.
+        m.on("rotate", () => {
+          if (needleRef.current) needleRef.current.style.transform = `rotate(${-m.getBearing()}deg)`;
+        });
+        // Keep circling while the orbit is on.
+        m.on("moveend", () => {
+          if (orbitingRef.current) m.rotateTo(m.getBearing() - 60, { duration: 20000, easing: (x) => x });
+        });
+        // A tap picks the nearest place within a finger's width; a bubble opens up; elsewhere in 3D,
+        // the ground's height from the elevation data.
+        const near = (point: { x: number; y: number }, layers: string[]) => {
+          const box: [PointLike, PointLike] = [
+            [point.x - 14, point.y - 14],
+            [point.x + 14, point.y + 14],
+          ];
+          const hits = m.queryRenderedFeatures(box, { layers: layers.filter((id) => m.getLayer(id)) });
+          const dist = (f: MapGeoJSONFeature) => {
+            const [lng, lat] = (f.geometry as GeoJSON.Point).coordinates;
+            const p = m.project([lng, lat]);
+            return Math.hypot(p.x - point.x, p.y - point.y);
           };
-          m.on("click", (e) => {
+          return hits.sort((a, b) => dist(a) - dist(b))[0];
+        };
+        m.on("click", (e) => {
+          const hit = near(e.point, PICKABLE);
+          if (hit) {
+            previewRef.current?.remove();
+            onSelectRef.current?.(String(hit.properties.key));
+            return;
+          }
+          const bubble = near(e.point, [LAYER_CLUSTERS]);
+          if (bubble) {
+            const [lng, lat] = (bubble.geometry as GeoJSON.Point).coordinates;
+            void (m.getSource(SOURCE_BUSINESSES) as GeoJSONSource)
+              .getClusterExpansionZoom(Number(bubble.properties.cluster_id))
+              .then((zoom) => m.easeTo({ center: [lng, lat], zoom: Math.min(16, zoom + 0.4), duration: reducedMotion() ? 0 : 900 }));
+            return;
+          }
+          if (modeRef.current !== "3d") return;
+          const raw = m.queryTerrainElevation(e.lngLat);
+          if (raw === null || raw === undefined) return;
+          const metres = Math.round(raw / EXAGGERATION / 10) * 10;
+          const box = document.createElement("div");
+          box.className = styles.heightBox;
+          const value = document.createElement("strong");
+          value.textContent = fill(tRef.current.explore.heightHere, { m: metres.toLocaleString(document.documentElement.lang || undefined) });
+          const note = document.createElement("span");
+          note.textContent = tRef.current.explore.heightNote;
+          box.append(value, note);
+          popupRef.current?.remove();
+          popupRef.current = new lib.Popup({ closeButton: true, closeOnClick: true, className: styles.heightPopup, maxWidth: "240px", offset: 10 })
+            .setLngLat(e.lngLat)
+            .setDOMContent(box)
+            .addTo(m);
+          setHint(false);
+        });
+        // Mouse over a place: pointer cursor and a small photo card.
+        let hoverFrame = 0;
+        let hovered: string | null = null;
+        m.on("mousemove", (e) => {
+          if (hoverFrame) return;
+          hoverFrame = requestAnimationFrame(() => {
+            hoverFrame = 0;
             const hit = near(e.point, PICKABLE);
-            if (hit) {
-              previewRef.current?.remove();
-              onSelectRef.current?.(String(hit.properties.key));
-              return;
-            }
-            const bubble = near(e.point, [LAYER_CLUSTERS]);
-            if (bubble) {
-              const [lng, lat] = (bubble.geometry as GeoJSON.Point).coordinates;
-              void (m.getSource(SOURCE_BUSINESSES) as GeoJSONSource)
-                .getClusterExpansionZoom(Number(bubble.properties.cluster_id))
-                .then((zoom) => m.easeTo({ center: [lng, lat], zoom: Math.min(16, zoom + 0.4), duration: reducedMotion() ? 0 : 900 }));
-              return;
-            }
-            if (modeRef.current !== "3d") return;
-            const raw = m.queryTerrainElevation(e.lngLat);
-            if (raw === null || raw === undefined) return;
-            const metres = Math.round(raw / EXAGGERATION / 10) * 10;
-            const box = document.createElement("div");
-            box.className = styles.heightBox;
-            const value = document.createElement("strong");
-            value.textContent = fill(tRef.current.explore.heightHere, { m: metres.toLocaleString(document.documentElement.lang || undefined) });
-            const note = document.createElement("span");
-            note.textContent = tRef.current.explore.heightNote;
-            box.append(value, note);
-            popupRef.current?.remove();
-            popupRef.current = new lib.Popup({ closeButton: true, closeOnClick: true, className: styles.heightPopup, maxWidth: "240px", offset: 10 })
-              .setLngLat(e.lngLat)
-              .setDOMContent(box)
-              .addTo(m);
-            setHint(false);
-          });
-          // Mouse over a place: pointer cursor and a small photo card.
-          let hoverFrame = 0;
-          let hovered: string | null = null;
-          m.on("mousemove", (e) => {
-            if (hoverFrame) return;
-            hoverFrame = requestAnimationFrame(() => {
-              hoverFrame = 0;
-              const hit = near(e.point, PICKABLE);
-              const key = hit ? String(hit.properties.key) : near(e.point, [LAYER_CLUSTERS]) ? "cluster" : null;
-              m.getCanvas().style.cursor = key ? "pointer" : "";
-              if (key === hovered) return;
-              hovered = key;
-              previewRef.current?.remove();
-              previewRef.current = null;
-              const item = key ? itemsRef.current.find((i) => i.key === key) : undefined;
-              if (!item?.location || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-              const card = document.createElement("div");
-              card.className = styles.previewCard;
-              card.dataset.part = "preview";
-              if (item.photo) {
-                const img = document.createElement("img");
-                img.alt = "";
-                img.decoding = "async";
-                img.src = imageLoader({ src: item.photo.src, width: 330 });
-                card.append(img);
-              }
-              const name = document.createElement("strong");
-              name.textContent = item.name;
-              const meta = document.createElement("span");
-              const mark = item.demo ? tRef.current.common.demo : item.openData ? tRef.current.common.openData : "";
-              meta.textContent = mark ? `${item.categoryLabel} · ${mark}` : item.categoryLabel;
-              card.append(name, meta);
-              previewRef.current = new lib.Popup({ closeButton: false, closeOnClick: false, className: styles.preview, offset: 22, maxWidth: "220px" })
-                .setLngLat([item.location.lng, item.location.lat])
-                .setDOMContent(card)
-                .addTo(m);
-            });
-          });
-          m.getCanvas().addEventListener("mouseleave", () => {
-            hovered = null;
+            const key = hit ? String(hit.properties.key) : near(e.point, [LAYER_CLUSTERS]) ? "cluster" : null;
+            m.getCanvas().style.cursor = key ? "pointer" : "";
+            if (key === hovered) return;
+            hovered = key;
             previewRef.current?.remove();
             previewRef.current = null;
+            const item = key ? itemsRef.current.find((i) => i.key === key) : undefined;
+            if (!item?.location || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+            const card = document.createElement("div");
+            card.className = styles.previewCard;
+            card.dataset.part = "preview";
+            if (item.photo) {
+              const img = document.createElement("img");
+              img.alt = "";
+              img.decoding = "async";
+              img.src = imageLoader({ src: item.photo.src, width: 330 });
+              card.append(img);
+            }
+            const name = document.createElement("strong");
+            name.textContent = item.name;
+            const meta = document.createElement("span");
+            const mark = item.demo ? tRef.current.common.demo : item.openData ? tRef.current.common.openData : "";
+            meta.textContent = mark ? `${item.categoryLabel} · ${mark}` : item.categoryLabel;
+            card.append(name, meta);
+            previewRef.current = new lib.Popup({ closeButton: false, closeOnClick: false, className: styles.preview, offset: 22, maxWidth: "220px" })
+              .setLngLat([item.location.lng, item.location.lat])
+              .setDOMContent(card)
+              .addTo(m);
           });
-        } else {
-          // Shown once the land is fully drawn.
-          m.once("idle", () => {
-            if (cancelled) return;
-            setStatus("ready");
-            if (reducedMotion()) return;
-            // A slow turn around the valley while it's on screen.
-            let turning = false;
-            const turn = () => {
-              if (turning) m.rotateTo(m.getBearing() + 30, { duration: 30000, easing: (x) => x });
-            };
-            m.on("moveend", turn);
-            observer = new IntersectionObserver((entries) => {
-              const visible = entries.some((entry) => entry.isIntersecting);
-              if (visible && !turning) {
-                turning = true;
-                turn();
-              } else if (!visible && turning) {
-                turning = false;
-                m.stop();
-              }
-            });
-            observer.observe(host);
-          });
-        }
+        });
+        m.getCanvas().addEventListener("mouseleave", () => {
+          hovered = null;
+          previewRef.current?.remove();
+          previewRef.current = null;
+        });
 
       })
       .catch(fail);
 
     return () => {
       cancelled = true;
-      observer?.disconnect();
       flightRef.current?.();
       photoLoadRef.current?.();
       if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
@@ -617,7 +574,6 @@ export function TerrainMap({
       mapRef.current = null;
     };
     // The map is created once; later changes go through the effects below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /** Move the camera (instantly when the visitor prefers less motion). */
@@ -734,18 +690,17 @@ export function TerrainMap({
     else void stageOf()?.requestFullscreen?.().catch(() => undefined);
   };
   useEffect(() => {
-    if (showcase) return;
     // Only known in the browser.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCanFullscreen(!!document.fullscreenEnabled);
     const sync = () => setFullscreen(!!document.fullscreenElement);
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
-  }, [showcase]);
+  }, []);
 
   // A short tip on what the map can do: once per browser, until the visitor touches the map.
   useEffect(() => {
-    if (showcase || touring || status !== "ready" || mode !== "3d") return;
+    if (touring || status !== "ready" || mode !== "3d") return;
     try {
       if (localStorage.getItem(HINT_SEEN)) return;
       localStorage.setItem(HINT_SEEN, "1");
@@ -757,36 +712,35 @@ export function TerrainMap({
     setHint(true);
     const timer = window.setTimeout(() => setHint(false), 9000);
     return () => window.clearTimeout(timer);
-  }, [showcase, touring, status, mode]);
+  }, [touring, status, mode]);
 
   // 3D or flat.
   useEffect(() => {
     modeRef.current = mode;
     const map = mapRef.current;
-    if (!map || status !== "ready" || showcase) return;
+    if (!map || status !== "ready") return;
     map.setTerrain(mode === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
     const shot = currentShot(map);
     // Only an actual switch tilts the map (not the first render).
     if (mode === "3d" && shot.pitch < 30) moveCamera(map, { ...shot, pitch: 60, bearing: shot.bearing || OVERVIEW.bearing }, 900);
     else if (mode === "2d" && (shot.pitch > 0 || shot.bearing !== 0)) moveCamera(map, { ...shot, pitch: 0, bearing: 0 }, 900);
-  }, [mode, status, showcase]);
+  }, [mode, status]);
 
   // The places follow the (filtered) items and the selection (a hosted listing highlights its host).
   const selectedItem = selectedKey ? items.find((i) => i.key === selectedKey) : undefined;
   const highlight = selectedItem?.hostKey ?? selectedKey;
   useEffect(() => {
-    if (showcase) return;
     highlightRef.current = highlight;
     foundRef.current = found;
     dataRef.current = placeData(items, highlight, photosRef.current, found);
     const map = mapRef.current;
     if (map && status === "ready") setPlaceData(map, dataRef.current);
-  }, [items, highlight, found, status, showcase]);
+  }, [items, highlight, found, status]);
 
   // Fly to the requested place, tour camera or the whole valley.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || status !== "ready" || showcase) return;
+    if (!map || status !== "ready") return;
     let target: CameraTarget = focus.camera ?? { kind: "overview" };
     if (!focus.camera && focus.key) {
       const item = items.find((i) => i.key === focus.key);
@@ -820,21 +774,20 @@ export function TerrainMap({
   useEffect(() => {
     const map = mapRef.current;
     // A flight in progress already aims for the open area; never cut it short.
-    if (!map || status !== "ready" || showcase || flightRef.current) return;
+    if (!map || status !== "ready" || flightRef.current) return;
     moveCamera(map, { ...currentShot(map), padding: { left, right, bottom, top: 0 } }, 400);
-  }, [left, right, bottom, status, showcase]);
+  }, [left, right, bottom, status]);
 
   return (
-    <div className={cx(styles.wrap, showcase && styles.showcase, status === "ready" && styles.ready, className)}>
+    <div className={cx(styles.wrap, className)}>
       <div
         ref={hostRef}
         className={styles.map}
-        role={showcase ? undefined : "region"}
-        aria-label={showcase ? undefined : t.explore.mapLabel}
-        aria-hidden={showcase || undefined}
+        role="region"
+        aria-label={t.explore.mapLabel}
       />
       {/* Every mapped place as a button, for keyboards and screen readers (the map draws them as pictures). */}
-      {!showcase && status === "ready" && (
+      {status === "ready" && (
         <ul className={styles.keyList} aria-label={t.explore.mapPlaces}>
           {items
             .filter((i) => i.location && !i.hostKey)
@@ -853,7 +806,7 @@ export function TerrainMap({
             ))}
         </ul>
       )}
-      {!showcase && status === "ready" && (
+      {status === "ready" && (
         <div className={styles.controls}>
           <button type="button" className={styles.control} aria-label={t.explore.zoomIn} onClick={() => mapRef.current?.zoomIn()}>
             +
@@ -910,7 +863,7 @@ export function TerrainMap({
           )}
         </div>
       )}
-      {!showcase && locationNote && (
+      {locationNote && (
         <p className={styles.hint} role="status">
           {
             {
@@ -922,18 +875,18 @@ export function TerrainMap({
           }
         </p>
       )}
-      {!showcase && !touring && hint && !locationNote && status === "ready" && (
+      {!touring && hint && !locationNote && status === "ready" && (
         <p className={styles.hint} role="status">
           {t.explore.mapTip}
         </p>
       )}
-      {!showcase && status === "loading" && <div className={styles.notice}>{t.common.loading}</div>}
-      {!showcase && status === "failed" && (
+      {status === "loading" && <div className={styles.notice}>{t.common.loading}</div>}
+      {status === "failed" && (
         <div className={styles.notice} role="alert">
           {t.explore.mapFailed}
         </div>
       )}
-      {!showcase && tilesFailed && (
+      {tilesFailed && (
         <div className={styles.tilesFailed} role="status">
           {t.explore.tilesFailed}
         </div>

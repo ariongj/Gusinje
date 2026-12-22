@@ -32,8 +32,11 @@ page, card and map entry then say so.
    in the messages files too.
 3. **Skyline**: set the centre and peaks in `scripts/skyline.mjs`, then `node scripts/skyline.mjs`.
    Page headers, drawn tiles and the home page use it.
-4. **Businesses from open data**: set the box and areas in `scripts/import-overture.py` and run it.
-5. `npm test` checks references, sources, coordinates, translations and every main flow. Some
+4. **Model of the valley**: `scripts/valley-model.mjs` (area, places, rivers, glacier lines), the texts in
+   `src/content/valley-story.ts` and the views in `src/components/valley/state.ts`, then
+   `node scripts/valley-stills.mjs`. Without a story to tell, remove `ValleyStory` from the home page.
+5. **Businesses from open data**: set the box and areas in `scripts/import-overture.py` and run it.
+6. `npm test` checks references, sources, coordinates, translations and every main flow. Some
    end-to-end tests name places of this region and need the new ones.
 
 ## What is included, and whose rights apply

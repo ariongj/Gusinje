@@ -19,9 +19,13 @@ import { culture, timeline } from "../src/content/history";
 import { services } from "../src/content/services";
 import { allSources, sources } from "../src/content/sources";
 import { commonsPhotos } from "../src/content/photos";
+import { valleyModel } from "../src/content/valley-model";
+import { chapters, iceStages, topics, valleyVerification } from "../src/content/valley-story";
 import type { Photo } from "../src/content/types";
 import imageLoader from "../src/lib/image-loader";
 import { fileName, WIDTHS } from "../src/lib/photo-files";
+import { localTime, sunPosition } from "../src/lib/sun";
+import { points, storySteps, sunDay } from "../src/components/valley/state";
 import { cnr } from "../src/i18n/messages/cnr";
 import { en } from "../src/i18n/messages/en";
 import { sq } from "../src/i18n/messages/sq";
@@ -352,4 +356,51 @@ test("treasure hunts: every clue points to a real place, in all three languages,
       expect(hunt.intro[lang]).toBeTruthy();
     }
   }
+});
+
+test("the model of the valley: places where the guide has them, sources known, pictures there", () => {
+  for (const [slug, p] of Object.entries(valleyModel.places)) {
+    const place = places.find((x) => x.slug === slug);
+    expect(place, `model: unknown place ${slug}`).toBeTruthy();
+    expect([p.lat, p.lng], `model: ${slug} stands where the guide says`).toEqual([place!.location!.lat, place!.location!.lng]);
+    expect(p.u > 0 && p.u < 1 && p.v > 0 && p.v < 1, `model: ${slug} is on it`).toBe(true);
+  }
+  for (const topic of topics) {
+    for (const id of topic.sources) expectSource(id, `valley topic ${topic.id}`);
+    for (const slug of topic.places) expect(placeSlugs.has(slug), `valley topic ${topic.id}: ${slug}`).toBe(true);
+    for (const text of [topic.title, topic.body, topic.drawn]) expect(text.sq && text.cnr, `valley topic ${topic.id} in every language`).toBeTruthy();
+  }
+  for (const id of valleyVerification.sources) expectSource(id, "valley page");
+  expect(chapters.map((c) => c.id)).toEqual(storySteps.slice(1, -1));
+  for (const c of chapters) if (c.place) expect(placeSlugs.has(c.place), `story: ${c.place}`).toBe(true);
+  for (const step of storySteps.slice(0, -1)) for (const tall of ["", "-tall"]) expect(existsSync(`public/valley/stills/${step}${tall}.webp`), `still ${step}${tall}`).toBe(true);
+  for (const file of ["land.bin", "colours.webp", "colours-small.webp", "shape.webp", "shape-small.webp"]) expect(existsSync(`public/valley/${file}`), file).toBe(true);
+
+  // The ice is as long as the study says, reaches past Vusanje, and draws back from stage to stage.
+  expect(iceStages[0].reach).toEqual([12500, 5000]);
+  const line = valleyModel.glaciers[0].line;
+  expect(line[line.length - 1][3]).toBeGreaterThan(12500);
+  for (let i = 1; i < iceStages.length; i++) expect(iceStages[i].reach[0]).toBeLessThan(iceStages[i - 1].reach[0]);
+  expect(points.grbaja.h).toBeLessThan(1200);
+});
+
+test("the sun stands where it should, and the mountains shorten the day", () => {
+  // Noon heights at 42.56° north: 90 − latitude ± the tilt of the Earth.
+  const highest = (month: number, day: number) => Math.max(...Array.from({ length: 60 }, (_, i) => sunPosition(localTime(2026, month, day, 11 * 60 + i * 3), 42.56, 19.83).altitude));
+  expect(highest(5, 21)).toBeCloseTo(70.9, 0);
+  expect(highest(11, 21)).toBeCloseTo(24.0, 0);
+  expect(highest(2, 20)).toBeCloseTo(47.4, 0);
+  // Summer time: the same moment, an hour later on the clock.
+  expect(localTime(2026, 6, 1, 720).toISOString()).toBe("2026-07-01T10:00:00.000Z");
+  expect(localTime(2026, 0, 1, 720).toISOString()).toBe("2026-01-01T11:00:00.000Z");
+  for (const slug of ["gusinje", "vusanje", "grbaja"] as const) {
+    const winter = sunDay(slug, 11, 21);
+    const summer = sunDay(slug, 5, 21);
+    expect(winter.total).toBeGreaterThan(0);
+    expect(summer.total).toBeGreaterThan(winter.total);
+    expect(winter.first!).toBeLessThan(winter.last!);
+  }
+  // The deeper the valley, the shorter its winter day.
+  expect(sunDay("grbaja", 11, 21).total).toBeLessThan(sunDay("vusanje", 11, 21).total);
+  expect(sunDay("vusanje", 11, 21).total).toBeLessThan(sunDay("gusinje", 11, 21).total);
 });

@@ -18,3 +18,20 @@ test("explorer falls back to the map with the same places, and tours run on the 
   await expect(card.getByRole("heading", { name: "Gusinje" })).toBeVisible();
   await expect(card.locator("figure img")).toBeVisible();
 });
+
+test("the valley's story and its page explain themselves with pictures", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/");
+  const story = page.getByRole("region", { name: "How the mountains made this valley" });
+  await story.scrollIntoViewIfNeeded();
+  await expect(story.locator('[data-status="still"]')).toHaveCount(1);
+  await story.getByRole("link", { name: "A lake that comes and goes" }).click();
+  // The picture behind the text is the lake's own.
+  await expect(story.getByRole("img", { name: /Model of the valley/ })).toHaveAttribute("src", /stills\/lake\.webp$/);
+  await expect(story.getByText("By August or September it is a meadow.", { exact: false })).toBeVisible();
+
+  await page.goto("/en/valley/#sun");
+  await expect(page.getByText(/The moving model can't be drawn/)).toBeVisible();
+  await expect(page.getByRole("row", { name: /Vusanje 9:35 14:30/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Turn left" })).toHaveCount(0);
+});

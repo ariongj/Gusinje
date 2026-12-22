@@ -1,0 +1,406 @@
+/* The home page's story. The model stands still (sticky) while ordinary cards scroll past it. */
+
+.story {
+  --view: calc(100vh - var(--header-h));
+  --view: calc(100svh - var(--header-h) - var(--tabbar-h, 0px));
+  position: relative;
+  background: #1b3539;
+  color: #fff;
+}
+
+.hold {
+  position: sticky;
+  top: var(--header-h);
+  height: var(--view);
+  z-index: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.steps {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--view) * -1);
+  pointer-events: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(var(--view) * 1.35);
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  scroll-margin-top: calc(var(--header-h) - 12vh);
+}
+
+/* ---------- cards ---------- */
+
+.card {
+  position: sticky;
+  top: calc(var(--header-h) + var(--view) * 0.13);
+  width: min(400px, 100%);
+  margin: calc(var(--view) * 0.3) 0 calc(var(--view) * 0.12);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: rgba(8, 34, 37, 0.95);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  pointer-events: auto;
+}
+
+/* Only the card being told is in full light. */
+.story[data-running] .step:not([data-active]) .card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story[data-running] .card {
+  transition: opacity 0.35s ease;
+}
+
+.story[data-running] .step .card:focus-within {
+  opacity: 1;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 8;
+}
+
+.photo > div {
+  position: absolute;
+  inset: 0;
+}
+
+.body {
+  padding: 22px 26px 26px;
+}
+
+.figure {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.figure b {
+  font: 500 clamp(40px, 4.2vw, 56px) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--highlight);
+  font-variant-numeric: tabular-nums;
+}
+
+.figure span {
+  font-size: 13.5px;
+  color: #c6d9d8;
+}
+
+.title {
+  margin: 0 0 8px;
+  font: 500 25px/1.15 var(--font-display);
+  color: #fff;
+}
+
+.text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #e2eceb;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 8px 0 -10px;
+  color: var(--highlight);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: #fff;
+}
+
+/* ---------- opening and end ---------- */
+
+.opening,
+.closing {
+  min-height: var(--view);
+  align-items: flex-start;
+  justify-content: center;
+  text-align: center;
+}
+
+.openingText {
+  max-width: 640px;
+  padding: calc(var(--view) * 0.08) 20px 0;
+  pointer-events: auto;
+  text-shadow: 0 2px 22px rgba(4, 22, 24, 0.75);
+}
+
+.openingText p {
+  max-width: 480px;
+  margin: 0 auto 10px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #eaf2f1;
+}
+
+.bigTitle {
+  margin: 0 0 12px;
+  font: 500 clamp(34px, 5vw, 60px) / 1.06 var(--font-display);
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.skip:hover {
+  color: var(--highlight);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  text-shadow: none;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  font-size: 15.5px;
+}
+
+.primary {
+  background: var(--highlight);
+  color: var(--on-gold);
+}
+
+.primary:hover {
+  background: #fff;
+  color: var(--on-gold);
+}
+
+.secondary {
+  background: rgba(8, 34, 37, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.secondary:hover {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* ---------- chapter list ---------- */
+
+.rail {
+  position: absolute;
+  z-index: 2;
+  right: clamp(12px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  transition: opacity 0.3s ease;
+}
+
+.rail[data-on="no"] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.rail ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail a {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  color: #fff;
+  font: 600 13px/1.2 var(--font-text);
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin: 0 6px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(8, 34, 37, 0.6);
+}
+
+.rail a[aria-current] .dot {
+  background: var(--highlight);
+  border-color: var(--highlight);
+  transform: scale(1.25);
+}
+
+.railText {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(8, 34, 37, 0.88);
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.rail a:hover .railText,
+.rail a:focus-visible .railText {
+  opacity: 1;
+  transform: none;
+}
+
+.after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+/* ---------- phones and narrow windows: the card along the bottom, the land above it ---------- */
+
+@media (max-width: 860px) {
+  .step {
+    align-items: flex-end;
+    min-height: calc(var(--view) * 1.4);
+    padding: 0 12px;
+  }
+
+  .opening,
+  .closing {
+    align-items: flex-start;
+    min-height: var(--view);
+  }
+
+  .card {
+    top: auto;
+    bottom: calc(12px + var(--tabbar-h, 0px));
+    width: 100%;
+    margin: calc(var(--view) * 0.5) 0 calc(var(--view) * 0.2);
+    border-radius: 18px;
+  }
+
+  .photo {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 92px;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .body {
+    padding: 14px 16px 12px;
+  }
+
+  .figure {
+    min-height: 92px;
+    margin-bottom: 10px;
+    padding: 0 104px 10px 0;
+    align-content: center;
+  }
+
+  .figure b {
+    font-size: 38px;
+  }
+
+  .title {
+    font-size: 21px;
+    margin-bottom: 5px;
+  }
+
+  .text {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .link {
+    margin: 2px 0 0;
+  }
+
+  .openingText p {
+    font-size: 16.5px;
+  }
+
+  .rail {
+    top: 10px;
+    right: 12px;
+    left: 12px;
+    transform: none;
+  }
+
+  .rail ol {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
+  }
+
+  .rail a {
+    min-height: 28px;
+    justify-content: stretch;
+  }
+
+  .dot {
+    width: 100%;
+    height: 5px;
+    margin: 0;
+    border: 0;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 0 1px rgba(8, 34, 37, 0.35);
+  }
+
+  .rail a[aria-current] .dot {
+    transform: none;
+  }
+
+  .railText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story[data-running] .card,
+  .rail,
+  .railText {
+    transition: none;
+  }
+}

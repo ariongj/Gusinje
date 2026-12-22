@@ -69,7 +69,7 @@ test("the concept page: figures from the content, a way into every part, and no 
   await page.goto("/en/partners/");
   await expect(page.getByRole("heading", { level: 1, name: "A guide your destination can make its own" })).toBeVisible();
   await expect(page.locator("dl > div").filter({ has: page.getByText("Places", { exact: true }) }).locator("dd")).toHaveText(String(places.length));
-  for (const [name, path] of [["The valley in 3D", "explore"], ["A treasure hunt", "hunt"], ["A trip planner", "plan"], ["An editor's overview", "admin"]]) {
+  for (const [name, path] of [["The valley in 3D", "explore"], ["A valley that explains itself", "valley"], ["A treasure hunt", "hunt"], ["A trip planner", "plan"], ["An editor's overview", "admin"]]) {
     await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", new RegExp(`/en/${path}/$`));
   }
   await expect(page.getByText("Nothing here has been agreed with", { exact: false })).toBeVisible();
@@ -150,7 +150,7 @@ test("accessibility: no serious axe violations on key pages", async ({ page, err
   void errors;
   // Settled colours: entrance fades would be measured half-way through.
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/metro-hotel/", "/en/partners/", "/en/hunt/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/"]) {
+  for (const path of ["/en/", "/en/places/grlja/", "/en/directory/metro-hotel/", "/en/partners/", "/en/hunt/", "/en/hikes/zla-kolata-from-vusanje/", "/en/plan/", "/sq/travel-tips/getting-here/", "/en/explore/?view=list", "/en/services/", "/cnr/about/history/", "/en/valley/"]) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).exclude(".leaflet-container").analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");

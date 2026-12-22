@@ -39,6 +39,9 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
               <Link href={href(lang, "/about/history")} className={ui.button}>
                 {t.footer.history}
               </Link>
+              <Link href={href(lang, "/valley")} className={ui.buttonGhost}>
+                {t.valley.title}
+              </Link>
               <Link href={href(lang, "/explore")} className={ui.buttonGhost}>
                 {t.nav.explore}
               </Link>

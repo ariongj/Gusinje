@@ -228,6 +228,17 @@ export const partners: {
       },
     },
     {
+      path: "/valley",
+      icon: "view",
+      tone: "water",
+      title: { en: "A valley that explains itself", sq: "Një luginë që shpjegohet vetë", cnr: "Dolina koja sama sebe objašnjava" },
+      text: {
+        en: "A model of the land to turn by hand: ice comes and goes, a lake dries, and the sun moves over the ridges on any day of the year.",
+        sq: "Një model i tokës që rrotullohet me dorë: akulli vjen e shkon, një liqen thahet dhe dielli lëviz mbi kreshta në çdo ditë të vitit.",
+        cnr: "Model zemljišta koji se okreće rukom: led dolazi i odlazi, jezero presušuje, a sunce prelazi preko grebena bilo kog dana u godini.",
+      },
+    },
+    {
       path: "/hunt",
       icon: "compass",
       tone: "gold",

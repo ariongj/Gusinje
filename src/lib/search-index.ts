@@ -1,7 +1,9 @@
 import "server-only";
 
 import { businesses, guides, itineraries, places, recordPath, routes, tours } from "@/content";
+import { historyLead } from "@/content/history";
 import type { RecordKind } from "@/content/types";
+import { topics, valleyLead } from "@/content/valley-story";
 import { href, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n";
 import { fold, loc } from "@/i18n/localize";
@@ -73,6 +75,12 @@ export function searchIndex(lang: Locale): SearchDoc[] {
         [loc(g.summary, lang), ...g.sections.flatMap((s) => [loc(s.heading, lang), ...loc(s.body, lang)]), g.summary.en],
       ),
     ),
+    // Pages that aren't records, found under the guides.
+    {
+      ...doc("guide", "valley", t.valley.title, loc(valleyLead, lang), [t.valley.title, ...topics.map((x) => loc(x.title, lang))], [loc(valleyLead, lang), ...topics.flatMap((x) => [...loc(x.body, lang), ...x.body.en])]),
+      href: href(lang, "/valley"),
+    },
+    { ...doc("guide", "history", t.history.title, loc(historyLead, lang), [t.history.title], [loc(historyLead, lang), historyLead.en]), href: href(lang, "/about/history") },
     ...tours.map((x) => doc("tour", x.slug, loc(x.title, lang), loc(x.intro, lang), [x.title.en, x.title.sq ?? "", x.title.cnr ?? ""], [loc(x.intro, lang)])),
     ...itineraries.map((i) =>
       doc("itinerary", i.slug, loc(i.title, lang), loc(i.summary, lang), [i.title.en, i.title.sq ?? "", i.title.cnr ?? ""], [loc(i.summary, lang), loc(i.interests, lang)]),

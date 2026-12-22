@@ -32,6 +32,7 @@ export function SourceList({ ids, lang, t }: { ids: readonly string[]; lang: Loc
             )}{" "}
             <span className={styles.meta}>
               — {s.publisher}, {fill(t.verification.consulted, { date: formatDate(s.accessed, lang) })}
+              {s.note && "."}
             </span>
             {s.note && <span className={styles.note}> {loc(s.note, lang)}</span>}
           </li>

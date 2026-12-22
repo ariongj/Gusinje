@@ -256,11 +256,15 @@ test.describe("Map tools", () => {
     void errors;
     await page.route(/elevation-tiles-prod/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }));
     await page.goto("/en/explore/");
-    // A photo card on hover.
-    const { x, y } = await pinPoint(page, "place:ali-pashas-springs");
-    await page.mouse.move(x, y);
+    // A photo card on hover. Heights that arrive late lift the ground, and the pin with it:
+    // follow it, as a hand on a mouse would.
     const preview = page.locator('.maplibregl-popup [data-part="preview"]');
-    await expect(preview).toBeVisible();
+    await expect(async () => {
+      const { x, y } = await pinPoint(page, "place:ali-pashas-springs");
+      await page.mouse.move(x - 60, y - 60);
+      await page.mouse.move(x, y, { steps: 3 });
+      await expect(preview).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     await expect(preview).toContainText("Spring");
 
     // Orbit on, then any touch of the map turns it off; the compass faces north.

@@ -1,0 +1,134 @@
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(0deg, #1b3539, #285055);
+}
+
+.still,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.still {
+  object-fit: cover;
+  animation: arrive 0.6s ease;
+}
+
+.canvas {
+  opacity: 0;
+}
+
+.stage[data-status="live"] .canvas {
+  opacity: 1;
+  transition: opacity 0.7s ease;
+}
+
+/* Under the running model the picture is only in the way of the graphics chip. */
+.stage[data-status="live"] .still {
+  visibility: hidden;
+  transition: visibility 0s 0.8s;
+}
+
+.stage[data-status="still"] .canvas,
+.stage[data-status="still"] .labels {
+  display: none;
+}
+
+.labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  padding: 4px 10px 5px;
+  margin-top: -13px;
+  border-radius: 9px;
+  background: rgba(8, 32, 35, 0.86);
+  color: #fff;
+  font: 600 12.5px/1.25 var(--font-text);
+  white-space: nowrap;
+  will-change: transform;
+  transition: opacity 0.25s ease;
+}
+
+.label b {
+  font-weight: 700;
+}
+
+.label span {
+  color: var(--highlight);
+  font-size: 11.5px;
+}
+
+/* The pin's stem and point. */
+.label::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 13px;
+  background: linear-gradient(#fff, rgba(255, 255, 255, 0.4));
+}
+
+.label[data-on="no"] {
+  opacity: 0;
+}
+
+.label[data-kind="ice"] {
+  background: rgba(226, 242, 248, 0.94);
+  color: #12333c;
+}
+
+.label[data-kind="ice"] span {
+  color: #24525f;
+}
+
+.label[data-kind="water"] {
+  background: rgba(10, 74, 86, 0.92);
+}
+
+.label[data-kind="sun"] {
+  background: rgba(255, 224, 150, 0.96);
+  color: #38290a;
+}
+
+.label[data-kind="sun"] span {
+  color: #55400f;
+}
+
+.label[data-kind="shade"] {
+  background: rgba(24, 34, 58, 0.92);
+}
+
+.label[data-kind="shade"] span {
+  color: #cdd8ee;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .still {
+    animation: none;
+  }
+
+  .stage[data-status="live"] .canvas,
+  .label {
+    transition: none;
+  }
+}

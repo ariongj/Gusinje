@@ -37,6 +37,7 @@ document is approved by, endorsed by or agreed with any tourism organisation.
 /{lang}/contribute/                Submit a business · Claim a listing · Suggest a correction · Share a tip
 /{lang}/partners/                  The concept: its parts, what is left, a pilot
 /{lang}/hunt/ /{lang}/hunt/{slug}/ /{lang}/hunt/passport/   Treasure hunts, explorer's passport
+/{lang}/valley/                    How the valley works: a model with heights, ice, water and sun
 /{lang}/services/ /{lang}/about/history/         Useful services; history & culture
 /{lang}/credits/                   Photo credits, map data, sources
 /{lang}/admin/                     Editorial dashboard (noindex): verification + translation status, moderation preview

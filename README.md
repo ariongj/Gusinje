@@ -109,10 +109,15 @@ the highest ground (crest behind, nearer ridges in front), with Zla Kolata, Ropo
 Karanfili named and linked. Below it, "How long do you have?" puts the four trip plans on one
 line, each one tap from flying it in 3D.
 
-Open, photo-led pages: a full-screen hero, an intro statement, a photo mosaic of places, a
-full-width band where the 3D valley drifts behind the invitation to explore (it loads only
-when scrolled near, and never on data saver), "things to do" photo tiles, tours and practical
-information. Cards are borderless photos with text below; page headers have a large title and
+Below the intro comes **the valley's story** (`src/components/valley/`): a model of the land stands
+still while ordinary cards scroll past, and it changes with the reader's position — a contour
+line climbs from Gusinje to Zla Kolata, the Ropojana glacier grows to its 12.5 km and draws back,
+the springs run, the seasonal lake dries, and the sun crosses the shortest day. **How the valley
+works** (`/{lang}/valley/`) is the same model to turn by hand, with controls for height, ice, water
+and sun, and the long explanations with their sources. See "The model of the valley" below.
+
+Open, photo-led pages: a full-screen hero, an intro statement, the story, "things to do" photo
+tiles and practical information. Cards are borderless photos with text below; page headers have a large title and
 photo.
 
 **Explore** fills the screen below the header. The legend and filters float top-left (a
@@ -239,6 +244,25 @@ screen; on phones the card docks under the model and both fit above the tab bar.
 like the rest: every entry shows its sources and check date, contested history is marked as such,
 and nothing (phone numbers, hours, prices) is shown unless an official page publishes it.
 
+### The model of the valley
+
+`node scripts/valley-model.mjs` reads the same elevation tiles as the 3D map and writes the model:
+`public/valley/` (heights, colours, the shape of the ground) and `src/content/valley-model.ts`
+(places, rivers, glacier lines, share of the land above each height). `scene.ts` draws it with
+WebGL2 and no library, only while something changes, at a lower resolution when a device is slow.
+After changing a view or the model, build the site and run `node scripts/valley-stills.mjs`: it
+photographs each chapter into `public/valley/stills/`. Those pictures stand in where WebGL is
+missing, on data saver and while the model loads.
+
+What is measured and what is drawn (also said on the page, topic by topic):
+
+- **Measured**: the shape of the land (drawn 1.35 times steeper) and where the sun stands
+  (`src/lib/sun.ts`). When a place gets sun follows from both, to about a quarter of an hour.
+- **From studies**: the length, area and stages of the Ropojana glacier. The papers were read in
+  abstracts and search excerpts only, so a geographer should check the page before launch.
+- **Drawn**: the ice's thickness (a textbook curve between the known ends), the glacier in Grbaja,
+  how fast the lake shrinks, the colours of the land.
+
 ### Phones, slow connections and no signal
 
 - **Photos** come from the site itself, as WebP in the width the screen needs
@@ -260,11 +284,12 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
 - `node scripts/measure.mjs [paths]` reports page weight on a phone profile (`SAVE_DATA=1` for
   data saver).
 
-| Page (phone, uncompressed, photos excluded) | Before | Now |
-| --- | --- | --- |
-| Home `/en/` | 1488 KB | 1093 KB (the 3D band loads only when scrolled to) |
-| Explore `/en/explore/` | 2013 KB | 1582 KB (1121 KB with data saver) |
-| Place `/en/places/grlja/` | — | 907 KB |
+| Page (phone, uncompressed, pictures and map tiles not counted) | KB |
+| --- | --- |
+| Home `/en/` (the model's 161 KB of heights load on the first scroll) | 1627 |
+| How the valley works `/en/valley/` (model included) | 1330 |
+| Explore `/en/explore/` (map engine included) | 2387 |
+| Place `/en/places/grlja/` | 1263 |
 
 ### Environment variables
 

@@ -594,6 +594,43 @@ const list: Source[] = [
   { id: "gusinje-travel-national-park", title: "Prokletije National Park", publisher: "Turistička organizacija Gusinje (gusinje.travel)", url: "https://gusinje.travel/en/procletije-national-park/", kind: "official", accessed: OCT_2026 },
   { id: "birdlife-plav-grncar", title: "Plavsko lake and Lim and Grnčar valley (Important Bird Area)", publisher: "BirdLife International", url: "https://datazone.birdlife.org/site/factsheet/plavsko-lake-and-lim-and-grncar-valley-iba-montenegro/map", kind: "reference", accessed: OCT_2026 },
 
+  /* ------------------------------------------- how the valley was made */
+  {
+    id: "milivojevic-2008",
+    title: "Pleistocene glacial relief of the central part of Mt. Prokletije (Albanian Alps)",
+    publisher: "M. Milivojević, L. Menković and J. Ćalić, Quaternary International (2008)",
+    url: "https://doi.org/10.1016/j.quaint.2008.04.006",
+    kind: "reference",
+    accessed: "2026-12-22",
+    note: { en: "Read in the abstract.", sq: "Lexuar në përmbledhje.", cnr: "Pročitano u sažetku." },
+  },
+  {
+    id: "hughes-2009",
+    title: "Twenty-first Century Glaciers and Climate in the Prokletije Mountains, Albania",
+    publisher: "P. D. Hughes, Arctic, Antarctic, and Alpine Research (2009)",
+    url: "https://doi.org/10.1657/1938-4246-41.4.455",
+    kind: "reference",
+    accessed: "2026-12-22",
+    note: { en: "Read in the abstract.", sq: "Lexuar në përmbledhje.", cnr: "Pročitano u sažetku." },
+  },
+  {
+    id: "springer-karst",
+    title: { en: "Book chapter on groundwater in Montenegro's limestone", sq: "Kapitull libri për ujërat nëntokësore në gëlqerorët e Malit të Zi", cnr: "Poglavlje knjige o podzemnim vodama u krečnjacima Crne Gore" },
+    publisher: "Springer (2019)",
+    url: "https://doi.org/10.1007/698_2019_413",
+    kind: "reference",
+    accessed: "2026-12-22",
+    note: { en: "Read in excerpts.", sq: "Lexuar në fragmente.", cnr: "Pročitano u odlomcima." },
+  },
+  {
+    id: "terrain-tiles",
+    title: "Terrain Tiles",
+    publisher: "Mapzen, from SRTM and other surveys (AWS Open Data)",
+    url: "https://registry.opendata.aws/terrain-tiles/",
+    kind: "reference",
+    accessed: "2026-12-22",
+  },
+
   /* ------------------------------------------------------------ media */
   {
     id: "wikimedia-commons",
