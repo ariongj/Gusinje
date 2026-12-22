@@ -48,3 +48,22 @@ test("home: the 3D band shows a photo first, and keeps it when the map can't loa
   await expect(photo).toBeVisible();
   await expect(band.getByRole("link", { name: "Open the 3D valley" })).toBeVisible();
 });
+
+test("home: the photos go on after the visitor comes back to the tab", async ({ page, errors }) => {
+  void errors;
+  await page.addInitScript(() => {
+    let state = "visible";
+    Object.defineProperty(document, "visibilityState", { get: () => state });
+    (window as unknown as { tab: (s: string) => void }).tab = (s) => (state = s);
+  });
+  await page.clock.install();
+  await page.goto("/en/");
+  const photo = (n: number) => page.getByRole("region", { name: "Photos of the valley" }).getByRole("group", { name: `${n} of 7` });
+  await page.clock.runFor(1000);
+  await page.evaluate(() => (window as unknown as { tab: (s: string) => void }).tab("hidden"));
+  await page.clock.runFor(20_000);
+  await expect(photo(1)).toHaveAttribute("aria-hidden", "false");
+  await page.evaluate(() => (window as unknown as { tab: (s: string) => void }).tab("visible"));
+  await page.clock.runFor(8_000);
+  await expect(page.locator('[aria-roledescription="slide"][aria-hidden="false"]')).toHaveAttribute("aria-label", "2 of 7");
+});

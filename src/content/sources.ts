@@ -63,7 +63,7 @@ const list: Source[] = [
     url: "https://nparkovi.me/parks/Prokletije/active_holidays",
     kind: "official",
     accessed: OCT_2026,
-    note: "Reference given by the project brief; the page could not be opened from the research environment.",
+    note: { en: "The page could not be opened when we looked for it.", sq: "Faqja nuk u hap kur e kërkuam.", cnr: "Stranica se nije otvorila kad smo je tražili." },
   },
   {
     id: "np-prokletije-plan",
@@ -112,7 +112,7 @@ const list: Source[] = [
     url: "https://nparkovi.me/news/13/kvadovi-kros-motori-i-dronovi-ne-mogu-u-nacionalne-parkove",
     kind: "official",
     accessed: OCT_2026,
-    note: "Only the headline was read; the full text should be checked.",
+    note: { en: "Only the headline was read; the full text should be checked.", sq: "U lexua vetëm titulli; teksti i plotë duhet kontrolluar.", cnr: "Pročitan je samo naslov; cijeli tekst treba provjeriti." },
   },
   {
     id: "gov-border-2020",
@@ -129,7 +129,7 @@ const list: Source[] = [
     url: "https://www.gov.me/en/mup/granice",
     kind: "official",
     accessed: OCT_2026,
-    note: "The current page lists Bozaj and Sukobin for Albania; Grnčar appears on an archived list.",
+    note: { en: "The current page lists Bozaj and Sukobin for Albania; Grnčar appears on an archived list.", sq: "Faqja e tanishme rendit Bozajn dhe Sukobinin për Shqipërinë; Grnçari shfaqet në një listë të arkivuar.", cnr: "Trenutna stranica za Albaniju navodi Božaj i Sukobin; Grnčar je na arhiviranom popisu." },
   },
   {
     id: "road-categorisation",
@@ -234,7 +234,6 @@ const list: Source[] = [
     url: "https://gusinje.travel/tourist-offer/",
     kind: "official",
     accessed: OCT_2026,
-    note: "Reference given by the project brief.",
   },
   {
     id: "togusinje-contact",
@@ -283,7 +282,7 @@ const list: Source[] = [
     url: "https://www.peaksofthebalkans.com/Cross-Border-Procedures",
     kind: "reference",
     accessed: OCT_2026,
-    note: "Undated page; procedures agreed between the three countries in 2011.",
+    note: { en: "Undated page; procedures agreed between the three countries in 2011.", sq: "Faqe pa datë; procedura të rëna dakord mes tri vendeve në vitin 2011.", cnr: "Stranica bez datuma; procedure dogovorene između tri zemlje 2011. godine." },
   },
   {
     id: "pob-vusanje-theth",
@@ -533,7 +532,7 @@ const list: Source[] = [
   { id: "gov-112", title: "Day of the single European emergency number 112", publisher: "Government of Montenegro (gov.me)", url: "https://www.gov.me/clanak/dan-jedinstvenog-evropskog-broja-za-pozive-u-hitnim-situacijama-112", kind: "official", accessed: OCT_2026 },
   {
     id: "demo-content",
-    title: "Demo content — invented to show how the guide works (preview only)",
+    title: { en: "Demo content — invented to show how the guide works (preview only)", sq: "Përmbajtje demo — e shpikur për të treguar si funksionon udhëzuesi (vetëm për parapamje)", cnr: "Demo sadržaj — izmišljen da pokaže kako vodič radi (samo za pregled)" },
     publisher: "Valley Guide",
     url: `${brand.url}/`,
     kind: "reference",

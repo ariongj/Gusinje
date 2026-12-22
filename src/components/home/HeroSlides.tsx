@@ -59,10 +59,11 @@ export function HeroSlides({ slides }: { slides: HeroSlide[] }) {
 
   useEffect(() => {
     if (!playing || held || total < 2) return;
-    const timer = window.setTimeout(() => {
+    // An interval, not a timeout: a turn skipped while the tab is hidden is taken once it is back.
+    const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") go(index + 1);
     }, INTERVAL);
-    return () => window.clearTimeout(timer);
+    return () => window.clearInterval(timer);
   }, [playing, held, index, total, go]);
 
   const slide = slides[index];

@@ -107,12 +107,14 @@ export function SiteHeader() {
   );
 }
 
-function LanguageSwitcher({ inMenu = false }: { inMenu?: boolean }) {
+function LanguageSwitcher({ inMenu = false, onChoose }: { inMenu?: boolean; onChoose?: () => void }) {
   const { lang, t } = useI18n();
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const [hash, setHash] = useState("");
+  /** Query and #fragment (a shared trip, a filtered list), kept when switching language. */
+  const [suffix, setSuffix] = useState("");
+  const keepSuffix = () => setSuffix(window.location.search + window.location.hash);
 
   useEffect(() => {
     if (!open) return;
@@ -134,13 +136,21 @@ function LanguageSwitcher({ inMenu = false }: { inMenu?: boolean }) {
   }, [open]);
 
   // usePathname() has no base path; next/link adds it back.
-  const target = (l: Locale) => switchLocalePath(pathname, l) + hash;
+  const target = (l: Locale) => switchLocalePath(pathname, l) + suffix;
 
   if (inMenu) {
     return (
-      <div className={styles.menuLangs} role="group" aria-label={t.nav.language}>
+      <div className={styles.menuLangs} role="group" aria-label={t.nav.language} onPointerDown={keepSuffix} onFocus={keepSuffix}>
         {locales.map((l) => (
-          <Link key={l} href={target(l)} lang={l} hrefLang={l} className={cx(styles.menuLang, l === lang && styles.menuLangActive)} aria-current={l === lang ? "true" : undefined}>
+          <Link
+            key={l}
+            href={target(l)}
+            lang={l}
+            hrefLang={l}
+            className={cx(styles.menuLang, l === lang && styles.menuLangActive)}
+            aria-current={l === lang ? "true" : undefined}
+            onClick={onChoose}
+          >
             {localeNames[l]}
           </Link>
         ))}
@@ -157,8 +167,7 @@ function LanguageSwitcher({ inMenu = false }: { inMenu?: boolean }) {
         aria-haspopup="true"
         aria-label={`${t.nav.language}: ${localeNames[lang]}`}
         onClick={() => {
-          // Keep the query and #fragment (e.g. a shared trip) when switching language.
-          setHash(window.location.search + window.location.hash);
+          keepSuffix();
           setOpen((o) => !o);
         }}
       >
@@ -262,7 +271,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         </ul>
       </nav>
       <p className={styles.menuLabel}>{t.nav.language}</p>
-      <LanguageSwitcher inMenu />
+      <LanguageSwitcher inMenu onChoose={onClose} />
     </div>
   );
 }

@@ -10,7 +10,7 @@
  */
 
 import { commonsPhotos as C } from "./photos";
-import type { Place, TranslationStatus, Verification } from "./types";
+import type { Localized, Place, TranslationStatus, Verification } from "./types";
 
 const DRAFTS: TranslationStatus = { sq: "unreviewed", cnr: "unreviewed" };
 
@@ -25,7 +25,7 @@ const PARK_FEES = {
   cnr: "U Nacionalnom parku Prokletije, koji ima ulazne punktove u dolinama Grbaje i Ropojane. Godišnja karta za svih pet nacionalnih parkova u 2026. košta 13,50 € (saopštenje parka, decembar 2025). Cijenu dnevne ulaznice provjerite u cjenovniku parka prije polaska.",
 };
 
-const desk = (sources: string[], notes?: string): Verification => ({
+const desk = (sources: string[], notes?: Localized): Verification => ({
   status: "desk-verified",
   lastChecked: "2026-10-10",
   owner: "Editorial team",
@@ -76,7 +76,7 @@ export const places: Place[] = [
     officialLinks: ["gusinje-to"],
     verification: desk(
       ["wiki-gusinje", "geonames-gusinje", "mapcarta-gusinje", "mne-travel-mountain-towns", "summitpost-karanfili"],
-      "Elevation left out: sources give 924 m and 1,014 m.",
+      { en: "Elevation left out: sources give 924 m and 1,014 m.", sq: "Lartësia nuk jepet: burimet thonë 924 m dhe 1.014 m.", cnr: "Nadmorska visina je izostavljena: izvori navode 924 m i 1.014 m." },
     ),
     translations: DRAFTS,
   },
@@ -129,7 +129,7 @@ export const places: Place[] = [
     routes: ["grlja-oko-skakavice-walk", "vusanje-theth", "zla-kolata-from-vusanje"],
     verification: desk(
       ["wiki-vusanje", "wikidata-vusanje", "mapcarta-gusinje", "komoot-grlja", "locwiki-vusanje-valbona", "pob-vusanje-theth"],
-      "Wikipedia and Wikidata place the village centre about 570 m apart; the map marks the area, not a building. Elevation left out: sources give 900–1,060 m.",
+      { en: "Wikipedia and Wikidata place the village centre about 570 m apart; the map marks the area, not a building. Elevation left out: sources give 900–1,060 m.", sq: "Wikipedia dhe Wikidata e vendosin qendrën e fshatit rreth 570 m larg njëra-tjetrës; harta shënon zonën, jo një ndërtesë. Lartësia nuk jepet: burimet thonë 900–1.060 m.", cnr: "Wikipedia i Wikidata smještaju centar sela na oko 570 m razlike; karta označava područje, ne zgradu. Nadmorska visina je izostavljena: izvori navode 900–1.060 m." },
     ),
     translations: DRAFTS,
   },
@@ -250,7 +250,7 @@ export const places: Place[] = [
     routes: ["grlja-oko-skakavice-walk", "grlja-canyon"],
     verification: desk(
       ["mne-travel-grlja-canyon", "komoot-grlja", "komoot-grlja-loop", "descente-grlja"],
-      "Position: the canyon entrance as published by OpenCanyon and Evendo (they agree within about 5 m); to be confirmed on site.",
+      { en: "Position: the canyon entrance as published by OpenCanyon and Evendo (they agree within about 5 m); to be confirmed on site.", sq: "Pozicioni: hyrja e kanionit siç e botojnë OpenCanyon dhe Evendo (përputhen brenda rreth 5 m); duhet konfirmuar në vend.", cnr: "Položaj: ulaz u kanjon kako ga objavljuju OpenCanyon i Evendo (slažu se na oko 5 m); treba potvrditi na licu mjesta." },
     ),
     translations: DRAFTS,
   },
@@ -350,7 +350,7 @@ export const places: Place[] = [
     fees: PARK_FEES,
     officialLinks: ["mne-travel-prokletije", "np-montenegro"],
     routes: ["vusanje-theth"],
-    verification: desk(["wiki-ropojana", "wiki-lake-ropojana", "pob-vusanje-theth", "np-plan-2026", "np-annual-pass"], "Single published point for the valley; the map marks the valley, not a trailhead."),
+    verification: desk(["wiki-ropojana", "wiki-lake-ropojana", "pob-vusanje-theth", "np-plan-2026", "np-annual-pass"], { en: "Single published point for the valley; the map marks the valley, not a trailhead.", sq: "Një pikë e vetme e botuar për luginën; harta shënon luginën, jo fillimin e një shtegu.", cnr: "Jedna objavljena tačka za dolinu; karta označava dolinu, ne početak staze." }),
     translations: DRAFTS,
   },
   {
@@ -438,7 +438,7 @@ export const places: Place[] = [
     routes: ["volusnica-from-grbaja"],
     verification: desk(
       ["summitpost-karanfili", "wiki-de-veliki-vrh", "peakvisor-veliki-vrh"],
-      "The map marks the main summit, Veliki vrh (German Wikipedia and PeakVisor agree within about 75 m). Elevations of the other summits from SummitPost.",
+      { en: "The map marks the main summit, Veliki vrh (German Wikipedia and PeakVisor agree within about 75 m). Elevations of the other summits from SummitPost.", sq: "Harta shënon majën kryesore, Veliki vrh (Wikipedia gjermane dhe PeakVisor përputhen brenda rreth 75 m). Lartësitë e majave të tjera nga SummitPost.", cnr: "Karta označava glavni vrh, Veliki vrh (njemačka Wikipedia i PeakVisor slažu se na oko 75 m). Visine ostalih vrhova sa SummitPosta." },
     ),
     translations: DRAFTS,
   },
@@ -515,7 +515,7 @@ export const places: Place[] = [
     photos: [],
     officialLinks: ["np-montenegro"],
     routes: ["volusnica-from-grbaja"],
-    verification: desk(["summitpost-volusnica", "planine-volusnica"], "No reliable published coordinates found."),
+    verification: desk(["summitpost-volusnica", "planine-volusnica"], { en: "No reliable published coordinates found.", sq: "Nuk u gjetën koordinata të botuara të besueshme.", cnr: "Nijesu pronađene pouzdane objavljene koordinate." }),
     translations: DRAFTS,
   },
   {
@@ -564,7 +564,7 @@ export const places: Place[] = [
     ],
     verification: desk(
       ["recultivatur-mosque", "lonelyplanet-viziers-mosque", "wiki-gusinje", "mne-travel-mountain-towns", "photomne-mosques"],
-      "Founding date disputed between sources. Visiting customs to be confirmed with the Islamic community in Gusinje.",
+      { en: "Founding date disputed between sources. Visiting customs to be confirmed with the Islamic community in Gusinje.", sq: "Burimet nuk pajtohen për datën e themelimit. Rregullat e vizitës duhen konfirmuar me Bashkësinë Islame në Guci.", cnr: "Izvori se ne slažu oko datuma osnivanja. Običaje pri posjeti treba potvrditi s Islamskom zajednicom u Gusinju." },
     ),
     translations: DRAFTS,
   },
@@ -602,7 +602,7 @@ export const places: Place[] = [
     },
     location: null,
     photos: [C.lakePlavLilies, C.lakePlavWide],
-    verification: desk(["wiki-lake-plav", "birdlife-plav-grncar"], "No sourced coordinates recorded yet, so not on the map."),
+    verification: desk(["wiki-lake-plav", "birdlife-plav-grncar"], { en: "No sourced coordinates recorded yet, so not on the map.", sq: "Ende pa koordinata nga një burim, ndaj nuk është në hartë.", cnr: "Još nema koordinata iz izvora, pa nije na karti." }),
     translations: DRAFTS,
   },
   {
@@ -644,7 +644,7 @@ export const places: Place[] = [
         cnr: "Kampovanje kod jezera nije dozvoljeno: nalazi se u strogom rezervatu.",
       },
     ],
-    verification: desk(["jbgs-hridsko", "parksdinarides-hridsko", "pob-babino-plav"], "No sourced coordinates recorded yet, so not on the map."),
+    verification: desk(["jbgs-hridsko", "parksdinarides-hridsko", "pob-babino-plav"], { en: "No sourced coordinates recorded yet, so not on the map.", sq: "Ende pa koordinata nga një burim, ndaj nuk është në hartë.", cnr: "Još nema koordinata iz izvora, pa nije na karti." }),
     translations: DRAFTS,
   },
   {
@@ -676,7 +676,7 @@ export const places: Place[] = [
     },
     location: null,
     photos: [],
-    verification: desk(["wiki-lake-visitor", "wiki-visitor-mountain", "summitpost-visitor"], "No sourced coordinates recorded yet, so not on the map."),
+    verification: desk(["wiki-lake-visitor", "wiki-visitor-mountain", "summitpost-visitor"], { en: "No sourced coordinates recorded yet, so not on the map.", sq: "Ende pa koordinata nga një burim, ndaj nuk është në hartë.", cnr: "Još nema koordinata iz izvora, pa nije na karti." }),
     translations: DRAFTS,
   },
   {
@@ -699,7 +699,7 @@ export const places: Place[] = [
     },
     location: null,
     photos: [],
-    verification: desk(["gusinje-travel-falls"], "Single source; position not recorded."),
+    verification: desk(["gusinje-travel-falls"], { en: "Single source; position not recorded.", sq: "Një burim i vetëm; pozicioni nuk është shënuar.", cnr: "Samo jedan izvor; položaj nije zabilježen." }),
     translations: DRAFTS,
   },
   {
@@ -741,7 +741,7 @@ export const places: Place[] = [
         cnr: "Ozbiljan planinski cilj u zabačenom kraškom terenu. Idite samo s kvalifikovanim planinskim vodičem.",
       },
     ],
-    verification: desk(["summitpost-rosni-vrh", "gusinje-travel-national-park"], "Heights from SummitPost; no sourced coordinates recorded yet."),
+    verification: desk(["summitpost-rosni-vrh", "gusinje-travel-national-park"], { en: "Heights from SummitPost; no sourced coordinates recorded yet.", sq: "Lartësitë nga SummitPost; ende pa koordinata nga një burim.", cnr: "Visine sa SummitPosta; još nema koordinata iz izvora." }),
     translations: DRAFTS,
   },
   {
@@ -780,7 +780,7 @@ export const places: Place[] = [
         cnr: "Vrhovi su na državnoj granici: prije polaska provjerite pravila za granicu (vidjeti savjete za putovanje).",
       },
     ],
-    verification: desk(["planine-volusnica", "summitpost-popadija", "gusinje-to"], "Names and heights disagree between sources; no coordinates recorded."),
+    verification: desk(["planine-volusnica", "summitpost-popadija", "gusinje-to"], { en: "Names and heights disagree between sources; no coordinates recorded.", sq: "Emrat dhe lartësitë nuk përputhen mes burimeve; pa koordinata të shënuara.", cnr: "Nazivi i visine se razlikuju među izvorima; koordinate nijesu zabilježene." }),
     translations: DRAFTS,
   },
   {
@@ -812,7 +812,7 @@ export const places: Place[] = [
     },
     location: null,
     photos: [],
-    verification: desk(["togusinje-rivers", "birdlife-plav-grncar"], "No sourced coordinates recorded yet, so not on the map."),
+    verification: desk(["togusinje-rivers", "birdlife-plav-grncar"], { en: "No sourced coordinates recorded yet, so not on the map.", sq: "Ende pa koordinata nga një burim, ndaj nuk është në hartë.", cnr: "Još nema koordinata iz izvora, pa nije na karti." }),
     translations: DRAFTS,
   },
 ];

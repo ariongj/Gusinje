@@ -68,7 +68,7 @@ export default async function GuidesPage({ params }: PageProps<"/[lang]/guides-e
               {t.common.seeAll}
             </Link>
           </div>
-          <div className={ui.cards}>
+          <div className={ui.cardsFour}>
             {tours.map((tour) => (
               <TourCard key={tour.slug} tour={tour} lang={lang} t={t} />
             ))}

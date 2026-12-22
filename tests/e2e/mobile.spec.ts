@@ -94,3 +94,12 @@ test("touch targets are at least 44px on the Explore page", async ({ page, error
   const chips = await page.locator("[data-group]").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
   expect(new Set(chips.map(Math.round)).size).toBeLessThan(chips.length);
 });
+
+test("nothing lies over the map's own buttons on a phone", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  await page.goto("/en/explore/?view=map");
+  for (const name of ["Zoom in", "Zoom out", "Show where I am"]) await page.getByRole("button", { name }).click({ trial: true });
+  await page.getByRole("button", { name: /Legend & filters/ }).click();
+  await expect(page.locator("#explore-legend")).toBeVisible();
+});

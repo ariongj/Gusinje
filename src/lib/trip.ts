@@ -180,6 +180,8 @@ export const tripActions = {
       const added = incoming.items
         .filter((i) => !have.has(itemKey(i)))
         .map((i) => ({ ...i, day: i.day === null ? null : i.day + offset }));
+      // All of it is here already: no empty days either.
+      if (!added.length) return trip;
       const days = Math.min(30, Math.max(trip.days, offset + incoming.days));
       return { ...trip, days, items: [...trip.items, ...added.map((i) => (i.day !== null && i.day > days ? { ...i, day: null } : i))] };
     });

@@ -45,7 +45,11 @@ test("directory: honest coverage, A–Z, filters and a map", async ({ page, erro
   await expect(page.locator("article")).toHaveCount(businesses.filter((b) => b.categories.includes("campsite")).length);
   await expect(page).toHaveURL(/type=campsite/);
   await page.getByRole("button", { name: "Map", exact: true }).click();
-  await expect(page.locator(".leaflet-container")).toBeVisible();
+  // The guide's own map, laid flat, over the full width until a listing is chosen.
+  const map = page.getByRole("region", { name: "Map of places and listings" });
+  await expect(map).toBeVisible();
+  const { width } = (await map.boundingBox())!;
+  expect(width).toBeGreaterThan(900);
 });
 
 test("listing page: links to the business's own site, no contact copied from elsewhere, claim and correct", async ({ page, errors }) => {
@@ -155,4 +159,25 @@ test("accessibility: no serious axe violations on key pages", async ({ page, err
     const repeated = await page.evaluate(() => [...document.querySelectorAll("[id]")].map((el) => el.id).filter((id, i, all) => all.indexOf(id) !== i));
     expect(repeated.map((id) => `${path}: #${id}`)).toEqual([]);
   }
+});
+
+test("search starts with ideas that find something, and says what each result is", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/search/");
+  await page.getByRole("button", { name: "Waterfall", exact: true }).click();
+  await expect(page).toHaveURL(/q=Waterfall/);
+  await expect(page.getByRole("link", { name: "Grlja waterfall", exact: true })).toBeVisible();
+  await expect(page.locator("main li").filter({ hasText: "Waterfall · Vusanje" }).first()).toBeVisible();
+  await page.goto("/en/search/?q=zzzz");
+  await expect(page.getByText("No results for “zzzz”.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Waterfall", exact: true })).toBeVisible();
+});
+
+test("facts nobody has checked are named once, not repeated line by line", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/hikes/grlja-oko-skakavice-walk/");
+  const missing = page.getByTestId("facts-missing");
+  await expect(missing).toContainText("Not yet verified");
+  await expect(missing).toContainText("Difficulty");
+  await expect(page.locator("main dl").getByText("Not yet verified", { exact: true })).toHaveCount(1);
 });

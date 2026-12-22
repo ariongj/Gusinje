@@ -44,7 +44,11 @@ export function useGuidance(): Guidance {
     const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
     DOE?.requestPermission?.().catch(() => undefined);
     watchRef.current = navigator.geolocation.watchPosition(
-      (pos) => setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }),
+      (pos) => {
+        // A position after all: an earlier "unavailable" no longer holds.
+        setError(null);
+        setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+      },
       (e) => {
         setError(e.code === e.PERMISSION_DENIED ? "denied" : "unavailable");
         if (e.code === e.PERMISSION_DENIED) stop();

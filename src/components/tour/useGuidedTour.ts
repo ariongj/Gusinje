@@ -19,16 +19,23 @@ const VOICE_LANGS: Record<Locale, string[]> = { en: ["en-GB", "en"], sq: ["sq"],
 function pickVoice(lang: Locale): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
   for (const prefix of VOICE_LANGS[lang]) {
-    const voice = voices.find((v) => v.lang.toLowerCase().startsWith(prefix.toLowerCase()));
-    if (voice) return voice;
+    const matching = voices.filter((v) => v.lang.toLowerCase().startsWith(prefix.toLowerCase()));
+    // A voice on the device works without signal, and the text stays on the device.
+    if (matching.length) return matching.find((v) => v.localService) ?? matching[0];
   }
   return undefined;
+}
+
+/** Title and sentences one by one: some browsers fall silent in the middle of a long text. */
+export function spokenParts(stop: TimedStop): string[] {
+  return [stop.title, ...stop.text.replace(/([.!?])\s+/g, "$1\n").split("\n")].filter(Boolean);
 }
 
 /**
  * Plays a sequence of stops: auto-advances (or waits for the narration to
  * finish when voice is on), with back / next / pause / restart, ← → keys and
- * Escape. `onStop` moves the stage — it is called from the event that
+ * Escape. With voice on, every stop is read, also when stepping by hand.
+ * `onStop` moves the stage — it is called from the event that
  * changes stop.
  */
 export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: (stop: S, index: number) => void, lang: Locale) {
@@ -39,6 +46,8 @@ export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: 
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   /** Bumped whenever the current stop's timer restarts (for the progress bar). */
   const [run, setRun] = useState(0);
+  /** Bumped whenever a stop is (re)entered, so going back to the same one reads it again. */
+  const [visit, setVisit] = useState(0);
 
   const onStopRef = useRef(onStop);
   useEffect(() => {
@@ -48,6 +57,8 @@ export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: 
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
+  /** The current stop has been read to the end. */
+  const readRef = useRef(false);
 
   // Voice only where the browser has a voice for this language.
   useEffect(() => {
@@ -65,6 +76,7 @@ export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: 
       const next = Math.max(0, Math.min(stops.length - 1, i));
       setIndex(next);
       setRun((n) => n + 1);
+      setVisit((n) => n + 1);
       onStopRef.current(stops[next], next);
     },
     [stops],
@@ -93,12 +105,22 @@ export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: 
 
   const back = useCallback(() => goTo(index - 1), [index, goTo]);
 
-  const togglePlay = useCallback(() => {
-    setPlaying((p) => !p);
-    setRun((n) => n + 1);
+  // Pausing holds the voice in mid-sentence; playing goes on from there, or
+  // to the next stop when this one has already been read.
+  const pause = useCallback(() => {
+    setPlaying(false);
+    if ("speechSynthesis" in window) window.speechSynthesis.pause();
   }, []);
 
-  const pause = useCallback(() => setPlaying(false), []);
+  const togglePlay = useCallback(() => {
+    if (playing) pause();
+    else {
+      setPlaying(true);
+      if ("speechSynthesis" in window) window.speechSynthesis.resume();
+      if (voice && readRef.current && index < last) goTo(index + 1);
+    }
+    setRun((n) => n + 1);
+  }, [playing, pause, voice, index, last, goTo]);
 
   // Turning voice off cancels speech through the voice effect's cleanup.
   const toggleVoice = useCallback(() => {
@@ -118,32 +140,37 @@ export function useGuidedTour<S extends TimedStop>(stops: readonly S[], onStop: 
     if (!active || !voice || !voiceAvailable) return;
     const synth = window.speechSynthesis;
     const stop = stops[index];
-    const utterance = new SpeechSynthesisUtterance(`${stop.title}. ${stop.text}`);
     const chosen = pickVoice(lang);
-    if (chosen) {
-      utterance.voice = chosen;
-      utterance.lang = chosen.lang;
-    }
-    utterance.rate = 0.97;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    utterance.onend = () => {
-      if (playingRef.current && index < last) timer = setTimeout(() => goTo(index + 1), 900);
+    const moveOn = (wait: number) => {
+      readRef.current = true;
+      if (playingRef.current && index < last) timer = setTimeout(() => goTo(index + 1), wait);
     };
+    const parts = spokenParts(stop).map((text) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      if (chosen) {
+        utterance.voice = chosen;
+        utterance.lang = chosen.lang;
+      }
+      utterance.rate = 0.97;
+      return utterance;
+    });
+    const final = parts[parts.length - 1];
+    final.onend = () => moveOn(900);
+    // The voice failed: leave time to read the text instead.
+    final.onerror = () => moveOn(stopDuration(stop));
+    readRef.current = false;
     synth.cancel();
-    synth.speak(utterance);
-    if (!playingRef.current) synth.pause();
+    // A voice held by Pause stays held in some browsers, also for what comes next.
+    synth.resume();
+    for (const part of parts) synth.speak(part);
     return () => {
       clearTimeout(timer);
-      utterance.onend = null;
+      final.onend = null;
+      final.onerror = null;
       synth.cancel();
     };
-  }, [active, voice, voiceAvailable, index, last, stops, goTo, lang]);
-
-  useEffect(() => {
-    if (!active || !voice || !voiceAvailable) return;
-    if (playing) window.speechSynthesis.resume();
-    else window.speechSynthesis.pause();
-  }, [active, voice, voiceAvailable, playing]);
+  }, [active, voice, voiceAvailable, index, last, stops, goTo, lang, visit]);
 
   // Arrow keys step through the tour; Escape ends it. Keys typed into fields
   // and pressed inside dialogs are left alone.

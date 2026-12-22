@@ -31,12 +31,12 @@ export type Service = {
   verification: Verification;
 };
 
-const checked = (sources: string[], notes?: string): Verification => ({
+const checked = (sources: string[], notes?: Localized): Verification => ({
   status: "desk-verified",
   lastChecked: "2026-10-10",
   owner: "Editorial team",
   sources,
-  notes: notes ?? "Read in search results quoting the source; to be confirmed before launch.",
+  notes: notes ?? { en: "Read in search results quoting the source; to be confirmed before launch.", sq: "Lexuar në rezultate kërkimi që citojnë burimin; duhet konfirmuar para lansimit.", cnr: "Pročitano u rezultatima pretrage koji citiraju izvor; treba potvrditi prije objavljivanja." },
 });
 
 export const serviceGroups: ServiceGroup[] = ["emergency", "information", "health", "money", "transport", "guides"];
@@ -266,6 +266,6 @@ export const services: Service[] = [
       cnr: "Vodiči se navode u imeniku kada im se provjeri licenca. Licencirani ste vodič u dolini? Zatražite da budete navedeni.",
     },
     more: "/guides-experiences",
-    verification: checked([], "Directory policy, not a sourced fact."),
+    verification: checked([], { en: "Directory policy, not a sourced fact.", sq: "Rregull i listës, jo fakt nga një burim.", cnr: "Pravilo imenika, ne podatak iz izvora." }),
   },
 ];

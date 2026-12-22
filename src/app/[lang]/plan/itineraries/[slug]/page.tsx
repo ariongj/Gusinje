@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { tipArt } from "@/components/content/cards";
 import { PageIntro } from "@/components/content/PageIntro";
 import { ShareBox } from "@/components/content/ShareBox";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
+import { MAP_ICONS } from "@/components/map/icons";
 import { AddTemplateButton } from "@/components/plan/AddTemplateButton";
 import { Notice } from "@/components/ui/Notice";
-import { itineraries, recordPath } from "@/content";
+import { Photo } from "@/components/ui/Photo";
+import { getBusiness, getPlace, getRoute, itineraries, recordPath } from "@/content";
+import { itineraryPhoto, routePhoto } from "@/content/record-photos";
+import type { ItineraryStop, Photo as PhotoType } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href, locales } from "@/i18n/config";
 import { loc } from "@/i18n/localize";
@@ -35,7 +40,25 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/plan/itine
   const { lang: raw, slug } = await params;
   const lang = resolveLocale(raw);
   const it = findItinerary(slug);
-  return pageMetadata({ lang, path: `/plan/itineraries/${slug}`, title: loc(it.title, lang), description: loc(it.summary, lang) });
+  return pageMetadata({ lang, path: `/plan/itineraries/${slug}`, title: loc(it.title, lang), description: loc(it.summary, lang), image: itineraryPhoto(it) });
+}
+
+/** The stop's own photo, or for a travel tip the drawing from its card. */
+function StopPicture({ stop }: { stop: ItineraryStop }) {
+  const { kind, slug } = stop.ref;
+  const photo: PhotoType | undefined =
+    kind === "place" ? getPlace(slug).photos[0] : kind === "route" ? routePhoto(getRoute(slug)) : kind === "business" ? getBusiness(slug).photos[0] : undefined;
+  const art = kind === "guide" ? tipArt[slug] : undefined;
+  if (!photo && !art) return null;
+  return (
+    <div className={styles.picture} aria-hidden="true">
+      {photo ? <Photo src={photo.src} alt="" sizes="160px" position={photo.position} /> : art && (
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d={MAP_ICONS[art.icon]} />
+        </svg>
+      )}
+    </div>
+  );
 }
 
 export default async function ItineraryPage({ params }: PageProps<"/[lang]/plan/itineraries/[slug]">) {
@@ -62,6 +85,7 @@ export default async function ItineraryPage({ params }: PageProps<"/[lang]/plan/
         kicker={`${t.plan.length[it.length]} · ${t.plan.level[it.level]}`}
         title={title}
         lead={loc(it.summary, lang)}
+        photo={itineraryPhoto(it)}
       >
         <p className={detail.alt}>
           <strong>{t.plan.interests}:</strong> {loc(it.interests, lang)}
@@ -88,11 +112,14 @@ export default async function ItineraryPage({ params }: PageProps<"/[lang]/plan/
                     const entry = names[`${stop.ref.kind}:${stop.ref.slug}`];
                     return (
                       <li key={`${stop.ref.kind}:${stop.ref.slug}`} className={styles.stop}>
-                        <p className={styles.kind}>{entry.kindLabel}</p>
-                        <Link href={href(lang, recordPath(stop.ref.kind, stop.ref.slug))} className={styles.title}>
-                          {entry.title}
-                        </Link>
-                        {stop.note && <p className={styles.note}>{loc(stop.note, lang)}</p>}
+                        <div className={styles.stopText}>
+                          <p className={styles.kind}>{entry.kindLabel}</p>
+                          <Link href={href(lang, recordPath(stop.ref.kind, stop.ref.slug))} className={styles.title}>
+                            {entry.title}
+                          </Link>
+                          {stop.note && <p className={styles.note}>{loc(stop.note, lang)}</p>}
+                        </div>
+                        <StopPicture stop={stop} />
                       </li>
                     );
                   })}

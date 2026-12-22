@@ -127,6 +127,25 @@
   gap: clamp(32px, 3.4vw, 48px) clamp(18px, 2vw, 32px);
 }
 
+/* Sets of four: one, two or four beside each other, never three and a straggler. */
+.cardsFour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 3.4vw, 48px) clamp(18px, 2vw, 28px);
+}
+
+@media (min-width: 620px) {
+  .cardsFour {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .cardsFour {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .cardsWide {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));

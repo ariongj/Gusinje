@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { Notice } from "@/components/ui/Notice";
 import { brand } from "@/config/brand";
@@ -22,28 +22,24 @@ export function TripPlanner({ catalogue }: { catalogue: Record<string, Catalogue
   const { lang, t } = useI18n();
   const trip = useTrip();
   const storageOk = useSyncExternalStore(subscribeNever, storageAvailable, () => true);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState(false);
+  // The link that was copied, or that could not be: a changed trip has a new link.
+  const [copied, setCopied] = useState<{ url: string; ok: boolean } | null>(null);
 
   const groups = useMemo(() => {
     const days = Array.from({ length: trip.days }, (_, i) => ({ day: (i + 1) as number | null, items: trip.items.filter((x) => x.day === i + 1) }));
     return [...days, { day: null as number | null, items: trip.items.filter((x) => x.day === null) }];
   }, [trip]);
 
-  function share() {
-    // The trip travels in the #fragment, which browsers never send to a server.
-    const link = `${window.location.origin}${brand.basePath}${href(lang, "/plan/shared")}/#${encodeTrip(trip)}`;
-    setShareUrl(link);
-    setCopied(false);
-  }
+  // The trip travels in the #fragment, which browsers never send to a server.
+  const shareUrl = shared ? `${window.location.origin}${brand.basePath}${href(lang, "/plan/shared")}/#${encodeTrip(trip)}` : null;
 
-  async function copy() {
-    if (!shareUrl) return;
+  async function copy(url: string) {
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
+      await navigator.clipboard.writeText(url);
+      setCopied({ url, ok: true });
     } catch {
-      setCopied(false);
+      setCopied({ url, ok: false });
     }
   }
 
@@ -108,7 +104,7 @@ export function TripPlanner({ catalogue }: { catalogue: Record<string, Catalogue
             <button type="button" className={ui.buttonGhost} onClick={() => tripActions.addDay()}>
               {t.plan.addDay}
             </button>
-            <button type="button" className={ui.button} onClick={share}>
+            <button type="button" className={ui.button} onClick={() => setShared(true)}>
               {t.plan.share}
             </button>
             <button type="button" className={ui.buttonGhost} onClick={() => window.print()}>
@@ -132,11 +128,11 @@ export function TripPlanner({ catalogue }: { catalogue: Record<string, Catalogue
                 <input className={ui.input} readOnly value={shareUrl} onFocus={(e) => e.currentTarget.select()} data-testid="share-url" />
               </label>
               <div className={ui.actions}>
-                <button type="button" className={ui.buttonSmall} onClick={copy}>
+                <button type="button" className={ui.buttonSmall} onClick={() => copy(shareUrl)}>
                   {t.common.copyLink}
                 </button>
                 <span role="status" className={ui.small}>
-                  {copied ? t.common.copied : ""}
+                  {copied?.url === shareUrl ? (copied.ok ? t.common.copied : t.common.copyFailed) : ""}
                 </span>
               </div>
             </div>
@@ -158,14 +154,32 @@ function TripRow({ item, entry, first, last, days }: { item: TripItem; entry?: C
     setNote(item.note);
   }
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** What has been typed and not saved yet. */
+  const pending = useRef<string | null>(null);
   const title = entry?.title ?? t.plan.unknownItem;
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const saveNote = useCallback(() => {
+    clearTimeout(timer.current);
+    if (pending.current === null) return;
+    const value = pending.current;
+    pending.current = null;
+    tripActions.setNote(key, value);
+  }, [key]);
+
+  // Saved shortly after typing stops, and at once when the field, the row or the page goes away.
+  useEffect(() => {
+    window.addEventListener("pagehide", saveNote);
+    return () => {
+      window.removeEventListener("pagehide", saveNote);
+      saveNote();
+    };
+  }, [saveNote]);
 
   function onNote(value: string) {
     setNote(value);
+    pending.current = value;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => tripActions.setNote(key, value), 400);
+    timer.current = setTimeout(saveNote, 400);
   }
 
   return (
@@ -217,6 +231,7 @@ function TripRow({ item, entry, first, last, days }: { item: TripItem; entry?: C
           placeholder={t.plan.notesPlaceholder}
           aria-label={fill(t.plan.notesFor, { name: title })}
           onChange={(e) => onNote(e.target.value)}
+          onBlur={saveNote}
         />
       </label>
       {note && <p className={styles.printNote}>{note}</p>}

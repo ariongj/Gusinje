@@ -8,6 +8,7 @@ import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { Notice } from "@/components/ui/Notice";
 import { PhotoFigure } from "@/components/ui/PhotoFigure";
 import { getBusiness, getPlace, recordPath, tours } from "@/content";
+import { tourPhoto } from "@/content/record-photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href, locales } from "@/i18n/config";
 import { fill, loc, plural } from "@/i18n/localize";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/tours/[slu
   const { lang: raw, slug } = await params;
   const lang = resolveLocale(raw);
   const tour = findTour(slug);
-  return pageMetadata({ lang, path: `/tours/${slug}`, title: loc(tour.title, lang), description: loc(tour.intro, lang) });
+  return pageMetadata({ lang, path: `/tours/${slug}`, title: loc(tour.title, lang), description: loc(tour.intro, lang), image: tourPhoto(tour) });
 }
 
 export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slug]">) {
@@ -54,6 +55,7 @@ export default async function TourPage({ params }: PageProps<"/[lang]/tours/[slu
         kicker={`${t.explore.guidedTour} · ${plural(lang, tour.stops.length, t.explore.stops)}`}
         title={title}
         lead={loc(tour.intro, lang)}
+        photo={tourPhoto(tour)}
       >
         <TranslationNotice status={tour.translations} lang={lang} t={t} />
         <div className={ui.actions}>

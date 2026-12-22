@@ -34,7 +34,7 @@ export function pageMetadata({ lang, path, title, description, image, noindex }:
       url: href(lang, path),
       locale: ogLocale[lang],
       alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocale[l]),
-      images: image?.share ? [{ url: fileUrl(image.share), width: 1200, height: 630, alt: image.alt }] : undefined,
+      images: image?.share ? [{ url: fileUrl(image.share), width: 1200, height: 630, alt: lang === "en" ? image.alt : (image.altLocalized?.[lang] ?? image.alt) }] : undefined,
     },
     twitter: { card: image?.share ? "summary_large_image" : "summary", title, description },
     // Set only when needed: an explicit `undefined` would replace the

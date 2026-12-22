@@ -105,7 +105,7 @@ const demo = (d: DemoInput): Business => ({
   nearby: d.nearby,
   sponsored: false,
   claimed: false,
-  verification: { status: "unverified", lastChecked: null, owner: "Editorial team", sources: ["demo-content"], notes: "Demo listing: invented to show how the guide works. Not a real business." },
+  verification: { status: "unverified", lastChecked: null, owner: "Editorial team", sources: ["demo-content"], notes: { en: "Demo listing: invented to show how the guide works. Not a real business.", sq: "Listim demo: i shpikur për të treguar si funksionon udhëzuesi. Nuk është biznes i vërtetë.", cnr: "Demo oglas: izmišljen da pokaže kako vodič radi. Nije pravi objekat." } },
   translations: DRAFTS,
   origin: { kind: "demo" },
 });

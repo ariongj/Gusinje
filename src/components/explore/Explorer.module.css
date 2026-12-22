@@ -202,6 +202,15 @@
   gap: 8px;
 }
 
+/* Only the button and the open list catch taps: the box around them reaches over the map's own buttons on phones. */
+.floatingLegend {
+  pointer-events: none;
+}
+
+.floatingLegend > * {
+  pointer-events: auto;
+}
+
 .floatingLegend > div {
   min-height: 0;
   max-width: 100%;

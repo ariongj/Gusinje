@@ -13,6 +13,7 @@ import { TripButton } from "@/components/content/TripButton";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Notice } from "@/components/ui/Notice";
 import { getPlace, routes } from "@/content";
+import { routePhoto } from "@/content/record-photos";
 import { getSource } from "@/content/sources";
 import type { Reported } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -39,8 +40,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/hikes/[slu
   const { lang: raw, slug } = await params;
   const lang = resolveLocale(raw);
   const route = findRoute(slug);
-  const place = route.places[0] ? getPlace(route.places[0]) : undefined;
-  return pageMetadata({ lang, path: `/hikes/${slug}`, title: loc(route.name, lang), description: loc(route.summary, lang), image: place?.photos[0] });
+  return pageMetadata({ lang, path: `/hikes/${slug}`, title: loc(route.name, lang), description: loc(route.summary, lang), image: routePhoto(route) });
 }
 
 /** A reported figure: the value, who reported it, and any note on other sources. */
@@ -86,6 +86,7 @@ export default async function RoutePage({ params }: PageProps<"/[lang]/hikes/[sl
         kicker={`${t.hikes.type[route.type]} · ${t.area[route.area]}`}
         title={name}
         lead={loc(route.summary, lang)}
+        photo={routePhoto(route)}
       >
         <div className={ui.chips}>
           {route.status === "awaiting-verification" ? <span className={ui.badgeWarn}>{t.hikes.awaitingShort}</span> : <span className={ui.badge}>{t.hikes.published}</span>}

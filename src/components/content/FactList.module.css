@@ -32,8 +32,26 @@
   color: var(--ink);
 }
 
+/* What isn't known yet: one quiet row, names only. */
 .missing {
-  font-style: italic;
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.names {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.names span {
+  padding: 4px 11px;
+  border: 1px dashed var(--line-4);
+  border-radius: var(--r-pill);
+  font: 500 13.5px/1.4 var(--font-text);
   color: var(--text-soft);
 }
 

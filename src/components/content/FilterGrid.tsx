@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { InfoPanel } from "@/components/explore/InfoPanel";
-import { LeafletMap, type MapFocus } from "@/components/explore/LeafletMap";
+import { LeafletMap } from "@/components/explore/LeafletMap";
 import type { ExploreItem } from "@/components/explore/types";
+import { TerrainMap, type MapFocus } from "@/components/map/TerrainMap";
 import { useI18n } from "@/i18n/client";
 import { plural } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
+import { webglSupported } from "@/lib/webgl";
 import ui from "@/styles/ui.module.css";
 
 import styles from "./FilterGrid.module.css";
@@ -24,6 +26,12 @@ type Props = {
   withMap?: boolean;
 };
 
+/** Asked once per visit. */
+let webgl: boolean | undefined;
+const never = () => () => {};
+const yes = () => true;
+const canDraw = () => (webgl ??= webglSupported());
+
 /** Cards with type/area filters (kept in the URL) and an optional map of the same results. */
 export function FilterGrid({ facets, entries, empty, withMap = false }: Props) {
   const { lang, t } = useI18n();
@@ -31,6 +39,9 @@ export function FilterGrid({ facets, entries, empty, withMap = false }: Props) {
   const [view, setView] = useState<"list" | "map">("list");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [focus, setFocus] = useState<MapFocus>({ key: null, nonce: 0 });
+  // The guide's own map, flat; without WebGL a plain one.
+  const supported = useSyncExternalStore(never, view === "map" ? canDraw : yes, yes);
+  const [failed, setFailed] = useState(false);
 
   // Filters come from and go back to the URL, so a filtered list can be shared.
   useEffect(() => {
@@ -53,7 +64,7 @@ export function FilterGrid({ facets, entries, empty, withMap = false }: Props) {
     for (const [k, v] of Object.entries(values)) if (v) params.set(k, v);
     if (view === "map") params.set("view", "map");
     const search = params.toString();
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`);
   }, [values, view]);
 
   const visible = useMemo(
@@ -63,6 +74,10 @@ export function FilterGrid({ facets, entries, empty, withMap = false }: Props) {
   const mapItems = useMemo(() => visible.flatMap((e) => (e.mapItem ? [e.mapItem] : [])), [visible]);
   const unlocated = mapItems.filter((i) => !i.location).length;
   const active = Object.values(values).some(Boolean);
+  const select = (key: string) => {
+    setSelectedKey(key);
+    setFocus((f) => ({ key, nonce: f.nonce + 1 }));
+  };
   const selected = selectedKey ? mapItems.find((i) => i.key === selectedKey) : undefined;
 
   return (
@@ -107,17 +122,13 @@ export function FilterGrid({ facets, entries, empty, withMap = false }: Props) {
       </p>
 
       {view === "map" ? (
-        <div className={styles.mapLayout}>
+        <div className={cx(styles.mapLayout, selected && styles.mapWithPanel)}>
           <div className={styles.map}>
-            <LeafletMap
-              items={mapItems}
-              selectedKey={selectedKey}
-              onSelect={(key) => {
-                setSelectedKey(key);
-                setFocus((f) => ({ key, nonce: f.nonce + 1 }));
-              }}
-              focus={focus}
-            />
+            {supported && !failed ? (
+              <TerrainMap mode="2d" items={mapItems} selectedKey={selectedKey} onSelect={select} focus={focus} onFailed={() => setFailed(true)} />
+            ) : (
+              <LeafletMap items={mapItems} selectedKey={selectedKey} onSelect={select} focus={focus} />
+            )}
           </div>
           {selected && <InfoPanel item={selected} view="map" webgl={false} onClose={() => setSelectedKey(null)} onShowIn={() => undefined} />}
         </div>

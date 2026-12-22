@@ -37,13 +37,14 @@ export type SourceKind =
 
 export type Source = {
   id: string;
-  title: string;
+  /** As its publisher wrote it; only our own content is translated. */
+  title: string | Localized;
   publisher: string;
   url?: string;
   kind: SourceKind;
   /** When the source was consulted (YYYY-MM-DD). */
   accessed: string;
-  note?: string;
+  note?: Localized;
 };
 
 export type VerificationStatus =
@@ -63,7 +64,7 @@ export type Verification = {
   /** Who is responsible for keeping it current (a role, not a private person). */
   owner: string;
   sources: string[];
-  notes?: string;
+  notes?: Localized;
 };
 
 /* ------------------------------------------------------------- locations */

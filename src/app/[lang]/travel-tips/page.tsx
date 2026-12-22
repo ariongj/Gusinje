@@ -54,7 +54,7 @@ export default async function TipsPage({ params }: PageProps<"/[lang]/travel-tip
             {t.tips.itineraries}
           </h2>
           <p className={ui.muted}>{t.plan.templatesIntro}</p>
-          <div className={ui.cards}>
+          <div className={ui.cardsFour}>
             {itineraries.map((i) => (
               <ItineraryCard key={i.slug} itinerary={i} lang={lang} t={t} />
             ))}

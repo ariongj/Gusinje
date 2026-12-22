@@ -60,7 +60,18 @@
   color: var(--ink);
 }
 
+/* The words wrap beside the box, not under it; the note below takes its own line. */
+.check label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.check input + label ~ * {
+  flex-basis: 100%;
+}
+
 .check input {
+  flex: none;
   width: 20px;
   height: 20px;
 }

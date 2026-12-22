@@ -60,14 +60,14 @@
 
 .mapLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 16px;
   align-items: start;
 }
 
-@media (max-width: 899.98px) {
-  .mapLayout {
-    grid-template-columns: 1fr;
+/* The chosen listing beside the map; the map has the full width until then. */
+@media (min-width: 900px) {
+  .mapWithPanel {
+    grid-template-columns: minmax(0, 1fr) 340px;
   }
 }
 

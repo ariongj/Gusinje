@@ -48,7 +48,7 @@ export function ReviewFormPreview({ kind, slug }: { kind: RecordKind; slug: stri
   }
 
   return (
-    <form className={styles.form} onSubmit={check} noValidate aria-describedby={`${id}-preview`}>
+    <form className={styles.form} onSubmit={check} onChange={() => setChecked(false)} noValidate aria-describedby={`${id}-preview`}>
       <div id={`${id}-preview`}>
         <Notice tone="preview" title={t.contribute.preview}>
           {t.reviews.closed}

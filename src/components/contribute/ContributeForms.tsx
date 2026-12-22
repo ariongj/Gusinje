@@ -177,7 +177,7 @@ function PreviewForm({ fields, prefill }: { fields: Field[]; prefill: Record<str
   }
 
   return (
-    <form className={styles.form} onSubmit={validate} noValidate>
+    <form className={styles.form} onSubmit={validate} onChange={() => setOk(false)} noValidate>
       {fields.map((f) => {
         const fid = `${id}-${f.key}`;
         const label = t.contribute.fields[f.key];

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { Verification } from "@/content/types";
 import { formatDate, href, type Locale } from "@/i18n/config";
-import { fill } from "@/i18n/localize";
+import { fill, loc } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
 
 import { SourceList } from "./SourceList";
@@ -35,12 +35,7 @@ export function VerificationPanel({ verification, lang, t, path, extraSources = 
         {" · "}
         {fill(t.verification.owner, { owner: t.verification.owners[verification.owner as keyof Messages["verification"]["owners"]] ?? verification.owner })}
       </p>
-      {/* Editorial notes are kept in English for the editors. */}
-      {verification.notes && (
-        <p className={styles.notes} lang="en">
-          {verification.notes}
-        </p>
-      )}
+      {verification.notes && <p className={styles.notes}>{loc(verification.notes, lang)}</p>}
       <h3 className={styles.subtitle}>{t.common.sources}</h3>
       <SourceList ids={[...verification.sources, ...extraSources]} lang={lang} t={t} />
       <p className={styles.report}>

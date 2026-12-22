@@ -32,7 +32,7 @@ export default async function ToursPage({ params }: PageProps<"/[lang]/tours">) 
         <div className={ui.section}>
           <div className={ui.stack}>
             <Notice tone="info">{t.explore.tourDisclaimer}</Notice>
-            <div className={ui.cards}>
+            <div className={ui.cardsFour}>
               {tours.map((tour) => (
                 <TourCard key={tour.slug} tour={tour} lang={lang} t={t} headingLevel={2} />
               ))}

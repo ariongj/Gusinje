@@ -13,7 +13,7 @@ const editorial: Verification = {
   lastChecked: "2026-10-10",
   owner: "Editorial team",
   sources: [],
-  notes: "Combines places already on the site; distances and times are on each place and route page.",
+  notes: { en: "Combines places already on the site; distances and times are on each place and route page.", sq: "Bashkon vende që janë tashmë në faqe; largësitë dhe kohët janë te faqja e çdo vendi dhe shtegu.", cnr: "Spaja mjesta koja su već na sajtu; udaljenosti i vremena su na stranici svakog mjesta i staze." },
 };
 
 export const itineraries: Itinerary[] = [

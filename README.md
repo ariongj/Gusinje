@@ -81,7 +81,7 @@ map, the lists, the detail pages, search, the sitemap and the planner all read t
 - **Coordinates** carry their own status, precision (point or area) and sources. Places without
   reliable published coordinates (today: Volušnica) are listed but never placed on the map.
 - **Practical facts** (fees, hours, durations, distances, prices) are optional: when unknown,
-  pages say "Not yet verified" — nothing is guessed.
+  they are named together in one "Not yet verified" row — nothing is guessed.
 - **Routes** show every figure with the source that reported it, have no GPS tracks, and stay
   "awaiting verification" until checked with a guide or the park.
 - **Listings** label each feature self-reported or verified; a listing that belongs to whoever runs
@@ -232,7 +232,7 @@ from Gusinje, with the distance; only places with a verified position take part.
 is a compass that has lost north, with the way back in all three languages.
 
 **Guided tours** go one stop at a time: a big "Next stop" button names the next place, with
-"Play the tour", restart and voice as small extras; on phones a swipe on the card moves on or back. On wide screens the tour takes the whole
+"Play the tour", restart and voice as small extras; the voice reads every stop, also one step at a time. On phones a swipe on the card moves on or back. On wide screens the tour takes the whole
 screen; on phones the card docks under the model and both fit above the tab bar.
 
 **Useful services** (`/services`) and **History & culture** (`/about/history`) are sourced pages

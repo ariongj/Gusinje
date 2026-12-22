@@ -9,7 +9,10 @@ import { fold, loc } from "@/i18n/localize";
 export type SearchDoc = {
   key: string;
   kind: RecordKind;
+  /** What it is, e.g. "Waterfall · Vusanje". */
   kindLabel: string;
+  /** Said beside the name: an invented listing, or one nobody has checked. */
+  mark?: "demo" | "open-data";
   title: string;
   summary: string;
   href: string;
@@ -22,10 +25,11 @@ export type SearchDoc = {
 /** The search index for one language, built at build time and shipped with the search page. */
 export function searchIndex(lang: Locale): SearchDoc[] {
   const t = getMessages(lang);
-  const doc = (kind: RecordKind, slug: string, title: string, summary: string, names: string[], text: string[]): SearchDoc => ({
+  const doc = (kind: RecordKind, slug: string, title: string, summary: string, names: string[], text: string[], kindLabel = t.search.kind[kind], mark?: SearchDoc["mark"]): SearchDoc => ({
     key: `${kind}:${slug}`,
     kind,
-    kindLabel: t.search.kind[kind],
+    kindLabel,
+    mark,
     title,
     summary,
     href: href(lang, recordPath(kind, slug)),
@@ -41,6 +45,7 @@ export function searchIndex(lang: Locale): SearchDoc[] {
         loc(p.summary, lang),
         [p.name.en, p.name.sq ?? "", p.name.cnr ?? "", ...p.altNames.map((a) => a.name)],
         [loc(p.summary, lang), ...loc(p.description, lang), p.summary.en, t.placeCategory[p.category], t.area[p.area]],
+        `${t.placeCategory[p.category]} · ${t.area[p.area]}`,
       ),
     ),
     ...businesses.map((b) =>
@@ -51,10 +56,12 @@ export function searchIndex(lang: Locale): SearchDoc[] {
         loc(b.summary, lang),
         [b.name, ...(b.altNames ?? [])],
         [loc(b.summary, lang), b.summary.en, ...b.categories.map((c) => t.businessCategory[c]), b.area ? t.area[b.area] : ""],
+        [...b.categories.map((c) => t.businessCategory[c]), ...(b.area ? [t.area[b.area]] : [])].join(" · "),
+        b.origin?.kind,
       ),
     ),
     ...routes.map((r) =>
-      doc("route", r.slug, loc(r.name, lang), loc(r.summary, lang), [r.name.en, r.name.sq ?? "", r.name.cnr ?? ""], [loc(r.summary, lang), r.summary.en, t.hikes.type[r.type]]),
+      doc("route", r.slug, loc(r.name, lang), loc(r.summary, lang), [r.name.en, r.name.sq ?? "", r.name.cnr ?? ""], [loc(r.summary, lang), r.summary.en, t.hikes.type[r.type]], `${t.hikes.type[r.type]} · ${t.area[r.area]}`),
     ),
     ...guides.map((g) =>
       doc(

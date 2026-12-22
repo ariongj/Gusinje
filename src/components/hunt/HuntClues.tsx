@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-
 import type { MapIcon } from "@/components/map/icons";
 import { Photo } from "@/components/ui/Photo";
 import { useI18n } from "@/i18n/client";
@@ -10,7 +8,7 @@ import { fill } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
 import { km } from "@/lib/geo";
 import { clueId, passportActions, usePassport } from "@/lib/passport";
-import { tripActions } from "@/lib/trip";
+import { tripActions, useTrip } from "@/lib/trip";
 
 import { Burst } from "./Burst";
 import { HotCold, warmth } from "./HotCold";
@@ -42,14 +40,15 @@ export function HuntClues({ hunt, clues, planHref }: { hunt: string; clues: Clue
   const { t } = useI18n();
   const passport = usePassport();
   const guide = useGuidance();
-  const [added, setAdded] = useState(false);
+  const trip = useTrip();
   const places = clues.map((c) => c.place);
   const found = clues.filter((c) => passport.stamps[c.place]);
   const done = clues.length > 0 && found.length === clues.length;
 
+  // Every find is in the trip already (a new find makes the button useful again).
+  const added = found.every((c) => trip.items.some((i) => i.kind === "place" && i.slug === c.place));
   const addFound = () => {
     for (const c of found) tripActions.add("place", c.place);
-    setAdded(true);
   };
 
   const guideNote =

@@ -22,7 +22,9 @@ function score(doc: SearchDoc, words: string[]): number {
   return total;
 }
 
-export function SearchPage({ docs }: { docs: SearchDoc[] }) {
+const MARKS = { demo: ui.badgeGold, "open-data": ui.badgeWarn } as const;
+
+export function SearchPage({ docs, ideas }: { docs: SearchDoc[]; /** Searches to start from, in this language. */ ideas: string[] }) {
   const { lang, t } = useI18n();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -50,6 +52,8 @@ export function SearchPage({ docs }: { docs: SearchDoc[] }) {
       .map((r) => r.d);
   }, [docs, query]);
 
+  const searching = query.trim().length > 1;
+
   return (
     <div className={styles.wrap}>
       <form role="search" className={styles.form} onSubmit={(e) => e.preventDefault()}>
@@ -72,12 +76,29 @@ export function SearchPage({ docs }: { docs: SearchDoc[] }) {
         </p>
       </form>
       <p className={styles.count} role="status" aria-live="polite">
-        {query.trim().length > 1 ? (results.length ? plural(lang, results.length, t.common.results) : fill(t.search.none, { q: query })) : ""}
+        {searching ? (results.length ? plural(lang, results.length, t.common.results) : fill(t.search.none, { q: query })) : ""}
       </p>
+      {!results.length && (
+        <div className={styles.ideas}>
+          <p className={ui.label}>{t.search.ideas}</p>
+          <ul>
+            {ideas.map((idea) => (
+              <li key={idea}>
+                <button type="button" className={ui.buttonSmall} onClick={() => setQuery(idea)}>
+                  {idea}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ul className={styles.results}>
         {results.map((d) => (
           <li key={d.key} className={styles.result}>
-            <p className={styles.kind}>{d.kindLabel}</p>
+            <p className={styles.kind}>
+              {d.kindLabel}
+              {d.mark && <span className={MARKS[d.mark]}>{d.mark === "demo" ? t.common.demo : t.common.openData}</span>}
+            </p>
             <Link href={d.href} className={styles.title}>
               {d.title}
             </Link>

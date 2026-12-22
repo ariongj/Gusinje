@@ -13,6 +13,7 @@ import { km } from "@/lib/geo";
 
 import type { ExploreView } from "./Explorer";
 import styles from "./InfoPanel.module.css";
+import { OriginMark } from "./OriginMark";
 import { groupColor, type ExploreItem } from "./types";
 
 type Props = {
@@ -115,6 +116,11 @@ export function InfoPanel({ item, view, webgl, onClose, onShowIn, step, nearby =
       <h2 id="panel-title" ref={headingRef} tabIndex={-1} className={styles.title}>
         {item.name}
       </h2>
+      {(item.demo || item.openData) && (
+        <p className={styles.origin}>
+          <OriginMark item={item} />
+        </p>
+      )}
       {item.disclosure && <p className={styles.disclosure}>{item.disclosure}</p>}
       {item.hostName && <p className={styles.location}>{fill(t.business.partOf, { name: item.hostName })}</p>}
       <p className={styles.summary}>{item.summary}</p>
@@ -165,7 +171,9 @@ export function InfoPanel({ item, view, webgl, onClose, onShowIn, step, nearby =
               <li key={n.key}>
                 <button type="button" className={styles.nearbyItem} onClick={() => onPick(n.key)}>
                   <span className={styles.swatch} style={{ background: groupColor[n.group] }} aria-hidden="true" />
-                  <span className={styles.nearbyName}>{n.name}</span>
+                  <span className={styles.nearbyName}>
+                    {n.name} <OriginMark item={n} />
+                  </span>
                   <span className={styles.nearbyMeta}>
                     {km(location!, n.location!).toLocaleString(lang === "cnr" ? "sr-Latn" : lang, { maximumFractionDigits: 1 })} km
                   </span>

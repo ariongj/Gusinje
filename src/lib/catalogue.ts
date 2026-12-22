@@ -17,7 +17,7 @@ export function catalogue(lang: Locale): Record<string, CatalogueEntry> {
   ];
   return Object.fromEntries([
     ...places.map((p) => entry("place", p.slug, loc(p.name, lang), `${t.placeCategory[p.category]} · ${t.area[p.area]}`)),
-    ...businesses.map((b) => entry("business", b.slug, b.name, b.categories.map((c) => t.businessCategory[c]).join(" · "))),
+    ...businesses.map((b) => entry("business", b.slug, b.name, [...b.categories.map((c) => t.businessCategory[c]), ...(b.origin?.kind === "demo" ? [t.common.demo] : [])].join(" · "))),
     ...routes.map((r) => entry("route", r.slug, loc(r.name, lang), t.hikes.type[r.type])),
     ...guides.map((g) => entry("guide", g.slug, loc(g.title, lang), t.nav.tips)),
     ...tours.map((x) => entry("tour", x.slug, loc(x.title, lang), t.explore.guidedTour)),

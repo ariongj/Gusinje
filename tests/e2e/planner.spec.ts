@@ -61,3 +61,30 @@ test("itinerary template can be copied into My Trip", async ({ page, errors }) =
   await expect(page.getByRole("heading", { name: "Day 2" })).toBeVisible();
   await expect(page.locator('li[data-key="route:volusnica-from-grbaja"]')).toBeVisible();
 });
+
+test("a template added twice adds nothing; the share link follows the trip; a note typed just before leaving is kept", async ({ page, errors }) => {
+  void errors;
+  for (let i = 0; i < 2; i++) {
+    await page.goto("/en/plan/itineraries/a-few-hours/");
+    await page.getByRole("button", { name: "Add these stops to My Trip" }).click();
+  }
+  await page.goto("/en/plan/");
+  const items = page.locator("li[data-key]");
+  await expect(items).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: /^Day \d/ })).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Share a read-only link" }).click();
+  const before = await page.getByTestId("share-url").inputValue();
+  await items.first().getByRole("button", { name: /Remove/ }).click();
+  await expect(items).toHaveCount(2);
+  expect(await page.getByTestId("share-url").inputValue()).not.toBe(before);
+  // A browser that won't copy: the visitor is told.
+  await page.evaluate(() => (navigator.clipboard.writeText = () => Promise.reject(new Error("refused"))));
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await expect(page.getByText("Couldn't copy")).toBeVisible();
+
+  await items.first().getByRole("textbox").fill("Bring a towel");
+  await page.goto("/en/places/");
+  await page.goto("/en/plan/");
+  await expect(items.first().getByRole("textbox")).toHaveValue("Bring a towel");
+});

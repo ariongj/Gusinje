@@ -11,11 +11,13 @@ import { useI18n } from "@/i18n/client";
 import { fill, fold, plural } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
 import { usePassport } from "@/lib/passport";
+import { webglSupported } from "@/lib/webgl";
 import ui from "@/styles/ui.module.css";
 
 import styles from "./Explorer.module.css";
 import { InfoPanel, km } from "./InfoPanel";
 import { LeafletMap } from "./LeafletMap";
+import { OriginMark } from "./OriginMark";
 import { groupColor, legendGroups, type CameraTarget, type ExploreItem, type LegendGroup } from "./types";
 
 export type ExploreView = "3d" | "map" | "list";
@@ -41,16 +43,6 @@ type Props = {
 };
 
 type Insets = { left: number; right: number; bottom: number };
-
-/** Cheap WebGL probe, without loading the map engine. */
-function webglSupported(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Data saver on, a very slow connection or a low-memory phone: start with the
@@ -267,7 +259,8 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     setWebgl(supported ? "ok" : "no");
     const params = new URLSearchParams(window.location.search);
     let initialView = (params.get("view") as ExploreView) || "3d";
-    if (!VIEWS.includes(initialView)) initialView = "3d";
+    // A tour needs the map: its introduction isn't part of the list.
+    if (!VIEWS.includes(initialView) || (initialView === "list" && params.has("tour"))) initialView = "3d";
     if (initialView === "3d" && !supported) {
       initialView = "map";
       setNotice(t.explore.switchedToMap);
@@ -280,9 +273,10 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     setMapMode(initialView === "map" ? "2d" : "3d");
 
     const g = params.get("groups");
-    if (g) {
+    if (g !== null) {
       const set = new Set(g.split(",").filter((x): x is LegendGroup => (legendGroups as readonly string[]).includes(x)));
-      if (set.size) setGroups(set);
+      // "groups=" with nothing after it: every kind was switched off.
+      if (set.size || !g) setGroups(set);
     }
     const q = params.get("q");
     if (q) setQuery(q.slice(0, 60));
@@ -874,7 +868,7 @@ function ExploreList({
                     </Link>
                     <p className={styles.listMeta}>
                       {item.categoryLabel} · {item.area}
-                      {item.disclosure && <> · {item.disclosure}</>}
+                      {item.disclosure && <> · {item.disclosure}</>} <OriginMark item={item} />
                     </p>
                     <p className={styles.listSummary}>{item.summary}</p>
                     <p className={styles.listLocation}>

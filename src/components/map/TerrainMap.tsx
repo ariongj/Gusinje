@@ -564,7 +564,8 @@ export function TerrainMap({
               const name = document.createElement("strong");
               name.textContent = item.name;
               const meta = document.createElement("span");
-              meta.textContent = item.categoryLabel;
+              const mark = item.demo ? tRef.current.common.demo : item.openData ? tRef.current.common.openData : "";
+              meta.textContent = mark ? `${item.categoryLabel} · ${mark}` : item.categoryLabel;
               card.append(name, meta);
               previewRef.current = new lib.Popup({ closeButton: false, closeOnClick: false, className: styles.preview, offset: 22, maxWidth: "220px" })
                 .setLngLat([item.location.lng, item.location.lat])

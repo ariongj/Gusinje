@@ -110,6 +110,7 @@ test.describe("Explore: 3D, map and list share the same records", () => {
     const panel = page.getByTestId("info-panel");
     await expect(panel.getByRole("heading", { name: "Moonlight House" })).toBeVisible();
     await expect(panel.getByText("From open map data: name, type and position only.", { exact: false })).toBeVisible();
+    await expect(panel.getByText("Open data · not checked", { exact: true }).first()).toBeVisible();
     await expect(page.locator('button[data-key="business:moonlight-house"]')).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -179,6 +180,40 @@ test.describe("Virtual tours", () => {
     await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
     await card.getByRole("button", { name: "Exit tour" }).click();
     await expect(card).toHaveCount(0);
+  });
+
+  test("the voice reads each stop, also one step at a time; pausing holds it", async ({ page, errors }) => {
+    void errors;
+    // A stand-in voice that notes what it is asked to read, a sentence every 20 ms.
+    await page.addInitScript(() => {
+      const said: string[] = [];
+      let queue: { text: string; onend?: () => void }[] = [];
+      let paused = false;
+      setInterval(() => {
+        const next = !paused && queue.shift();
+        if (!next) return;
+        said.push(next.text);
+        next.onend?.();
+      }, 20);
+      const voices = [{ lang: "en-GB", name: "Test", localService: true }];
+      const synth = { getVoices: () => voices, addEventListener() {}, removeEventListener() {}, speak: (u: { text: string }) => queue.push(u), cancel: () => (queue = []), pause: () => (paused = true), resume: () => (paused = false) };
+      Object.defineProperty(window, "speechSynthesis", { value: synth });
+      Object.assign(window, { said, SpeechSynthesisUtterance: function (this: { text: string }, text: string) { this.text = text; } });
+    });
+    const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said.join(" "));
+    // Asked for with the list, a tour still opens on the map.
+    await page.goto("/en/explore/?view=list&tour=springs-and-waterfalls");
+    await page.getByRole("button", { name: "Begin" }).click();
+    const card = page.getByTestId("guide-card");
+    await atFirstStop(card);
+    await card.getByRole("button", { name: "Voice" }).click();
+    await expect.poll(said).toContain("Welcome to the valley");
+    await card.getByRole("button", { name: "Next stop" }).click();
+    await expect.poll(said).toContain("Ali Pasha's Springs");
+    // Reading by hand waits for the visitor; playing goes on by itself.
+    await expect(card.getByText("Stop 2 of 6")).toBeVisible();
+    await card.getByRole("button", { name: "Play the tour" }).click();
+    await expect.poll(said, { timeout: 20_000 }).toContain("Grlja waterfall");
   });
 
   test("tour deep link opens the introduction; text version lists every stop", async ({ page, errors }) => {

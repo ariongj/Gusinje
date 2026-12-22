@@ -21,7 +21,7 @@ const fromTourismListing = (source: string): Verification => ({
   lastChecked: "2026-10-10",
   owner: "Editorial team",
   sources: [source],
-  notes: "Name and type as listed by the Gusinje Tourism Organisation. No other details collected; not claimed by the business.",
+  notes: { en: "Name and type as listed by the Gusinje Tourism Organisation. No other details collected; not claimed by the business.", sq: "Emri dhe lloji siç i rendit Organizata Turistike e Gucisë. Nuk janë mbledhur të dhëna të tjera; biznesi nuk e ka marrë në pronësi listimin.", cnr: "Naziv i vrsta prema popisu Turističke organizacije Gusinje. Drugi podaci nijesu prikupljeni; objekat nije preuzeo oglas." },
 });
 
 const listedOnlySummary = (kind: { en: string; sq: string; cnr: string }) => ({
@@ -59,7 +59,11 @@ const fromOpenData = (l: OpenDataListing): Business => ({
     lastChecked: null,
     owner: "Editorial team",
     sources: ["overture-places"],
-    notes: `Name, type and position from Overture Maps open data (release ${OVERTURE_RELEASE}, record ${l.overtureId}). Not checked.`,
+    notes: {
+      en: `Name, type and position from Overture Maps open data (release ${OVERTURE_RELEASE}, record ${l.overtureId}). Not checked.`,
+      sq: `Emri, lloji dhe pozicioni nga të dhënat e hapura të Overture Maps (versioni ${OVERTURE_RELEASE}, regjistrimi ${l.overtureId}). E pakontrolluar.`,
+      cnr: `Naziv, vrsta i položaj iz otvorenih podataka Overture Maps (izdanje ${OVERTURE_RELEASE}, zapis ${l.overtureId}). Nije provjereno.`,
+    },
   },
   translations: DRAFTS,
   origin: { kind: "open-data", dataset: "overture", id: l.overtureId },
@@ -181,7 +185,7 @@ const curated: Business[] = [
       lastChecked: "2026-10-10",
       owner: "Editorial team",
       sources: ["gusinje-to", "togusinje-contact"],
-      notes: "Address differs between pages; contact details left to the organisation's own contact page.",
+      notes: { en: "Address differs between pages; contact details left to the organisation's own contact page.", sq: "Adresa ndryshon nga një faqe te tjetra; për kontaktet shihni faqen e vetë organizatës.", cnr: "Adresa se razlikuje od stranice do stranice; za kontakt pogledajte stranicu same organizacije." },
     },
     translations: DRAFTS,
   },
@@ -208,7 +212,7 @@ const curated: Business[] = [
       lastChecked: "2026-10-10",
       owner: "Editorial team",
       sources: ["np-montenegro", "np-prokletije-plan", "np-guided-routes"],
-      notes: "Visitor-centre locations and opening times to be confirmed with the park.",
+      notes: { en: "Visitor-centre locations and opening times to be confirmed with the park.", sq: "Vendndodhjet dhe oraret e qendrave të vizitorëve duhen konfirmuar me parkun.", cnr: "Lokacije i radno vrijeme centara za posjetioce treba potvrditi s parkom." },
     },
     translations: DRAFTS,
   },

@@ -14,7 +14,7 @@ const editorial: Verification = {
   lastChecked: "2026-10-10",
   owner: "Editorial team",
   sources: [],
-  notes: "Narration drawn from the place records; see each place for its sources.",
+  notes: { en: "Narration drawn from the place records; see each place for its sources.", sq: "Rrëfimi mbështetet te faqet e vendeve; burimet janë te çdo vend.", cnr: "Naracija se oslanja na stranice mjesta; izvori su navedeni uz svako mjesto." },
 };
 
 const welcome: TourStop = {

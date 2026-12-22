@@ -121,4 +121,20 @@ test.describe("Treasure hunt", () => {
     await panel.getByRole("button", { name: /Mark as found/ }).click();
     await expect(panel.getByTestId("stamp")).toHaveAttribute("data-how", "hand");
   });
+
+  test("finds can go into the trip again after the next one", async ({ page, errors }) => {
+    void errors;
+    await page.goto("/en/hunt/waters-of-the-valley/");
+    const find = async (i: number) => {
+      const clue = page.getByTestId("clue").nth(i);
+      await clue.getByRole("button", { name: "Reveal the place" }).click();
+      await clue.getByRole("button", { name: /Mark as found/ }).click();
+    };
+    await find(0);
+    await page.getByRole("button", { name: "Add the places you've found to My Trip" }).click();
+    await expect(page.getByRole("button", { name: "Added to My Trip" })).toBeDisabled();
+    await find(1);
+    await page.getByRole("button", { name: "Add the places you've found to My Trip" }).click();
+    await expect(page.getByRole("link", { name: "My Trip (2)" })).toBeVisible();
+  });
 });

@@ -8,12 +8,12 @@
  * Owner: the role responsible for keeping a guide current.
  */
 
-import type { Guide, TranslationStatus, Verification } from "./types";
+import type { Guide, Localized, TranslationStatus, Verification } from "./types";
 
 const DRAFTS: TranslationStatus = { sq: "unreviewed", cnr: "unreviewed" };
 const UPDATED = "2026-10-10";
 
-const v = (sources: string[], notes?: string): Verification => ({
+const v = (sources: string[], notes?: Localized): Verification => ({
   status: "desk-verified",
   lastChecked: UPDATED,
   owner: "Editorial team",
@@ -299,7 +299,7 @@ export const guides: Guide[] = [
     ],
     owner: "Editorial team (culture)",
     updated: UPDATED,
-    verification: v(["mne-travel-mountain-towns", "wiki-gusinje", "wiki-vusanje"], "Visiting customs to be confirmed with local religious communities."),
+    verification: v(["mne-travel-mountain-towns", "wiki-gusinje", "wiki-vusanje"], { en: "Visiting customs to be confirmed with local religious communities.", sq: "Rregullat e vizitës duhen konfirmuar me bashkësitë fetare vendore.", cnr: "Običaje pri posjeti treba potvrditi s lokalnim vjerskim zajednicama." }),
     translations: DRAFTS,
   },
   {
@@ -616,7 +616,7 @@ export const guides: Guide[] = [
     ],
     owner: "Editorial team (outdoor safety)",
     updated: UPDATED,
-    verification: v(["wiki-phone-numbers", "canada-travel-mne", "gss-cg", "pob-cross-border"], "Numbers to be re-confirmed with official Montenegrin sources before launch."),
+    verification: v(["wiki-phone-numbers", "canada-travel-mne", "gss-cg", "pob-cross-border"], { en: "Numbers to be re-confirmed with official Montenegrin sources before launch.", sq: "Numrat duhen rikonfirmuar me burime zyrtare malazeze para lansimit.", cnr: "Brojeve treba ponovo potvrditi kod zvaničnih crnogorskih izvora prije objavljivanja." }),
     translations: DRAFTS,
   },
 ];

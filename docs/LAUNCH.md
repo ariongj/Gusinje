@@ -72,7 +72,7 @@ list is for whoever takes the concept on; see also [HANDOVER.md](HANDOVER.md).
 
 ## Performance and accessibility notes
 
-- Home and content pages are static HTML; the map engine (MapLibre) loads only on the Explore page and when the home page's 3D band scrolls into view (never on data saver). Leaflet loads only where WebGL is unavailable.
+- Home and content pages are static HTML; the map engine (MapLibre) loads only on the Explore page, in the Map view of the places and listings pages, and when the home page's 3D band scrolls into view (never on data saver). Leaflet loads only where WebGL is unavailable.
 - Photos are the site's own WebP copies at the width each screen needs (330 to 1920 px), lazy-loaded below the fold.
 - Page weight on a phone profile (uncompressed, photos excluded): home 1093 KB (was 1488 KB; the 3D band loads only when scrolled to), Explore 1582 KB (was 2013 KB; 1121 KB with data saver). Fonts 163 KB (was 532 KB).
 - The service worker stores only this site's public pages, files and photos on the visitor's device (mentioned in the privacy section of "About this guide"). Bump `VERSION` in `public/sw.js` if a release must drop old copies.

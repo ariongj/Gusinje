@@ -2,7 +2,7 @@
   --focus-ring: var(--gold-light);
   background: var(--dark);
   color: var(--footer-text);
-  padding: 0 var(--gutter) 32px;
+  padding: 0 var(--gutter) calc(32px + var(--tabbar-h, 0px));
 }
 
 /* The woven band along the top of the footer. */

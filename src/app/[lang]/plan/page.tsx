@@ -38,14 +38,16 @@ export default async function PlanPage({ params }: PageProps<"/[lang]/plan">) {
             {t.hunt.passport}
           </h2>
           <p className={ui.muted}>{t.hunt.passportIntro}</p>
-          <HuntProgress places={places.map((p) => p.slug)} large />
-          <div className={ui.actions}>
-            <Link href={href(lang, "/hunt/passport")} className={ui.button}>
-              {t.hunt.myPassport}
-            </Link>
-            <Link href={href(lang, "/hunt")} className={ui.textLink}>
-              {t.hunt.hunts}
-            </Link>
+          <div className={ui.stack}>
+            <HuntProgress places={places.map((p) => p.slug)} large />
+            <div className={ui.actions}>
+              <Link href={href(lang, "/hunt/passport")} className={ui.button}>
+                {t.hunt.myPassport}
+              </Link>
+              <Link href={href(lang, "/hunt")} className={ui.textLink}>
+                {t.hunt.hunts}
+              </Link>
+            </div>
           </div>
         </section>
         <section className={`${ui.section} ${ui.noPrint}`} aria-labelledby="templates">
@@ -53,7 +55,7 @@ export default async function PlanPage({ params }: PageProps<"/[lang]/plan">) {
             {t.plan.templates}
           </h2>
           <p className={ui.muted}>{t.plan.templatesIntro}</p>
-          <div className={ui.cards}>
+          <div className={ui.cardsFour}>
             {itineraries.map((i) => (
               <ItineraryCard key={i.slug} itinerary={i} lang={lang} t={t} />
             ))}

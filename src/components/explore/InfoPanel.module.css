@@ -117,6 +117,10 @@
   outline-offset: 3px;
 }
 
+.origin {
+  margin: 0 0 8px;
+}
+
 .disclosure {
   margin: 0 0 8px;
   padding: 6px 10px;

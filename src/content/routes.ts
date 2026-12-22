@@ -7,16 +7,16 @@
  */
 
 import { commonsPhotos } from "./photos";
-import type { Route, TranslationStatus, Verification } from "./types";
+import type { Localized, Route, TranslationStatus, Verification } from "./types";
 
 const DRAFTS: TranslationStatus = { sq: "unreviewed", cnr: "unreviewed" };
 
-const desk = (sources: string[], notes?: string): Verification => ({
+const desk = (sources: string[], notes?: Localized): Verification => ({
   status: "desk-verified",
   lastChecked: "2026-10-10",
   owner: "Editorial team (outdoor safety)",
   sources,
-  notes: notes ?? "Figures from published sources; not yet walked or checked with a licensed guide.",
+  notes: notes ?? { en: "Figures from published sources; not yet walked or checked with a licensed guide.", sq: "Shifra nga burime të botuara; shtegu nuk është ecur ende dhe as kontrolluar me një udhërrëfyes të licencuar.", cnr: "Podaci iz objavljenih izvora; staza još nije prehodana ni provjerena s licenciranim vodičem." },
 });
 
 export const routes: Route[] = [
@@ -117,7 +117,7 @@ export const routes: Route[] = [
     officialLinks: ["mne-travel-grlja-canyon"],
     track: "none",
     status: "awaiting-verification",
-    verification: desk(["mne-travel-grlja-canyon", "descente-grlja"], "No local canyoning provider verified yet."),
+    verification: desk(["mne-travel-grlja-canyon", "descente-grlja"], { en: "No local canyoning provider verified yet.", sq: "Ende nuk është verifikuar asnjë ofrues vendor i kanioningut.", cnr: "Još nije provjeren nijedan lokalni organizator kanjoninga." }),
     translations: DRAFTS,
   },
   {
@@ -157,7 +157,7 @@ export const routes: Route[] = [
     officialLinks: ["np-montenegro", "np-guided-routes"],
     track: "none",
     status: "awaiting-verification",
-    verification: desk(["np-prokletije-plan", "np-guided-routes", "np-plan-2026", "wiki-lake-ropojana"], "The park's plan notes that most trail markings need renewing."),
+    verification: desk(["np-prokletije-plan", "np-guided-routes", "np-plan-2026", "wiki-lake-ropojana"], { en: "The park's plan notes that most trail markings need renewing.", sq: "Plani i parkut vëren se shumica e shenjave të shtigjeve duhen rinovuar.", cnr: "Plan parka navodi da većinu markacija treba obnoviti." }),
     translations: DRAFTS,
   },
   {
@@ -314,7 +314,7 @@ export const routes: Route[] = [
     officialLinks: ["pob-cross-border", "mne-travel-entry"],
     track: "none",
     status: "awaiting-verification",
-    verification: desk(["pob-vusanje-theth", "pob-cross-border", "mne-travel-entry"], "Permit rules to be confirmed with the border police before publication as verified."),
+    verification: desk(["pob-vusanje-theth", "pob-cross-border", "mne-travel-entry"], { en: "Permit rules to be confirmed with the border police before publication as verified.", sq: "Rregullat e lejes duhen konfirmuar me policinë kufitare para se të shënohen si të verifikuara.", cnr: "Pravila o dozvoli treba potvrditi s graničnom policijom prije nego što se označe kao provjerena." }),
     translations: DRAFTS,
   },
 ];

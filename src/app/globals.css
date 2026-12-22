@@ -336,14 +336,10 @@ main:focus {
 }
 
 
-/* Phones: room for the tab bar at the bottom (TabBar). */
+/* Phones: the tab bar's height (TabBar); the footer leaves room for it. */
 @media (max-width: 760px) {
   :root {
     --tabbar-h: calc(61px + env(safe-area-inset-bottom));
-  }
-
-  body {
-    padding-bottom: var(--tabbar-h);
   }
 }
 

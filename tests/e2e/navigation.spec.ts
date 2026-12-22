@@ -120,3 +120,15 @@ test("sitemap lists every language with alternates; robots allows indexing outsi
   expect(place).toContain('rel="canonical"');
   expect(place).toContain('property="og:title"');
 });
+
+test("changing language from the menu keeps the filters and closes the menu", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone menu");
+  await page.goto("/en/stay/?type=campsite");
+  await expect(page.locator('select[data-facet="type"]')).toHaveValue("campsite");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Shqip" }).click();
+  await expect(page).toHaveURL(/\/sq\/stay\/\?type=campsite/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator('select[data-facet="type"]')).toHaveValue("campsite");
+});

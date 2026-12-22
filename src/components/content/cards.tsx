@@ -1,10 +1,10 @@
 import { FoundBadge } from "@/components/hunt/FoundBadge";
 import type { MapIcon } from "@/components/map/icons";
 import type { ArtTone } from "@/components/ui/ArtTile";
-import { businessLegendGroup, getPlace, recordPath } from "@/content";
+import { businessLegendGroup, recordPath } from "@/content";
 import { placeholderPicture } from "@/content/demo";
-import { commonsPhotos } from "@/content/photos";
-import type { Business, Guide, Itinerary, Photo, Place, PlaceCategory, Route, RouteType, TourTheme, VirtualTour } from "@/content/types";
+import { itineraryPhoto, routePhoto, tourPhoto } from "@/content/record-photos";
+import type { Business, Guide, Itinerary, Place, PlaceCategory, Route, RouteType, VirtualTour } from "@/content/types";
 import { href, type Locale } from "@/i18n/config";
 import { loc, plural } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
@@ -29,7 +29,7 @@ const placeTone: Record<PlaceCategory, ArtTone> = {
   culture: "clay",
 };
 const routeIcon: Record<RouteType, MapIcon> = { walk: "boot", hike: "boot", summit: "mountain", canyon: "waterfall", "cross-border": "route" };
-const tipArt: Record<string, { icon: MapIcon; tone: ArtTone }> = {
+export const tipArt: Record<string, { icon: MapIcon; tone: ArtTone }> = {
   "getting-here": { icon: "bus", tone: "water" },
   "where-to-stay": { icon: "bed", tone: "gold" },
   "seasons-and-packing": { icon: "sun", tone: "gold" },
@@ -101,12 +101,9 @@ export function BusinessCard({ business, lang, t, headingLevel }: Common & { bus
 }
 
 export function RouteCard({ route, lang, t, headingLevel }: Common & { route: Route }) {
-  // The photo of the place the route is about (the canyon shows the waterfall, never a guessed trail).
-  const place = route.places[0] ?? route.start?.place;
-  const photo = route.photo ?? (place ? getPlace(place).photos[0] : undefined);
   return (
     <RecordCard
-      photo={photo}
+      photo={routePhoto(route)}
       href={href(lang, recordPath("route", route.slug))}
       title={loc(route.name, lang)}
       kicker={`${t.hikes.type[route.type]} · ${t.area[route.area]}`}
@@ -144,24 +141,15 @@ export function TipCard({ guide, lang, t, headingLevel }: Common & { guide: Guid
   );
 }
 
-/** A photo of its own for each tour, so cards side by side never repeat one. */
-const TOUR_PHOTO: Record<TourTheme, Photo> = {
-  highlights: commonsPhotos.gusinjeValley,
-  "villages-culture": commonsPhotos.gusinjeHouses,
-  water: commonsPhotos.grlja,
-  mountains: commonsPhotos.karanfilWest,
-};
-
 export function TourCard({ tour, lang, t, headingLevel }: Common & { tour: VirtualTour }) {
   return (
     <RecordCard
-      photo={TOUR_PHOTO[tour.theme]}
+      photo={tourPhoto(tour)}
       href={href(lang, recordPath("tour", tour.slug))}
       title={loc(tour.title, lang)}
       kicker={`${t.explore.guidedTour} · ${plural(lang, tour.stops.length, t.explore.stops)}`}
       text={loc(tour.intro, lang)}
       lang={lang}
-      art={{ icon: "view", tone: "dusk", label: t.explore.guidedTour }}
       headingLevel={headingLevel}
     />
   );
@@ -175,7 +163,7 @@ export function ItineraryCard({ itinerary, lang, t, headingLevel }: Common & { i
       kicker={`${t.plan.length[itinerary.length]} · ${t.plan.level[itinerary.level]}`}
       text={loc(itinerary.summary, lang)}
       lang={lang}
-      art={{ icon: "route", tone: ({ short: "water", "one-day": "forest", weekend: "gold", long: "dusk" } as const)[itinerary.length], label: t.plan.length[itinerary.length] }}
+      photo={itineraryPhoto(itinerary)}
       headingLevel={headingLevel}
     />
   );

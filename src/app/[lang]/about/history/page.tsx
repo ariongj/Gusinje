@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PageIntro } from "@/components/content/PageIntro";
+import { sourceTitle } from "@/components/content/SourceList";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { Notice } from "@/components/ui/Notice";
 import { culture, historyLead, timeline } from "@/content/history";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about/hist
   return pageMetadata({ lang, path: "/about/history", title: t.history.title, description: loc(historyLead, lang), image: commonsPhotos.gusinjeHouses });
 }
 
-function Sources({ ids, t }: { ids: string[]; t: Messages }) {
+function Sources({ ids, lang, t }: { ids: string[]; lang: Locale; t: Messages }) {
   return (
     <p className={styles.sources}>
       {t.history.sources}:{" "}
@@ -33,10 +34,10 @@ function Sources({ ids, t }: { ids: string[]; t: Messages }) {
             {i > 0 && " · "}
             {source.url ? (
               <a href={source.url} target="_blank" rel="noopener noreferrer">
-                {source.title} ({source.publisher})
+                {sourceTitle(source, lang)} ({source.publisher})
               </a>
             ) : (
-              `${source.title} (${source.publisher})`
+              `${sourceTitle(source, lang)} (${source.publisher})`
             )}
           </span>
         );
@@ -82,7 +83,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/about/h
                       {paragraph}
                     </p>
                   ))}
-                  <Sources ids={entry.sources} t={t} />
+                  <Sources ids={entry.sources} lang={lang} t={t} />
                 </div>
               </li>
             ))}
@@ -102,7 +103,7 @@ export default async function HistoryPage({ params }: PageProps<"/[lang]/about/h
                     {paragraph}
                   </p>
                 ))}
-                <Sources ids={entry.sources} t={t} />
+                <Sources ids={entry.sources} lang={lang} t={t} />
               </article>
             ))}
           </div>
