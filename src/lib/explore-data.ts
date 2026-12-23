@@ -4,6 +4,7 @@ import type { ExploreTour, ExploreTourStop } from "@/components/explore/Explorer
 import type { CameraTarget, ExploreItem } from "@/components/explore/types";
 import { creditText } from "@/components/ui/PhotoCredit";
 import { placeholderPicture } from "@/content/demo";
+import { filmsForPlace } from "@/content/films";
 import { photoAlt } from "@/components/ui/PhotoFigure";
 import { businesses, businessLegendGroup, getBusiness, getPlace, getRoute, itineraries, places, placeGroup, recordPath, tours } from "@/content";
 import type { MapIcon } from "@/components/map/icons";
@@ -65,6 +66,7 @@ export function placeItem(place: Place, lang: Locale): ExploreItem {
     href: href(lang, recordPath("place", place.slug)),
     photo: photoData(place.photos[0] ?? placeholderPicture(place.category), lang),
     photos: place.photos.slice(0, 5).map((p) => photoData(p, lang)!),
+    filmHref: filmsForPlace(place.slug).length > 0 ? `${href(lang, recordPath("place", place.slug))}/#films` : undefined,
     location: place.location ? { lat: place.location.lat, lng: place.location.lng, precision: place.location.precision, status: place.location.status } : undefined,
   };
 }

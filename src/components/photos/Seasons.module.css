@@ -1,0 +1,253 @@
+.year {
+  --at: 0;
+}
+
+.window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  max-height: calc(100vh - var(--header-h) - 150px);
+  width: 100%;
+  border-radius: var(--r-lg);
+  background: #26403a;
+}
+
+/* As wide as the window; where the window is less tall, the middle of the valley stays in view. */
+.view {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  transform: translateY(-52%);
+}
+
+/* Each season lies over the one before and fades in as its turn comes. */
+.picture {
+  object-fit: cover;
+  opacity: clamp(0, calc(var(--at) - var(--n) + 1), 1);
+}
+
+.label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 0 11px 0 8px;
+  /* The dot, not the words, stands on the place. */
+  transform: translate(-14px, -50%);
+  border-radius: var(--r-pill);
+  background: rgba(7, 28, 31, 0.78);
+  color: #fff;
+  font: 700 13.5px/1 var(--font-text);
+  white-space: nowrap;
+}
+
+.label::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f0d9ae;
+}
+
+.left {
+  flex-direction: row-reverse;
+  padding: 0 8px 0 11px;
+  transform: translate(calc(-100% + 14px), -50%);
+}
+
+.label:hover {
+  background: #071c1f;
+  color: #f0d9ae;
+}
+
+.label:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* Taller to tap, without covering more of the picture. */
+.label::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.north {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  display: grid;
+  place-items: end center;
+  width: 34px;
+  height: 42px;
+  margin: 0;
+  padding-bottom: 5px;
+  border-radius: 8px;
+  background: rgba(7, 28, 31, 0.8);
+  color: #fff;
+  font: 700 13px/1 var(--font-text);
+}
+
+.north::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 7px;
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 11px solid #f0d9ae;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: var(--teal-2);
+}
+
+.scale {
+  /* The handle's middle stands over the middle of each season's name. */
+  --edge: 12.5%;
+}
+
+.slider {
+  display: block;
+  width: calc(75% + 30px);
+  height: 30px;
+  margin: 0 0 0 calc(var(--edge) - 15px);
+  background: none;
+  cursor: grab;
+  appearance: none;
+  touch-action: pan-y;
+}
+
+.slider:active {
+  cursor: grabbing;
+}
+
+.scale .slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a9c3dc, #5f9e4d 33%, #1f6b3a 66%, #c0702b);
+}
+
+.scale .slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #a9c3dc, #5f9e4d 33%, #1f6b3a 66%, #c0702b);
+}
+
+.scale .slider::-webkit-slider-thumb {
+  width: 30px;
+  height: 30px;
+  margin-top: -12px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 3px 12px rgba(12, 44, 48, 0.4);
+  appearance: none;
+}
+
+.scale .slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 3px 12px rgba(12, 44, 48, 0.4);
+}
+
+.slider:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.name {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-soft);
+  font: 600 clamp(14px, 1.3vw, 17px) / 1.2 var(--font-text);
+  cursor: pointer;
+}
+
+.name:hover {
+  color: var(--ink);
+}
+
+.name[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.text strong {
+  display: block;
+  color: var(--ink);
+}
+
+.text {
+  /* Room for the longest text, so the page doesn't jump when the season changes. */
+  min-height: 5em;
+  margin: 12px 0 0;
+  max-width: 82ch;
+  font: 400 clamp(16px, 1.25vw, 18px) / 1.65 var(--font-text);
+  color: var(--text);
+}
+
+@media (max-width: 700px) {
+  .window {
+    aspect-ratio: 5 / 6;
+    max-height: none;
+  }
+
+  /* Closer in, around Gusinje and Vusanje; Lake Plav and the peaks still show. */
+  .view {
+    top: 0;
+    left: -46%;
+    width: auto;
+    height: 100%;
+    transform: none;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  .play {
+    width: 48px;
+    height: 48px;
+  }
+
+  .text {
+    min-height: 8.3em;
+  }
+}

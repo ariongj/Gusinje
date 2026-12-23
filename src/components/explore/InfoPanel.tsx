@@ -87,6 +87,14 @@ export function InfoPanel({ item, view, webgl, onClose, onShowIn, step, nearby =
         <figure className={styles.figure}>
           <div className={styles.frame}>
             <Photo key={photo.src} src={photo.src} alt={photo.alt} sizes="(max-width: 899px) 100vw, 380px" className={styles.photo} />
+            {item.filmHref && (
+              <Link href={item.filmHref} className={styles.film} prefetch={false}>
+                <svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true">
+                  <path d="M1 .9v10.2a.6.6 0 0 0 .9.5l8.3-5.1a.6.6 0 0 0 0-1L1.9.4A.6.6 0 0 0 1 .9Z" fill="currentColor" />
+                </svg>
+                {t.films.onFilm}
+              </Link>
+            )}
             {photos.length > 1 && (
               <div className={styles.gallery}>
                 {photos.map((p, i) => (

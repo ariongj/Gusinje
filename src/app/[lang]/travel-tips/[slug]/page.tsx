@@ -8,11 +8,13 @@ import { SourceList } from "@/components/content/SourceList";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { TripButton } from "@/components/content/TripButton";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
+import { Seasons } from "@/components/photos/Seasons";
 import { Notice } from "@/components/ui/Notice";
 import { guides } from "@/content";
 import { getMessages, resolveLocale } from "@/i18n";
 import { formatDate, href, locales } from "@/i18n/config";
 import { fill, loc } from "@/i18n/localize";
+import { seasonLabels, seasonViews } from "@/lib/season-view";
 import { pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
 import ui from "@/styles/ui.module.css";
@@ -71,6 +73,15 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/travel-ti
       <div className={ui.wrap}>
         <div className={detail.layout}>
           <div className={detail.main}>
+            {slug === "seasons-and-packing" && (
+              <section aria-labelledby="year">
+                <h2 id="year" className={ui.h2}>
+                  {t.seasons.title}
+                </h2>
+                <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} />
+                <p className={`${ui.small} ${ui.muted}`}>{t.seasons.note}</p>
+              </section>
+            )}
             {guide.sections.map((section, i) => (
               <section key={i} className={styles.section} aria-labelledby={`s${i}`} data-status={section.status}>
                 <div className={styles.head}>

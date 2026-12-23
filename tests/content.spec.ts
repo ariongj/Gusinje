@@ -19,12 +19,15 @@ import { culture, timeline } from "../src/content/history";
 import { services } from "../src/content/services";
 import { allSources, sources } from "../src/content/sources";
 import { commonsPhotos } from "../src/content/photos";
+import { films, filmsChecked } from "../src/content/films";
+import { seasonFrame, seasonPicture, seasonPlaces, seasons } from "../src/content/seasons";
 import { valleyModel } from "../src/content/valley-model";
 import { chapters, iceStages, topics, valleyVerification } from "../src/content/valley-story";
 import type { Photo } from "../src/content/types";
 import imageLoader from "../src/lib/image-loader";
 import { fileName, WIDTHS } from "../src/lib/photo-files";
 import { localTime, sunPosition } from "../src/lib/sun";
+import { utm } from "../src/lib/utm";
 import { clearPitch, easedPitch } from "../src/components/map/ground";
 import { metresPerPixel, scaleFor } from "../src/components/map/smooth";
 import { points, storySteps, sunDay } from "../src/components/valley/state";
@@ -448,4 +451,41 @@ test("the map's camera stays above the mountains, without jerks", () => {
   // Past the slope it comes back to the wanted view.
   for (let i = 0; i < 20; i++) shown.push(eased(flat + i * 0.3, flat + i * 0.3, 16));
   for (let i = 1; i < shown.length; i++) expect(Math.abs(shown[i] - shown[i - 1]), `frame ${i}`).toBeLessThan(6);
+});
+
+test("films: each once, on real places and walks, with its maker's own page", () => {
+  expect(new Set(films.map((f) => f.id)).size).toBe(films.length);
+  expect(filmsChecked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  for (const film of films) {
+    expect(film.id).toMatch(/^[\w-]{11}$/);
+    expect(film.title.trim().length, film.id).toBeGreaterThan(3);
+    expect(film.channel.trim().length, film.id).toBeGreaterThan(1);
+    expect(film.channelUrl, film.id).toMatch(/^https:\/\/www\.youtube\.com\/@/);
+    for (const slug of film.places) expect(placeSlugs.has(slug), `${film.id} → place ${slug}`).toBe(true);
+    for (const slug of film.routes ?? []) expect(routeSlugs.has(slug), `${film.id} → walk ${slug}`).toBe(true);
+    expect(commonsPhotos[film.cover], film.id).toBeTruthy();
+  }
+  expect(films.filter((f) => f.home).length).toBe(5);
+});
+
+test("the year from above: pictures in every width, places inside the frame", () => {
+  // Gusinje, worked out with PROJ (EPSG:32634).
+  const gusinje = utm(42.5617, 19.8339, 34);
+  expect(Math.abs(gusinje.x - 404_280)).toBeLessThan(1);
+  expect(Math.abs(gusinje.y - 4_712_803)).toBeLessThan(1);
+  expect((seasonFrame.east - seasonFrame.west) / (seasonFrame.north - seasonFrame.south)).toBeCloseTo(1.5, 5);
+  for (const s of seasons) {
+    expect(s.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const width of WIDTHS.filter((w) => w <= 1920)) {
+      const file = imageLoader({ src: seasonPicture(s.id), width });
+      expect(existsSync(`public${file.slice(brand.basePath.length)}`), file).toBe(true);
+    }
+  }
+  for (const { slug, at } of seasonPlaces) {
+    const place = places.find((p) => p.slug === slug);
+    expect(place, slug).toBeTruthy();
+    if (at) continue;
+    const { x, y } = utm(place!.location!.lat, place!.location!.lng, 34);
+    expect(x > seasonFrame.west && x < seasonFrame.east && y > seasonFrame.south && y < seasonFrame.north, slug).toBe(true);
+  }
 });

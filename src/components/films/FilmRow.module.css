@@ -1,0 +1,15 @@
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 28px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.film {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}

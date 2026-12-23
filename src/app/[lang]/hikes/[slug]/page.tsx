@@ -11,8 +11,10 @@ import { SourceList } from "@/components/content/SourceList";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { TripButton } from "@/components/content/TripButton";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
+import { FilmRow } from "@/components/films/FilmRow";
 import { Notice } from "@/components/ui/Notice";
 import { getPlace, routes } from "@/content";
+import { filmsForRoute } from "@/content/films";
 import { routePhoto } from "@/content/record-photos";
 import { getSource } from "@/content/sources";
 import type { Reported } from "@/content/types";
@@ -20,6 +22,7 @@ import { getMessages, resolveLocale } from "@/i18n";
 import { href, locales, type Locale } from "@/i18n/config";
 import { fill, loc, localizeNumbers } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
+import { filmView } from "@/lib/film-data";
 import { pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
 import ui from "@/styles/ui.module.css";
@@ -68,6 +71,7 @@ export default async function RoutePage({ params }: PageProps<"/[lang]/hikes/[sl
   const lang = resolveLocale(raw);
   const t = getMessages(lang);
   const route = findRoute(slug);
+  const routeFilms = filmsForRoute(slug).slice(0, 2);
   const path = `/hikes/${slug}`;
   const name = loc(route.name, lang);
   const start = route.start?.place ? getPlace(route.start.place) : undefined;
@@ -189,6 +193,15 @@ export default async function RoutePage({ params }: PageProps<"/[lang]/hikes/[sl
               <p>{t.hikes.checkConditions}</p>
               <p>{t.hikes.noTrack}</p>
             </Notice>
+
+            {routeFilms.length > 0 && (
+              <section className={detail.block} aria-labelledby="films">
+                <h2 id="films" className={ui.h2}>
+                  {t.films.routeHeading}
+                </h2>
+                <FilmRow films={routeFilms.map((film) => filmView(film, lang))} />
+              </section>
+            )}
 
             {route.places.length > 0 && (
               <section className={detail.block} aria-labelledby="route-places">

@@ -1,0 +1,62 @@
+.caption {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font: 600 clamp(17px, 1.5vw, 21px) / 1.3 var(--font-text);
+  color: var(--film-ink, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+.by {
+  margin: 0;
+  font: 400 14px/1.6 var(--font-text);
+  color: var(--film-soft, var(--text-soft));
+}
+
+.by a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--film-line, var(--line-chip));
+  text-underline-offset: 3px;
+}
+
+.by a:hover {
+  color: var(--film-ink, var(--ink));
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--film-line, var(--line-3));
+  color: var(--film-ink, var(--teal-2));
+  font: 600 13.5px/1 var(--font-text);
+}
+
+.place:hover {
+  border-color: var(--gold-light);
+}
+
+@media (pointer: coarse) {
+  .place {
+    min-height: 44px;
+  }
+
+  .by a {
+    /* Taller to tap, without moving the line. */
+    padding: 8px 0;
+  }
+}

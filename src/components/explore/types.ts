@@ -29,6 +29,8 @@ export type ExploreItem = {
   photo?: { src: string; alt: string; credit: string; creditHref: string };
   /** Up to five photos for the card's gallery (the first is `photo`). */
   photos?: { src: string; alt: string; credit: string; creditHref: string }[];
+  /** Where on its page the films of it play. */
+  filmHref?: string;
   location?: { lat: number; lng: number; precision: "point" | "area"; status: VerificationStatus };
   /** Inside another listing (a hotel's restaurant): drawn as that listing's marker. */
   hostKey?: string;

@@ -3,6 +3,7 @@ import "server-only";
 import { businesses, guides, itineraries, places, recordPath, routes, tours } from "@/content";
 import { historyLead } from "@/content/history";
 import type { RecordKind } from "@/content/types";
+import { films } from "@/content/films";
 import { topics, valleyLead } from "@/content/valley-story";
 import { href, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n";
@@ -80,6 +81,7 @@ export function searchIndex(lang: Locale): SearchDoc[] {
       ...doc("guide", "valley", t.valley.title, loc(valleyLead, lang), [t.valley.title, ...topics.map((x) => loc(x.title, lang))], [loc(valleyLead, lang), ...topics.flatMap((x) => [...loc(x.body, lang), ...x.body.en])]),
       href: href(lang, "/valley"),
     },
+    { ...doc("guide", "films", t.films.title, t.films.lead, [t.films.title, t.seasons.title], [t.films.lead, t.seasons.lead, ...films.flatMap((f) => [f.title, f.channel])]), href: href(lang, "/films") },
     { ...doc("guide", "history", t.history.title, loc(historyLead, lang), [t.history.title], [loc(historyLead, lang), historyLead.en]), href: href(lang, "/about/history") },
     ...tours.map((x) => doc("tour", x.slug, loc(x.title, lang), loc(x.intro, lang), [x.title.en, x.title.sq ?? "", x.title.cnr ?? ""], [loc(x.intro, lang)])),
     ...itineraries.map((i) =>

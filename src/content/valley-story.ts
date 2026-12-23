@@ -8,7 +8,7 @@
  * the ice was, what the lake does in winter) is left open here too.
  */
 
-import type { commonsPhotos } from "./photos";
+import type { PhotoKey } from "./photos";
 import { valleyModel } from "./valley-model";
 import type { Localized, TranslationStatus, Verification } from "./types";
 
@@ -124,7 +124,7 @@ export type Chapter = {
   /** {first}, {last}, {hours} are filled with times worked out from the model. */
   text: Localized;
   /** Key in commonsPhotos and the place it shows. */
-  photo?: keyof typeof commonsPhotos;
+  photo?: PhotoKey;
   place?: string;
 };
 
@@ -206,7 +206,7 @@ export type Topic = {
   body: Localized<string[]>;
   /** What in the drawing is measured, and what isn't. */
   drawn: Localized;
-  photo: keyof typeof commonsPhotos;
+  photo: PhotoKey;
   places: string[];
   sources: string[];
 };

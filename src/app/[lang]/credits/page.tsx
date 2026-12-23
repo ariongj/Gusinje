@@ -6,12 +6,13 @@ import { SourceList } from "@/components/content/SourceList";
 import { PhotoCredit } from "@/components/ui/PhotoCredit";
 import { photoAlt } from "@/components/ui/PhotoFigure";
 import { businesses, places, recordPath } from "@/content";
+import { filmPage, films } from "@/content/films";
 import { commonsPhotos } from "@/content/photos";
 import { allSources } from "@/content/sources";
 import type { Photo } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
-import { loc } from "@/i18n/localize";
+import { fill, loc } from "@/i18n/localize";
 import { pageMetadata } from "@/lib/seo";
 import ui from "@/styles/ui.module.css";
 
@@ -92,6 +93,33 @@ export default async function CreditsPage({ params }: PageProps<"/[lang]/credits
               {list(drawn)}
             </>
           )}
+        </section>
+        <section className={ui.sectionTight} aria-labelledby="films">
+          <h2 id="films" className={ui.h2}>
+            {t.films.programme} · YouTube
+          </h2>
+          <p className={ui.prose}>{t.films.owners}</p>
+          <ul className={styles.list}>
+            {films.map((film) => (
+              <li key={film.id} className={styles.item}>
+                <a href={filmPage(film.id)} className={ui.textLink} target="_blank" rel="noopener noreferrer" lang={film.titleLang}>
+                  {film.title}
+                </a>
+                <p className={styles.alt}>{fill(t.films.by, { channel: film.channel })}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className={ui.sectionTight} aria-labelledby="satellite">
+          <h2 id="satellite" className={ui.h2}>
+            {t.seasons.title}
+          </h2>
+          <p className={ui.prose}>
+            {t.seasons.note}{" "}
+            <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" className={ui.textLink} target="_blank" rel="noopener noreferrer">
+              Sentinel-2 L2A, AWS Open Data
+            </a>
+          </p>
         </section>
         <section className={ui.sectionTight} aria-labelledby="map-data">
           <h2 id="map-data" className={ui.h2}>

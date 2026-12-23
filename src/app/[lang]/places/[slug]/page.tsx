@@ -11,17 +11,21 @@ import { ShareBox } from "@/components/content/ShareBox";
 import { SourceList } from "@/components/content/SourceList";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
 import { TripButton } from "@/components/content/TripButton";
+import { FilmRow } from "@/components/films/FilmRow";
 import { StampButton } from "@/components/hunt/StampButton";
+import { PhotoWall } from "@/components/photos/PhotoWall";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Notice } from "@/components/ui/Notice";
-import { PhotoFigure } from "@/components/ui/PhotoFigure";
 import { absoluteUrl, brand, fileUrl } from "@/config/brand";
 import { placeholderPicture } from "@/content/demo";
+import { filmsForPlace } from "@/content/films";
 import { businessesNear, huntsForPlace, places, routesForPlace, toursForPlace } from "@/content";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href, locales } from "@/i18n/config";
 import { isFallback, loc } from "@/i18n/localize";
 import { placeIcon } from "@/lib/explore-data";
+import { filmView } from "@/lib/film-data";
+import { wallPhoto } from "@/lib/photo-wall";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
 import ui from "@/styles/ui.module.css";
@@ -56,6 +60,7 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
   const placeRoutes = routesForPlace(slug);
   const placeTours = toursForPlace(slug);
   const placeHunts = huntsForPlace(slug);
+  const placeFilms = filmsForPlace(slug).slice(0, 2);
   const [lead = placeholderPicture(place.category), ...gallery] = place.photos;
 
   const structured = {
@@ -170,10 +175,22 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
             )}
 
             {gallery.length > 0 && (
-              <section className={detail.gallery} aria-label={t.credits.photos}>
-                {gallery.map((photo) => (
-                  <PhotoFigure key={photo.src} photo={photo} lang={lang} t={t} sizes="(max-width: 700px) 100vw, 320px" />
-                ))}
+              <section aria-label={t.credits.photos}>
+                <PhotoWall photos={gallery.map((photo) => wallPhoto(photo, place, lang))} />
+              </section>
+            )}
+
+            {placeFilms.length > 0 && (
+              <section className={detail.block} aria-labelledby="films">
+                <h2 id="films" className={ui.h2}>
+                  {t.films.placeHeading}
+                </h2>
+                <FilmRow films={placeFilms.map((film) => filmView(film, lang))} />
+                <p className={ui.small}>
+                  <Link href={href(lang, "/films")} className={ui.textLink}>
+                    {t.films.all}
+                  </Link>
+                </p>
               </section>
             )}
 

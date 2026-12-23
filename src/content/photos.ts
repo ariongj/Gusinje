@@ -453,3 +453,5 @@ export const commonsPhotos = hosted({
     ),
   },
 });
+
+export type PhotoKey = keyof typeof commonsPhotos;

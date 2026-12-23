@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BusinessCard, PlaceCard } from "@/components/content/cards";
+import { FilmTheatre } from "@/components/films/FilmTheatre";
 import { HeroSlides, type HeroSlide } from "@/components/home/HeroSlides";
 import { Ridgeline } from "@/components/home/Ridgeline";
 import { CompassPicker } from "@/components/hunt/CompassPicker";
@@ -14,12 +15,14 @@ import { ValleyStory } from "@/components/valley/ValleyStory";
 import { brand } from "@/config/brand";
 import { businesses, guides, inSection, itineraries, places, recordPath, routes, tours } from "@/content";
 import { DEMO, demoEvents, illustration } from "@/content/demo";
+import { films } from "@/content/films";
 import { commonsPhotos } from "@/content/photos";
 import type { Photo as PhotoRecord, Place } from "@/content/types";
 import { chapters, iceStages } from "@/content/valley-story";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { fill, loc, localizeNumbers, plural } from "@/i18n/localize";
+import { filmView } from "@/lib/film-data";
 import { pickPlaces } from "@/lib/picks";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import ui from "@/styles/ui.module.css";
@@ -61,6 +64,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     [commonsPhotos.karanfilWest, place("karanfili")],
     [commonsPhotos.zlaKolataNorthEast, place("zla-kolata")],
   ];
+  const homeFilms = films.filter((f) => f.home);
   const tips = ["getting-here", "seasons-and-packing", "responsible-travel", "safety-and-emergencies"].map((s) => guides.find((g) => g.slug === s)!);
   const count = (section: Parameters<typeof inSection>[1]) => businesses.filter((b) => inSection(b, section)).length;
 
@@ -73,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { label: t.nav.guides, meta: plural(lang, count("guides-experiences"), t.common.results), path: "/guides-experiences", photo: commonsPhotos.karanfilWest },
     { label: t.footer.itineraries, meta: plural(lang, itineraries.length, t.common.results), path: "/plan", photo: commonsPhotos.vusanjePeaks },
   ];
-  const shown = [...heroSlides.map(([photo]) => photo), ...chapters.flatMap((c) => (c.photo ? [commonsPhotos[c.photo]] : [])), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0])].filter(Boolean) as PhotoRecord[];
+  const shown = [...heroSlides.map(([photo]) => photo), ...chapters.flatMap((c) => (c.photo ? [commonsPhotos[c.photo]] : [])), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0]), ...homeFilms.map((f) => commonsPhotos[f.cover])].filter(Boolean) as PhotoRecord[];
   const credited = shown.filter((photo, i) => shown.findIndex((other) => other.src === photo.src) === i);
 
   // The story of the land: its times of sunlight are worked out from the model.
@@ -163,6 +167,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
           <CompassPicker places={pickPlaces(lang, t)} />
         </div>
+      </section>
+
+      {/* ------------------------------------------------------------- films */}
+      <section aria-labelledby="films">
+        <FilmTheatre
+          films={homeFilms.map((film) => filmView(film, lang))}
+          heading={
+            <>
+              <h2 id="films">{t.films.homeTitle}</h2>
+              <p>
+                {t.films.homeText} <Link href={href(lang, "/films")}>{t.films.all}</Link>
+              </p>
+            </>
+          }
+        />
       </section>
 
       {/* ---------------------------------------------- how long do you have */}

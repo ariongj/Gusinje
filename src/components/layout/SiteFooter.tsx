@@ -20,6 +20,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
         { label: t.nav.about, path: "/about" },
         { label: t.footer.history, path: "/about/history" },
         { label: t.valley.title, path: "/valley" },
+        { label: t.films.title, path: "/films" },
       ],
     },
     {
