@@ -1,0 +1,96 @@
+.switch {
+  position: absolute;
+  z-index: 500;
+  /* Above the scale and the credits. */
+  bottom: calc(var(--inset-bottom, 0px) + var(--season-lift, 34px));
+  left: calc(50% + (var(--inset-left, 0px) - var(--inset-right, 0px)) / 2);
+  display: var(--season-display, flex);
+  gap: 2px;
+  padding: 4px;
+  transform: translateX(-50%);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--r-pill);
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink);
+  font: 700 13.5px/1 var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--gold-chip);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--teal);
+  color: #fff;
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(12, 44, 48, 0.35);
+  background: linear-gradient(135deg, #e9e3cf 50%, #a9c48f 50%);
+}
+
+.option[data-surface="winter"] .dot {
+  background: #f4f8fb;
+}
+
+.option[data-surface="spring"] .dot {
+  background: linear-gradient(180deg, #fff 45%, #57a04a 45%);
+}
+
+.option[data-surface="summer"] .dot {
+  background: #1f6b3a;
+}
+
+.option[data-surface="autumn"] .dot {
+  background: linear-gradient(135deg, #d9a12c 50%, #a8502a 50%);
+}
+
+.date {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+@media (max-width: 1099.98px) {
+  .date {
+    display: none;
+  }
+}
+
+/* Phones: all five in one row. */
+@media (max-width: 599.98px) {
+  .switch {
+    max-width: calc(100% - 16px);
+  }
+
+  .option {
+    min-height: 40px;
+    padding: 0 clamp(7px, 2.7vw, 12px);
+    font-size: 12.5px;
+  }
+
+  .dot {
+    display: none;
+  }
+}

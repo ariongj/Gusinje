@@ -31,7 +31,7 @@ export type ExploreItem = {
   photos?: { src: string; alt: string; credit: string; creditHref: string }[];
   /** Where on its page the films of it play. */
   filmHref?: string;
-  location?: { lat: number; lng: number; precision: "point" | "area"; status: VerificationStatus };
+  location?: { lat: number; lng: number; precision: "point" | "area"; look?: number; status: VerificationStatus };
   /** Inside another listing (a hotel's restaurant): drawn as that listing's marker. */
   hostKey?: string;
   hostName?: string;

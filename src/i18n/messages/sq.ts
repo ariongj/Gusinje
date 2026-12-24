@@ -105,6 +105,7 @@ export const sq: Messages = {
     openData: "Të dhëna të hapura · e pakontrolluar",
     demo: "Demo",
     illustration: "Ilustrim i bërë për këtë udhëzues",
+    aerial: "Pamje nga lart. Përmban të dhëna të modifikuara Copernicus Sentinel 2026; të dhënat e hartës © kontribuesit e OpenStreetMap",
   },
   verification: {
     title: "Rreth këtij informacioni",
@@ -189,6 +190,8 @@ export const sq: Messages = {
     services: "Shërbime dhe udhërrëfyes",
   },
   explore: {
+    surface: "Pamja e terrenit",
+    drawn: "Vizatim",
     title: "Eksploro në 3D",
     intro:
       "Fluturoni mbi luginën e vërtetë në 3D, shtrijeni si hartë, ose shfletoni të njëjtat vende si listë. Zgjidhni çfarëdo për të parë çfarë është, pastaj hapni faqen e tij.",
@@ -660,6 +663,9 @@ export const sq: Messages = {
     previousPhoto: "Fotoja e mëparshme",
   },
   seasons: {
+    see3d: "Shihe në 3D",
+    ofPlace: "{name} gjatë vitit",
+    noteSpot: "Pamje të hartës 3D. Përmbajnë të dhëna të modifikuara Copernicus Sentinel 2024 dhe 2026; të dhënat e hartës © kontribuesit e OpenStreetMap.",
     title: "Viti nga lart",
     lead: "Katër ditë të kthjellëta, të fotografuara nga satelitët evropianë Sentinel-2. Tërhiqni nëpër vit ose shtypni luaj.",
     slider: "Koha e vitit",

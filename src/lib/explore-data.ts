@@ -67,7 +67,7 @@ export function placeItem(place: Place, lang: Locale): ExploreItem {
     photo: photoData(place.photos[0] ?? placeholderPicture(place.category), lang),
     photos: place.photos.slice(0, 5).map((p) => photoData(p, lang)!),
     filmHref: filmsForPlace(place.slug).length > 0 ? `${href(lang, recordPath("place", place.slug))}/#films` : undefined,
-    location: place.location ? { lat: place.location.lat, lng: place.location.lng, precision: place.location.precision, status: place.location.status } : undefined,
+    location: place.location ? { lat: place.location.lat, lng: place.location.lng, precision: place.location.precision, look: place.location.look, status: place.location.status } : undefined,
   };
 }
 
@@ -108,7 +108,7 @@ function cameraTarget(view: MapCamera): CameraTarget {
   if (view === "overview" || view === "valley") return { kind: view };
   const place = getPlace(view.place);
   if (!place.location) throw new Error(`Tour camera points at "${view.place}", which has no verified location`);
-  return { kind: "point", lng: place.location.lng, lat: place.location.lat, area: place.location.precision === "area", bearing: view.bearing, zoom: view.zoom };
+  return { kind: "point", lng: place.location.lng, lat: place.location.lat, area: place.location.precision === "area", bearing: view.bearing ?? place.location.look, zoom: view.zoom };
 }
 
 export function exploreTours(lang: Locale): ExploreTour[] {
@@ -166,7 +166,7 @@ export function exploreJourneys(lang: Locale): ExploreTour[] {
         const location = record.kind === "place" ? record.location : (record.location ?? (record.partOf ? getBusiness(record.partOf).location : null));
         if (!location) continue;
         stops.push({
-          camera: { kind: "point", lng: location.lng, lat: location.lat, area: location.precision === "area" },
+          camera: { kind: "point", lng: location.lng, lat: location.lat, area: location.precision === "area", bearing: location.look },
           key: `${stop.ref.kind}:${stop.ref.slug}`,
           kicker: dayLabel,
           title: record.kind === "place" ? loc(record.name, lang) : record.name,

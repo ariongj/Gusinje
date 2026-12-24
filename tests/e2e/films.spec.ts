@@ -102,3 +102,13 @@ test("the year from above: keys, names and play all move the picture on", async 
   await page.goto("/en/travel-tips/seasons-and-packing/");
   await expect(page.getByRole("slider", { name: "Time of year" })).toBeVisible();
 });
+
+test("a place through the year: one spot, four days, and the way into the 3D map of that season", async ({ page, errors }) => {
+  void errors;
+  await page.goto("/en/places/grlja/");
+  const year = page.locator("section", { has: page.locator("#year") });
+  await expect(year.getByRole("heading", { name: "Grlja waterfall through the year" })).toBeVisible();
+  await year.getByRole("button", { name: "Autumn", exact: true }).click();
+  await expect(year.getByRole("slider")).toHaveAttribute("aria-valuetext", /^Autumn/);
+  await expect(year.getByRole("link", { name: "See it in 3D" })).toHaveAttribute("href", /\/en\/explore\/?\?place=grlja&season=autumn$/);
+});

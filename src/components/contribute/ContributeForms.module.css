@@ -1,7 +1,27 @@
 .wrap {
   display: grid;
   gap: 18px;
-  max-width: 860px;
+}
+
+/* What happens next stands beside the form where there is room. */
+@media (min-width: 1040px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+
+  .wrap > * {
+    grid-column: 1;
+  }
+
+  .wrap > .process {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
 }
 
 .tabs {
@@ -84,10 +104,44 @@
 }
 
 .process ol {
-  margin: 0;
-  padding-left: 22px;
+  counter-reset: step;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  gap: 8px;
+  gap: 20px;
   font: 400 15.5px/1.6 var(--font-text);
   color: var(--text);
+}
+
+/* Numbered beads on one line: what comes after what. */
+.process li {
+  counter-increment: step;
+  position: relative;
+  padding: 4px 0 0 52px;
+}
+
+.process li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font: 700 15px/1 var(--font-text);
+}
+
+.process li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  bottom: -20px;
+  border-left: 2px dotted var(--gold);
 }

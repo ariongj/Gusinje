@@ -225,11 +225,9 @@
   }
 }
 
-.gallery {
+.frame > .gallery {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 6px;
+  inset: auto 0 6px;
   display: flex;
   justify-content: center;
   gap: 2px;

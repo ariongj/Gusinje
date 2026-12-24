@@ -5,8 +5,9 @@ clear days, cut from the open archive on AWS (Sentinel-2 L2A COGs, 10 m).
 
 The red, green and blue bands are used as measured. Only brightness and colour
 strength are adjusted, for each day on its own (a snowy day is many times
-brighter than a summer one): dark forest is lifted, snow keeps its shape.
-Nothing is painted in or taken out.
+brighter than a summer one): dark forest is lifted, snow keeps its shape, and
+slopes in deep shade are lifted and lose the false purple that the correction
+for the air leaves there. Nothing is painted in or taken out.
 
   python3 -m venv /tmp/seasons && /tmp/seasons/bin/pip install rasterio numpy pillow
   /tmp/seasons/bin/python scripts/seasons.py
@@ -59,6 +60,18 @@ def curve(value, lift):
     return np.arcsinh(np.clip(value, 0, 1) * lift) / np.arcsinh(lift)
 
 
+def finish(shown):
+    """Colours a little stronger in the light; in deep shade brighter and calmer, as the eye would see it."""
+    red, green, blue = shown
+    # No ground here is purple: green is never below both of the others.
+    shown = np.stack([red, np.maximum(green, (red + blue) / 2 * 0.99), blue])
+    grey = shown.mean(axis=0, keepdims=True)
+    shade = np.clip(1 - grey / 0.33, 0, 1)
+    colour = (shown - grey) * (1.12 - 0.5 * shade)
+    cool = np.array([-0.02, 0.0, 0.03], np.float32).reshape(3, 1, 1)
+    return np.clip(grey + shade * (0.16 + cool) + colour, 0, 1)
+
+
 def picture(satellite, day):
     parts = []
     for tile, x0, x1 in (("CN", WEST, SEAM), ("DN", SEAM, EAST)):
@@ -67,9 +80,7 @@ def picture(satellite, day):
     # A thin veil of air tints the darkest parts blue: take the same small amount off each colour everywhere.
     light -= np.percentile(light, 0.5, axis=(1, 2), keepdims=True)
     brightest = np.percentile(light, 99.6)
-    shown = curve(light / brightest, 26 if brightest > 0.6 else 13)
-    grey = shown.mean(axis=0, keepdims=True)
-    return np.clip(grey + (shown - grey) * 1.1, 0, 1)
+    return finish(curve(light / brightest, 26 if brightest > 0.6 else 13))
 
 
 def main():

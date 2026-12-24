@@ -105,6 +105,7 @@ export const cnr: Messages = {
     openData: "Otvoreni podaci · nije provjereno",
     demo: "Demo",
     illustration: "Ilustracija napravljena za ovaj vodič",
+    aerial: "Pogled odozgo. Sadrži izmijenjene podatke Copernicus Sentinel 2026; podaci karte © saradnici OpenStreetMap-a",
   },
   verification: {
     title: "O ovim informacijama",
@@ -189,6 +190,8 @@ export const cnr: Messages = {
     services: "Usluge i vodiči",
   },
   explore: {
+    surface: "Izgled tla",
+    drawn: "Crtež",
     title: "Istraži u 3D",
     intro:
       "Preletite stvarnu dolinu u 3D, položite je kao kartu ili pregledajte ista mjesta kao spisak. Izaberite bilo šta da vidite šta je, pa otvorite njegovu stranicu.",
@@ -665,6 +668,9 @@ export const cnr: Messages = {
     previousPhoto: "Prethodna fotografija",
   },
   seasons: {
+    see3d: "Pogledajte u 3D",
+    ofPlace: "{name} kroz godinu",
+    noteSpot: "Slike 3D karte. Sadrže izmijenjene podatke Copernicus Sentinel 2024. i 2026; podaci karte © saradnici OpenStreetMap-a.",
     title: "Godina odozgo",
     lead: "Četiri vedra dana, kako su ih snimili evropski sateliti Sentinel-2. Prevucite kroz godinu ili je pustite.",
     slider: "Doba godine",

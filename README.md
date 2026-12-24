@@ -258,6 +258,27 @@ screen; on phones the card docks under the model and both fit above the tab bar.
 like the rest: every entry shows its sources and check date, contested history is marked as such,
 and nothing (phone numbers, hours, prices) is shown unless an official page publishes it.
 
+### Films, photos and the valley from above
+
+**Films** (`/films`, and on their places and walks): `src/content/films.ts` lists films by visitors
+and locals on YouTube. They stay there: the page shows one of the guide's own photos as a cover, and
+the player (youtube-nocookie.com) loads only when somebody presses play. `node scripts/films.mjs`
+asks YouTube whether each film is still there under the same title and maker.
+
+**The real ground on the 3D map**: Explore wears the satellite's picture of a season (winter, spring,
+summer, autumn, or the drawn map; `?season=` in the address). It opens in today's season in 3D and
+drawn when laid flat, on data saver or on a weak phone. All pictures come from four clear days of
+the Sentinel-2 satellites (10 m to a dot, free to use with the line "Contains modified Copernicus
+Sentinel data [year]"); only brightness and colour are adjusted. Four scripts, in this order:
+
+1. `scripts/seasons.py`: the four pictures of "The year from above" (`public/photos/season-*`).
+2. `scripts/season-tiles.py`: the same days as map tiles (`public/tiles/`, 22 MB; a view loads
+   100 to 350 kB). `src/components/map/seasonLayer.ts` holds the same limits (tested).
+3. `node scripts/spot-stills.mjs` (after a build): photographs the 3D map into `public/spots/`: each
+   mapped listing with a pin on its spot, each mapped place in all four seasons, and the towns whole
+   for listings whose exact spot isn't known (no pin then). A listing's own photo always goes first.
+4. `node scripts/screens.mjs` (after a build): the pictures of the working parts on `/partners`.
+
 ### The model of the valley
 
 `node scripts/valley-model.mjs` reads the same elevation tiles as the 3D map and writes the model:
@@ -293,8 +314,8 @@ What is measured and what is drawn (also said on the page, topic by topic):
   `src/app/apple-icon.png` (regenerate with `node scripts/icons.mjs`).
 - **Offline**: `public/sw.js` keeps the pages a visitor has opened (and the files they need)
   so they work without signal; anything else shows `public/offline.html`, which lists the saved
-  pages. Only this site's public pages, files and photos are stored — never map tiles or anything
-  typed. Bump `VERSION` in `sw.js` to drop old copies, for example after replacing a photo under the
+  pages. Only this site's public pages, files and photos are stored — never another service's map
+  tiles or anything typed. Bump `VERSION` in `sw.js` to drop old copies, for example after replacing a photo under the
   same name.
 - `node scripts/measure.mjs [paths]` reports page weight on a phone profile (`SAVE_DATA=1` for
   data saver).

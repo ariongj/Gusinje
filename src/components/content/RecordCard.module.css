@@ -37,6 +37,22 @@
   }
 }
 
+/* What it is, on a picture that shows the place from the air. */
+.tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px 0 9px;
+  border-radius: var(--r-pill);
+  background: rgba(7, 28, 31, 0.82);
+  color: #fff;
+  font: 700 12.5px/1 var(--font-text);
+}
+
 /* A mark over the picture's corner (the "found" stamp); the card's link stays on top. */
 .corner {
   position: absolute;

@@ -5,6 +5,7 @@ import { PlaceCard } from "@/components/content/cards";
 import { FilterGrid } from "@/components/content/FilterGrid";
 import { PageIntro } from "@/components/content/PageIntro";
 import { places, sortByName } from "@/content";
+import { commonsPhotos } from "@/content/photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { loc } from "@/i18n/localize";
@@ -24,7 +25,7 @@ export default async function PlacesPage({ params }: PageProps<"/[lang]/places">
   const sorted = sortByName(places, (p) => loc(p.name, lang), lang);
   return (
     <>
-      <PageIntro lang={lang} t={t} title={t.place.title} lead={t.place.intro} crumbs={[[t.nav.home, href(lang)]]}>
+      <PageIntro lang={lang} t={t} title={t.place.title} lead={t.place.intro} crumbs={[[t.nav.home, href(lang)]]} photo={commonsPhotos.grbajaFromTalijanka}>
         <div className={ui.actions}>
           <Link href={href(lang, "/explore")} className={ui.button}>
             {t.nav.explore}

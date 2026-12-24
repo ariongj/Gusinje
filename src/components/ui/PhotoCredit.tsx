@@ -17,6 +17,14 @@ type PhotoCreditProps = {
 
 /** Attribution line: author (linked to the file page), licence (linked to its deed) and where it is from. */
 export function PhotoCredit({ credit, pending = false, t, tone = "dark", className }: PhotoCreditProps) {
+  if (credit.kind === "aerial")
+    return (
+      <p className={cx(styles.credit, tone === "dark" && styles.dark, className)}>
+        <a href={credit.href} target="_blank" rel="noopener noreferrer" className={styles.link}>
+          {t.common.aerial}
+        </a>
+      </p>
+    );
   if (credit.kind === "illustration") return <p className={cx(styles.credit, tone === "dark" && styles.dark, className)}>{t.common.illustration}</p>;
   const parts = t.common.photoBy.split(/(\{author\}|\{license\}|\{via\})/);
   return (
@@ -47,5 +55,6 @@ export function PhotoCredit({ credit, pending = false, t, tone = "dark", classNa
 /** The same credit as plain text (for alt-adjacent contexts and the map panel). */
 export function creditText(credit: Credit, t: Messages): string {
   if (credit.kind === "illustration") return t.common.illustration;
+  if (credit.kind === "aerial") return t.common.aerial;
   return fill(t.common.photoBy, { author: credit.author, license: credit.license, via: credit.via });
 }

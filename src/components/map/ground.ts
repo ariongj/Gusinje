@@ -10,15 +10,17 @@ export type CameraAt = { lat: number; lng: number; pitch: number; bearing: numbe
 
 /** Where along the line from the point looked at (0) to the camera (1) the ground is checked. */
 const ALONG = [1, 0.8, 0.6, 0.4, 0.2];
+/** Looking for the best side, also right in front of the place: a low ridge there hides its pin. */
+const ALONG_TO_PIN = [...ALONG, 0.1, 0.05];
 
 /**
  * How steeply the camera must look down so that it stays above the ground and
  * sees what it looks at: the wanted pitch where there is room, less where a slope is in the way.
  * `distance` is camera to the point looked at, in metres.
  */
-export function clearPitch(at: CameraAt, distance: number, ground: (lng: number, lat: number) => number): number {
+export function clearPitch(at: CameraAt, distance: number, ground: (lng: number, lat: number) => number, along = ALONG): number {
   const free = (pitch: number) =>
-    ALONG.every((part) => {
+    along.every((part) => {
       const back = part * distance * Math.sin(pitch * RAD);
       const lng = at.lng - (back * Math.sin(at.bearing * RAD)) / (111320 * Math.cos(at.lat * RAD));
       const lat = at.lat - (back * Math.cos(at.bearing * RAD)) / 110570;
@@ -38,6 +40,24 @@ export function clearPitch(at: CameraAt, distance: number, ground: (lng: number,
   }
   return open;
 }
+
+/** The turns tried, nearest first, when a slope hides the place from the wanted side. */
+const TURNS = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180];
+
+/** The side to look from: the wanted one, or the nearest from which the place can be seen at (almost) the wanted pitch. */
+export function clearBearing(at: CameraAt, distance: number, ground: (lng: number, lat: number) => number): number {
+  let best = { bearing: at.bearing, pitch: -1 };
+  for (const turn of TURNS) {
+    const bearing = (at.bearing + turn + 360) % 360;
+    const pitch = clearPitch({ ...at, bearing }, distance, ground, ALONG_TO_PIN);
+    if (pitch >= at.pitch - 6) return bearing;
+    if (pitch > best.pitch) best = { bearing, pitch };
+  }
+  return best.bearing;
+}
+
+/** How far the camera stands from the point it looks at, in metres: one and a half times the map's height (its opening angle is fixed). */
+export const cameraDistance = (map: MLMap, lat: number, zoom: number) => 1.5 * map.getContainer().clientHeight * metresPerPixel(lat, zoom);
 
 /**
  * Follows the pitch that is needed without jerks: down quickly, back up slowly.
@@ -75,8 +95,7 @@ export function keepAboveGround(map: MLMap, lib: typeof import("maplibre-gl")) {
     if (!terrain) return {};
     const { lng, lat } = next.center as LngLat;
     const ground = (x: number, y: number) => terrain.getElevationForLngLatZoom(new lib.LngLat(x, y), 14);
-    // The camera stands one and a half times the map's height away (its opening angle is fixed).
-    const distance = 1.5 * map.getContainer().clientHeight * metresPerPixel(lat, next.zoom);
+    const distance = cameraDistance(map, lat, next.zoom);
     const pitch = eased(next.pitch, clearPitch({ lng, lat, pitch: next.pitch, bearing: next.bearing, elevation: next.elevation }, distance, ground), since);
     return pitch < next.pitch ? { pitch } : {};
   };

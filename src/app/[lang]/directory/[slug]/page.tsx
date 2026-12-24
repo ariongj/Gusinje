@@ -24,6 +24,7 @@ import { fill, loc } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
+import { businessPhoto } from "@/lib/spots";
 import ui from "@/styles/ui.module.css";
 
 export const dynamicParams = false;
@@ -138,7 +139,7 @@ export default async function BusinessPage({ params }: PageProps<"/[lang]/direct
         kicker={`${b.categories.map((c) => t.businessCategory[c]).join(" · ")} · ${b.area ? t.area[b.area] : t.area.unknown}`}
         title={b.name}
         lead={loc(b.summary, lang)}
-        photo={lead}
+        photo={lead ?? businessPhoto(b)}
       >
         {b.altNames && b.altNames.length > 0 && (
           <p className={detail.alt}>

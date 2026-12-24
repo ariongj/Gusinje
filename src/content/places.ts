@@ -333,7 +333,7 @@ export const places: Place[] = [
       sq: ["Mure gëlqerore nga të dyja anët", "Liqen sezonal në krye të luginës", "Shtegu i Majave të Ballkanit drejt Thethit"],
       cnr: ["Krečnjački zidovi s obje strane", "Sezonsko jezero na čelu doline", "Staza Vrhova Balkana ka Tetu"],
     },
-    location: { lat: 42.50194, lng: 19.81583, precision: "area", status: "desk-verified", sources: ["wiki-ropojana"] },
+    location: { lat: 42.50194, lng: 19.81583, precision: "area", look: 223, status: "desk-verified", sources: ["wiki-ropojana"] },
     photos: [C.ropojanaMeadow, C.ropojanaUpper, C.ropojanaRoad, C.ropojanaHiker],
     seasonality: {
       en: "The lake usually holds water in early summer and dries by August–September.",

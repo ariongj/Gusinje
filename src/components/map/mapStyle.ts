@@ -38,6 +38,8 @@ export const HILLSHADE_SOURCE = "valley-hillshade";
 export const HILLSHADE_LAYER = "valley-hillshade-shading";
 export const RELIEF_LAYER = "valley-relief";
 export const CONTOUR_SOURCE = "valley-contours";
+/** The zoom each contour layer starts at. */
+export const CONTOUR_FROM: Record<string, number> = { "valley-contour-lines": 11.5, "valley-contour-labels": 13 };
 
 function demSource(maxzoom: number) {
   return {
@@ -133,7 +135,7 @@ export function contourLineLayer(): LineLayerSpecification {
     type: "line",
     source: CONTOUR_SOURCE,
     "source-layer": "contours",
-    minzoom: 11.5,
+    minzoom: CONTOUR_FROM["valley-contour-lines"],
     paint: {
       "line-color": "#6e5538",
       "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0.14, 13, 0.34],
@@ -149,7 +151,7 @@ export function contourLabelLayer(): SymbolLayerSpecification {
     type: "symbol",
     source: CONTOUR_SOURCE,
     "source-layer": "contours",
-    minzoom: 13,
+    minzoom: CONTOUR_FROM["valley-contour-labels"],
     filter: [">", ["get", "level"], 0],
     layout: {
       "symbol-placement": "line",

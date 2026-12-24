@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 
 import { TripButton } from "@/components/content/TripButton";
 import { TerrainMap, type MapFocus, type MapMode } from "@/components/map/TerrainMap";
+import { seasonNow, SeasonSwitch, type MapSeason, type Surface } from "@/components/map/SeasonSwitch";
 import { lightweight } from "@/lib/lightweight";
 import { GuideCard, type GuideCardStop } from "@/components/tour/GuideCard";
 import { useGuidedTour } from "@/components/tour/useGuidedTour";
@@ -41,16 +42,20 @@ type Props = {
   tours: ExploreTour[];
   /** Trip plans flown day by day — played like the tours. */
   journeys?: ExploreTour[];
+  /** The four days the satellite photographed. */
+  seasons: MapSeason[];
 };
 
 type Insets = { left: number; right: number; bottom: number; top: number };
 
 /** The row of small buttons over the map while a card is open on a phone (px). */
 const PHONE_ROW = 58;
+/** The row of seasons and the map's credits, over the strip of places. */
+const SEASON_ROW = 72;
 
 const VIEWS: ExploreView[] = ["3d", "map", "list"];
 
-export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
+export function Explorer({ title, lead, items, tours, journeys = [], seasons }: Props) {
   const { lang, t } = useI18n();
   const [view, setView] = useState<ExploreView>("3d");
   const [webgl, setWebgl] = useState<"unknown" | "ok" | "no">("unknown");
@@ -58,6 +63,11 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
   const [mounted, setMounted] = useState(false);
   /** 3D or flat — kept while the list is showing, so going back returns to the same map. */
   const [mapMode, setMapMode] = useState<MapMode>("3d");
+  /** What the visitor chose for the ground; until then 3D shows today's season and the flat map is drawn. */
+  const [chosen, setChosen] = useState<Surface | null>(null);
+  const [today, setToday] = useState<Surface>("drawn");
+  const surface: Surface = chosen ?? (mapMode === "3d" ? today : "drawn");
+  const season = seasons.find((s) => s.id === surface) ?? null;
   const [groups, setGroups] = useState<Set<LegendGroup>>(() => new Set(legendGroups));
   const [query, setQuery] = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -262,6 +272,10 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     if (initialView !== "list") setMounted(true);
     setMapMode(initialView === "map" ? "2d" : "3d");
 
+    // Photos of the ground weigh more than the drawn map: not unasked on a slow line.
+    if (!lightweight()) setToday(seasonNow());
+    const s = params.get("season");
+    if (s === "drawn" || seasons.some((x) => x.id === s)) setChosen(s as Surface);
     const g = params.get("groups");
     if (g !== null) {
       const set = new Set(g.split(",").filter((x): x is LegendGroup => (legendGroups as readonly string[]).includes(x)));
@@ -298,11 +312,12 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
     }
     if (groups.size !== legendGroups.length) params.set("groups", [...groups].join(","));
     if (query) params.set("q", query);
+    if (chosen) params.set("season", chosen);
     if (tour) params.set("tour", tour.data.slug);
     const search = params.toString();
     const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
     window.history.replaceState(window.history.state, "", url);
-  }, [ready, view, selectedKey, groups, query, tour, touring]);
+  }, [ready, view, selectedKey, groups, query, chosen, tour, touring]);
 
   // Escape closes the info panel.
   useEffect(() => {
@@ -316,6 +331,10 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
 
   const selected = selectedKey ? byKey.get(selectedKey) : undefined;
   const showPanel = !!selected && !touring && view !== "list";
+
+  // The camera aims above the row of seasons, too (a phone's card hides that row).
+  const seasonRow = view === "3d" && !touring && tour?.phase !== "intro" && !insets.top;
+  const cameraInsets = useMemo(() => (seasonRow ? { ...insets, bottom: insets.bottom + SEASON_ROW } : insets), [insets, seasonRow]);
 
   // Measure what the panels cover. Wide screens: legend left, card right, rail
   // along the bottom. Phones: the card is a sheet over the bottom of the view.
@@ -589,8 +608,9 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
                   selectedKey={selectedKey}
                   focus={mapFocus}
                   touring={touring || introOpen}
-                  insets={view !== "list" ? insets : undefined}
+                  insets={view !== "list" ? cameraInsets : undefined}
                   found={found}
+                  season={season}
                   onSelect={(key) => {
                     if (touring) guide.pause();
                     select(key);
@@ -614,6 +634,17 @@ export function Explorer({ title, lead, items, tours, journeys = [] }: Props) {
                     select(key);
                   }}
                   focus={mapFocus}
+                />
+              )}
+              {webgl === "ok" && !touring && !introOpen && (
+                <SeasonSwitch
+                  seasons={seasons}
+                  value={surface}
+                  onChange={(next) => {
+                    setChosen(next);
+                    const now = seasons.find((s) => s.id === next);
+                    setAnnounce(now ? `${now.name}, ${now.date}` : t.explore.drawn);
+                  }}
                 />
               )}
               {!touring && (selectedKey || moved || mapFocus.key || mapFocus.camera) && (

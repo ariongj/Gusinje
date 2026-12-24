@@ -5,7 +5,7 @@
  */
 import { expect, test } from "@playwright/test";
 
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import type { StyleSpecification } from "maplibre-gl";
@@ -21,16 +21,20 @@ import { allSources, sources } from "../src/content/sources";
 import { commonsPhotos } from "../src/content/photos";
 import { films, filmsChecked } from "../src/content/films";
 import { seasonFrame, seasonPicture, seasonPlaces, seasons } from "../src/content/seasons";
+import spotList from "../src/content/spots.json";
 import { valleyModel } from "../src/content/valley-model";
 import { chapters, iceStages, topics, valleyVerification } from "../src/content/valley-story";
 import type { Photo } from "../src/content/types";
 import imageLoader from "../src/lib/image-loader";
 import { fileName, WIDTHS } from "../src/lib/photo-files";
+import { businessPhoto, spotSeasons } from "../src/lib/spots";
 import { localTime, sunPosition } from "../src/lib/sun";
 import { utm } from "../src/lib/utm";
-import { clearPitch, easedPitch } from "../src/components/map/ground";
+import { clearBearing, clearPitch, easedPitch } from "../src/components/map/ground";
+import { SEASON_TILES } from "../src/components/map/seasonLayer";
 import { metresPerPixel, scaleFor } from "../src/components/map/smooth";
 import { points, storySteps, sunDay } from "../src/components/valley/state";
+import { locales } from "../src/i18n/config";
 import { cnr } from "../src/i18n/messages/cnr";
 import { en } from "../src/i18n/messages/en";
 import { sq } from "../src/i18n/messages/sq";
@@ -440,6 +444,12 @@ test("the map's camera stays above the mountains, without jerks", () => {
   const ridge = (_lng: number, lat: number) => (Math.abs((at.lat - lat) * 110570 - 400) < 120 ? 1600 : 1300);
   expect(clearPitch(at, distance, ridge)).toBeLessThan(60);
 
+  // With that ridge to the south, the place is seen from the nearest side that is free; without it, from the wanted one.
+  const wall = (lng: number, lat: number) => (at.lat - lat > 0.0015 && Math.abs(lng - at.lng) < 0.004 ? 2600 : 1300);
+  const turned = clearBearing(at, distance, wall);
+  expect(clearPitch({ ...at, bearing: turned }, distance, wall)).toBeGreaterThan(at.pitch - 7);
+  expect(clearBearing(at, distance, () => 1300)).toBe(at.bearing);
+
   // One movement past the slope, its end, and at once the next one from the flattened view.
   const eased = easedPitch();
   const shown = [66];
@@ -488,4 +498,35 @@ test("the year from above: pictures in every width, places inside the frame", ()
     const { x, y } = utm(place!.location!.lat, place!.location!.lng, 34);
     expect(x > seasonFrame.west && x < seasonFrame.east && y > seasonFrame.south && y < seasonFrame.north, slug).toBe(true);
   }
+});
+
+test("the season on the 3D map: a file for every square it may ask for", () => {
+  const column = (lng: number, z: number) => Math.floor(((lng + 180) / 360) * 2 ** z);
+  const row = (lat: number, z: number) => Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * 2 ** z);
+  for (const { minzoom, maxzoom, bounds } of Object.values(SEASON_TILES))
+    for (let z = minzoom; z <= maxzoom; z++)
+      for (let x = column(bounds[0], z); x <= column(bounds[2], z); x++)
+        for (let y = row(bounds[3], z); y <= row(bounds[1], z); y++)
+          for (const s of seasons) expect(existsSync(`public/tiles/${s.id}/${z}/${x}/${y}.webp`), `${s.id} ${z}/${x}/${y}`).toBe(true);
+});
+
+test("views from the air: every listing has a picture, each in three widths, and says what it is", () => {
+  const files = new Set(readdirSync("public/spots"));
+  for (const name of spotList) for (const width of [330, 640, 960]) expect(files.has(`${name}-${width}.webp`), `${name} ${width}`).toBe(true);
+  expect(files.size).toBe(spotList.length * 3);
+  for (const b of businesses) {
+    const photo = businessPhoto(b);
+    // Without an area nobody knows where to look.
+    if (!b.area && !b.location) continue;
+    expect(photo, b.slug).toBeTruthy();
+    if (b.photos.length) expect(photo).toBe(b.photos[0]);
+    else expect(photo!.credit.kind, b.slug).toBe("aerial");
+    // A pin only where the spot itself is known.
+    if (photo!.src.includes("/area-")) expect(b.location, b.slug).toBeNull();
+  }
+  for (const p of places.filter((p) => p.location)) expect(spotSeasons(p.slug).map((s) => s.id), p.slug).toEqual(seasons.map((s) => s.id));
+});
+
+test("the concept page's pictures exist in every language and width", () => {
+  for (const lang of locales) for (const part of partners.parts) for (const width of [330, 640, 960]) expect(existsSync(`public/screens/${lang}${part.path}-${width}.webp`), `${lang}${part.path}`).toBe(true);
 });

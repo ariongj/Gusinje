@@ -3,12 +3,13 @@ import type { MapIcon } from "@/components/map/icons";
 import type { ArtTone } from "@/components/ui/ArtTile";
 import { businessLegendGroup, recordPath } from "@/content";
 import { placeholderPicture } from "@/content/demo";
-import { itineraryPhoto, routePhoto, tourPhoto } from "@/content/record-photos";
+import { itineraryPhoto, routePhoto, tipPhoto, tourPhoto } from "@/content/record-photos";
 import type { Business, Guide, Itinerary, Place, PlaceCategory, Route, RouteType, VirtualTour } from "@/content/types";
 import { href, type Locale } from "@/i18n/config";
 import { loc, plural } from "@/i18n/localize";
 import type { Messages } from "@/i18n/messages/en";
 import { businessIcon, placeIcon } from "@/lib/explore-data";
+import { businessPhoto, spotPhoto } from "@/lib/spots";
 import ui from "@/styles/ui.module.css";
 
 import { RecordCard } from "./RecordCard";
@@ -48,7 +49,7 @@ export function PlaceCard({ place, lang, t, headingLevel }: Common & { place: Pl
       title={loc(place.name, lang)}
       kicker={`${t.placeCategory[place.category]} · ${t.area[place.area]}`}
       text={loc(place.summary, lang)}
-      photo={place.photos[0] ?? placeholderPicture(place.category)}
+      photo={place.photos[0] ?? placeholderPicture(place.category) ?? spotPhoto(place.slug, loc(place.name, lang))}
       art={{ icon: placeIcon[place.category], tone: placeTone[place.category], label: t.placeCategory[place.category] }}
       corner={<FoundBadge slug={place.slug} />}
       lang={lang}
@@ -74,7 +75,7 @@ export function BusinessCard({ business, lang, t, headingLevel }: Common & { bus
       title={business.name}
       kicker={`${business.categories.map((c) => t.businessCategory[c]).join(" · ")} · ${business.area ? t.area[business.area] : t.area.unknown}`}
       text={loc(business.summary, lang)}
-      photo={business.photos[0]}
+      photo={businessPhoto(business)}
       art={{
         icon: businessIcon[business.categories[0]],
         tone: ({ stay: "gold", food: "clay" } as Record<string, ArtTone>)[businessLegendGroup(business)] ?? "dusk",
@@ -134,6 +135,7 @@ export function TipCard({ guide, lang, t, headingLevel }: Common & { guide: Guid
       kicker={t.nav.tips}
       text={loc(guide.summary, lang)}
       lang={lang}
+      photo={tipPhoto(guide.slug)}
       art={tipArt[guide.slug] ?? { icon: "info", tone: "stone" }}
       headingLevel={headingLevel}
       footer={<TripButton kind="guide" slug={guide.slug} compact />}

@@ -6,6 +6,7 @@ import { PageIntro } from "@/components/content/PageIntro";
 import { HuntProgress } from "@/components/hunt/HuntProgress";
 import { TripPlanner } from "@/components/plan/TripPlanner";
 import { itineraries, places } from "@/content";
+import { commonsPhotos } from "@/content/photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { catalogue } from "@/lib/catalogue";
@@ -24,7 +25,7 @@ export default async function PlanPage({ params }: PageProps<"/[lang]/plan">) {
   return (
     <>
       <div className={ui.noPrint}>
-        <PageIntro lang={lang} t={t} title={t.plan.title} lead={t.plan.intro} crumbs={[[t.nav.home, href(lang)]]} />
+        <PageIntro lang={lang} t={t} title={t.plan.title} lead={t.plan.intro} crumbs={[[t.nav.home, href(lang)]]} photo={commonsPhotos.ropojanaRoad} />
       </div>
       <div className={ui.wrap}>
         <section className={ui.section} aria-labelledby="my-trip">

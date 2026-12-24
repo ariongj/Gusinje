@@ -220,7 +220,8 @@
   position: absolute;
   z-index: 5;
   left: 50%;
-  bottom: calc(var(--inset-bottom, 0px) + 16px);
+  /* Above the season switch. */
+  bottom: calc(var(--inset-bottom, 0px) + 96px);
   width: max-content;
   max-width: min(520px, calc(100% - 32px));
   margin: 0;

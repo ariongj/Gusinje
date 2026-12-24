@@ -11,6 +11,7 @@ import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Seasons } from "@/components/photos/Seasons";
 import { Notice } from "@/components/ui/Notice";
 import { guides } from "@/content";
+import { tipPhoto } from "@/content/record-photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { formatDate, href, locales } from "@/i18n/config";
 import { fill, loc } from "@/i18n/localize";
@@ -60,6 +61,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/travel-ti
         kicker={t.nav.tips}
         title={title}
         lead={loc(guide.summary, lang)}
+        photo={tipPhoto(slug)}
       >
         <p className={detail.alt}>
           {fill(t.tips.updated, { date: formatDate(guide.updated, lang) })} ·{" "}
@@ -78,7 +80,7 @@ export default async function GuidePage({ params }: PageProps<"/[lang]/travel-ti
                 <h2 id="year" className={ui.h2}>
                   {t.seasons.title}
                 </h2>
-                <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} />
+                <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} mapHref={href(lang, "/explore")} />
                 <p className={`${ui.small} ${ui.muted}`}>{t.seasons.note}</p>
               </section>
             )}

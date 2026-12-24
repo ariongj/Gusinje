@@ -187,6 +187,11 @@
   box-shadow: var(--shadow-soft);
 }
 
+/* The map's credits take two lines beside an open card. */
+.panelOpen {
+  --season-lift: 56px;
+}
+
 /* ---------- floating legend & filters ---------- */
 
 .floatingLegend {
@@ -496,6 +501,7 @@
   /* While the card is open the view is small: pinch to zoom, no buttons. */
   .panelOpen {
     --controls-display: none;
+    --season-display: none;
   }
 
   /* One slim row over it, so nothing lies on the chosen place: the filters as an icon, the way back beside it. */

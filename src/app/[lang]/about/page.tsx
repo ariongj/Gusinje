@@ -5,12 +5,14 @@ import { PlaceCard } from "@/components/content/cards";
 import { PageIntro } from "@/components/content/PageIntro";
 import { Prose } from "@/components/content/Prose";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
+import { Seasons } from "@/components/photos/Seasons";
 import { places } from "@/content";
 import { aboutRegion } from "@/content/pages";
 import { commonsPhotos } from "@/content/photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { loc } from "@/i18n/localize";
+import { seasonLabels, seasonViews } from "@/lib/season-view";
 import { pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
 import ui from "@/styles/ui.module.css";
@@ -51,6 +53,14 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
             </div>
           </aside>
         </div>
+        <section className={ui.section} aria-labelledby="year">
+          <h2 id="year" className={ui.h2}>
+            {t.seasons.title}
+          </h2>
+          <p className={`${ui.lead} ${ui.leadGap}`}>{t.seasons.lead}</p>
+          <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} mapHref={href(lang, "/explore")} />
+          <p className={`${ui.small} ${ui.muted}`}>{t.seasons.note}</p>
+        </section>
         <section className={ui.section} aria-labelledby="places">
           <h2 id="places" className={ui.h2}>
             {t.home.placesTitle}

@@ -39,7 +39,7 @@
 /* The working parts, each a way in. */
 .parts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: clamp(28px, 3vw, 44px) clamp(18px, 2vw, 32px);
   margin: 0;
   padding: 0;
@@ -54,7 +54,9 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--r-xl);
+  background: var(--mist);
   transition: box-shadow 0.25s var(--ease-soft);
 }
 
@@ -64,6 +66,11 @@
 
 .part:focus-within .picture {
   box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.picture > div {
+  position: absolute;
+  inset: 0;
 }
 
 .partTitle {

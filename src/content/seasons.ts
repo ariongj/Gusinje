@@ -2,7 +2,8 @@
  * "The year from above": the valley on four clear days, photographed by the
  * Sentinel-2 satellites. The pictures are made by scripts/seasons.py, which
  * holds the same days and the same frame; what each text says can be seen in
- * its picture.
+ * its picture. The same days cover the mountains of the 3D map
+ * (scripts/season-tiles.py).
  */
 
 import { brand } from "@/config/brand";
@@ -22,7 +23,9 @@ export const seasonPlaces: { slug: string; at?: [number, number] }[] = [
   { slug: "lake-plav", at: [75.3, 14.4] },
 ];
 
-export type Season = { id: "winter" | "spring" | "summer" | "autumn"; date: string; name: Localized; text: Localized };
+export type SeasonId = "winter" | "spring" | "summer" | "autumn";
+
+export type Season = { id: SeasonId; date: string; name: Localized; text: Localized };
 
 export const seasons: Season[] = [
   {

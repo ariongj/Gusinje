@@ -66,17 +66,18 @@ export async function pinPoint(page: Page, key: string): Promise<{ x: number; y:
   return last!;
 }
 
-/** The opening view shows both villages in the open part of the map: under the map's top edge, above the strip. */
+/** The opening view shows both villages in the open part of the map: under the map's top edge, above the strip and the row of seasons. */
 export async function expectVillagesInView(page: Page, path: string) {
   await page.goto(path);
   const strip = page.getByRole("navigation", { name: "Places in this view" });
   await expect(strip).toBeVisible({ timeout: 20_000 });
   const map = (await page.getByRole("region", { name: "Map of places and listings" }).boundingBox())!;
+  const seasons = page.getByRole("group", { name: "What the ground looks like" });
   for (const key of ["place:gusinje", "place:vusanje"]) {
     const pin = await pinPoint(page, key);
     // Room for the name over the pin, and for the pin itself under it.
     expect(pin.y - 40, `${path} ${key}`).toBeGreaterThan(map.y);
-    expect(pin.y + 14, `${path} ${key}`).toBeLessThan((await strip.boundingBox())!.y);
+    expect(pin.y + 14, `${path} ${key}`).toBeLessThan(((await seasons.isVisible()) ? await seasons.boundingBox() : await strip.boundingBox())!.y);
     expect(pin.x, `${path} ${key}`).toBeGreaterThan(map.x + 20);
     expect(pin.x, `${path} ${key}`).toBeLessThan(map.x + map.width - 20);
   }

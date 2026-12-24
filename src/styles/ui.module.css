@@ -79,6 +79,11 @@
   color: var(--text);
 }
 
+/* Before a picture. */
+.leadGap {
+  margin-bottom: 20px;
+}
+
 .prose {
   font: 400 16.5px/1.75 var(--font-text);
   color: var(--text);
@@ -163,6 +168,12 @@
   .twoCol {
     grid-template-columns: 1fr;
   }
+}
+
+.rows {
+  display: grid;
+  gap: clamp(40px, 5vw, 80px);
+  padding-top: clamp(16px, 2vw, 32px);
 }
 
 .stack {

@@ -74,6 +74,8 @@ export type Coordinates = {
   lng: number;
   /** "point": a specific spot; "area": the centre of a village, valley or massif. */
   precision: "point" | "area";
+  /** Compass direction the 3D map looks in, where the usual one (away from Gusinje) has a ridge in the way. */
+  look?: number;
   status: VerificationStatus;
   sources: string[];
 };
@@ -111,8 +113,8 @@ export type Credit = {
   href: string;
   /** "Wikimedia Commons", or the owner's name. */
   via: string;
-  /** An illustration made for this guide: credited as such, without a licence line. */
-  kind?: "illustration";
+  /** Made for this guide, credited as such: an illustration, or a picture of the 3D map (map data and satellite named). */
+  kind?: "illustration" | "aerial";
 };
 
 export type Photo = {

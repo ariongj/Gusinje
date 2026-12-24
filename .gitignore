@@ -50,3 +50,4 @@ next-env.d.ts
 
 # Elevation tiles cached by scripts/skyline.mjs
 /.dem-cache/
+__pycache__/

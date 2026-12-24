@@ -1,15 +1,28 @@
 import "server-only";
 
+import type { MapSeason } from "@/components/map/SeasonSwitch";
 import type { SeasonLabel, SeasonView } from "@/components/photos/Seasons";
 import { places, recordPath } from "@/content";
 import { seasonFrame as frame, seasonPicture, seasonPlaces, seasons } from "@/content/seasons";
 import { formatDate, href, type Locale } from "@/i18n/config";
 import { loc } from "@/i18n/localize";
 
+import { spotSeasons } from "./spots";
 import { utm } from "./utm";
 
 export const seasonViews = (lang: Locale): SeasonView[] =>
   seasons.map((s) => ({ id: s.id, src: seasonPicture(s.id), name: loc(s.name, lang), date: formatDate(s.date, lang), text: loc(s.text, lang) }));
+
+/** A mapped place on the same four days, or nothing. */
+export const spotViews = (slug: string, lang: Locale): SeasonView[] =>
+  spotSeasons(slug).map(({ id, src }) => {
+    const s = seasons.find((x) => x.id === id)!;
+    return { id, src, name: loc(s.name, lang), date: formatDate(s.date, lang) };
+  });
+
+/** The same four days, for the 3D map's season switch. */
+export const mapSeasons = (lang: Locale): MapSeason[] =>
+  seasons.map((s) => ({ id: s.id, name: loc(s.name, lang), date: formatDate(s.date, lang), year: s.date.slice(0, 4) }));
 
 /** Where each named place is on the picture, in percent from its left and top edges. */
 export const seasonLabels = (lang: Locale): SeasonLabel[] =>

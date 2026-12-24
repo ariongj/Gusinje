@@ -46,6 +46,8 @@ page, card and map entry then say so.
 | Code, texts, drawn illustrations, page design | Made for this project; the repository carries no licence file | Settle the transfer or licence in the sale agreement |
 | 30 landscape photos | Wikimedia Commons authors: CC BY, CC BY-SA, CC0, public domain (each listed on `/credits`); resized copies are in `public/photos` | Not anyone's to sell. They can stay in use with their credits; edited CC BY-SA photos keep that licence |
 | Map data | OpenStreetMap contributors (ODbL), via OpenFreeMap | Attribution stays on the map |
+| Satellite pictures (seasons on the map, "The year from above", views of places and listings) | Made for this project from Copernicus Sentinel-2 data (free, also for commercial use) | Keep the line "Contains modified Copernicus Sentinel data [year]"; the views also show OpenStreetMap data |
+| 28 films | Their makers, on YouTube | Only links and an embedded player, no copies. Not part of the package; ask a maker before any other use |
 | Elevation | Mapzen terrain tiles (SRTM and others) on AWS Open Data | Attribution stays on the map |
 | 50 business entries | Overture Maps Foundation (CDLA Permissive 2.0) | Attribution stays; every entry is marked "not checked" |
 | 5 accommodation entries | Names and types read from the Gusinje Tourism Organisation's public pages | Facts only; no text, photo or logo was copied |

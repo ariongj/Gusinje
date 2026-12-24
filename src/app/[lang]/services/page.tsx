@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { PageIntro } from "@/components/content/PageIntro";
 import { Notice } from "@/components/ui/Notice";
+import { commonsPhotos } from "@/content/photos";
 import { serviceGroups, services } from "@/content/services";
 import { getSource } from "@/content/sources";
 import { getMessages, resolveLocale } from "@/i18n";
@@ -25,7 +26,7 @@ export default async function ServicesPage({ params }: PageProps<"/[lang]/servic
   const t = getMessages(lang);
   return (
     <>
-      <PageIntro lang={lang} t={t} title={t.services.title} lead={t.services.intro} crumbs={[[t.nav.home, href(lang)]]} />
+      <PageIntro lang={lang} t={t} title={t.services.title} lead={t.services.intro} crumbs={[[t.nav.home, href(lang)]]} photo={commonsPhotos.gusinjeValley} />
       <div className={cx(ui.wrap, ui.afterIntro)}>
         <Notice tone="info">{t.services.note}</Notice>
         <nav className={styles.jump} aria-label={t.services.title}>

@@ -4,8 +4,6 @@
  * section is a proposal only — nothing in it is agreed, approved or endorsed.
  */
 
-import type { MapIcon } from "@/components/map/icons";
-import type { ArtTone } from "@/components/ui/ArtTile";
 
 import type { Localized } from "./types";
 
@@ -196,7 +194,8 @@ export const aboutPlatform: { lead: Localized; sections: ProseSection[] } = {
 };
 
 /** One working part of the platform, shown on the concept page with a link into it. */
-export type ConceptPart = { path: string; icon: MapIcon; tone: ArtTone; title: Localized; text: Localized };
+/** `path` also names its picture: public/screens/<lang>/<path>-<width>.webp (scripts/screens.mjs). */
+export type ConceptPart = { path: string; title: Localized; text: Localized };
 
 export const partners: {
   status: Localized;
@@ -221,19 +220,15 @@ export const partners: {
   parts: [
     {
       path: "/explore",
-      icon: "mountain",
-      tone: "forest",
       title: { en: "The valley in 3D", sq: "Lugina në 3D", cnr: "Dolina u 3D" },
       text: {
-        en: "Real terrain from elevation data. Fly into a place, lay the map flat, or read the same places as a list.",
-        sq: "Terren i vërtetë nga të dhënat e lartësisë. Fluturoni drejt një vendi, shtrijeni hartën, ose lexoni të njëjtat vende si listë.",
-        cnr: "Stvarni teren iz podataka o visini. Doletite do mjesta, položite kartu ili čitajte ista mjesta kao spisak.",
+        en: "Real mountains under real satellite pictures, in any of four seasons. Fly into a place, lay the map flat, or read it all as a list.",
+        sq: "Male të vërteta nën pamje të vërteta satelitore, në cilëndo nga katër stinët. Fluturoni drejt një vendi, shtrijeni hartën ose lexoni gjithçka si listë.",
+        cnr: "Stvarne planine pod stvarnim satelitskim snimcima, u bilo kojem od četiri godišnja doba. Doletite do mjesta, položite kartu ili čitajte sve kao spisak.",
       },
     },
     {
       path: "/valley",
-      icon: "view",
-      tone: "water",
       title: { en: "A valley that explains itself", sq: "Një luginë që shpjegohet vetë", cnr: "Dolina koja sama sebe objašnjava" },
       text: {
         en: "A model of the land to turn by hand: ice comes and goes, a lake dries, and the sun moves over the ridges on any day of the year.",
@@ -243,8 +238,6 @@ export const partners: {
     },
     {
       path: "/hunt",
-      icon: "compass",
-      tone: "gold",
       title: { en: "A treasure hunt", sq: "Një gjueti thesari", cnr: "Potraga za blagom" },
       text: {
         en: "Clues to real places, a hot-or-cold compass, stamps on site and badges: a reason to visit the next place too.",
@@ -254,8 +247,6 @@ export const partners: {
     },
     {
       path: "/tours",
-      icon: "view",
-      tone: "dusk",
       title: { en: "Guided flights", sq: "Fluturime të udhëhequra", cnr: "Vođeni letovi" },
       text: {
         en: "Narrated tours over the 3D map, and trip plans flown stop by stop. Each has a text version.",
@@ -265,8 +256,6 @@ export const partners: {
     },
     {
       path: "/plan",
-      icon: "route",
-      tone: "water",
       title: { en: "A trip planner", sq: "Një planifikues udhëtimi", cnr: "Planer putovanja" },
       text: {
         en: "Save places, group them by day, print them or share a link. No account, and nothing leaves the phone.",
@@ -276,8 +265,6 @@ export const partners: {
     },
     {
       path: "/stay",
-      icon: "bed",
-      tone: "clay",
       title: { en: "A fair directory", sq: "Një drejtori e drejtë", cnr: "Pravičan imenik" },
       text: {
         en: "Listings in A–Z order that say what was checked and what the business said. Owners can claim theirs.",
@@ -286,9 +273,16 @@ export const partners: {
       },
     },
     {
+      path: "/films",
+      title: { en: "Films and photos", sq: "Filma dhe foto", cnr: "Filmovi i fotografije" },
+      text: {
+        en: "Films by people who were there, a wall of photos with their authors, and the valley's year seen from space.",
+        sq: "Filma nga njerëz që kanë qenë atje, një mur fotografish me autorët e tyre dhe viti i luginës i parë nga hapësira.",
+        cnr: "Filmovi ljudi koji su bili tamo, zid fotografija s njihovim autorima i godina u dolini viđena iz svemira.",
+      },
+    },
+    {
       path: "/admin",
-      icon: "shield",
-      tone: "stone",
       title: { en: "An editor's overview", sq: "Një pasqyrë për redaktorët", cnr: "Pregled za urednike" },
       text: {
         en: "What is verified, what is missing and what still needs translating, for every record on the site.",

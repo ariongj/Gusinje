@@ -19,7 +19,7 @@
   top: 50%;
   width: 100%;
   aspect-ratio: 3 / 2;
-  transform: translateY(-52%);
+  transform: translateY(-50%);
 }
 
 /* Each season lies over the one before and fades in as its turn comes. */
@@ -215,12 +215,15 @@
 }
 
 .text {
-  /* Room for the longest text, so the page doesn't jump when the season changes. */
-  min-height: 5em;
-  margin: 12px 0 0;
+  margin: 12px 0 14px;
   max-width: 82ch;
   font: 400 clamp(16px, 1.25vw, 18px) / 1.65 var(--font-text);
   color: var(--text);
+}
+
+/* Room for the longest text, so the page doesn't jump when the season changes. */
+.long {
+  min-height: 5em;
 }
 
 @media (max-width: 700px) {
@@ -247,7 +250,25 @@
     height: 48px;
   }
 
-  .text {
+  .long {
     min-height: 8.3em;
+  }
+}
+
+/* One place from the air: the whole picture, its pin in the middle. */
+.window.place {
+  aspect-ratio: 16 / 11;
+}
+
+.place .view {
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+  transform: none;
+}
+
+@media (max-width: 700px) {
+  .window.place {
+    aspect-ratio: 1;
   }
 }

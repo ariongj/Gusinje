@@ -39,6 +39,9 @@ test.describe("Explore: 3D, map and list share the same records", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expectVillagesInView(page, "/en/explore/");
     await expectVillagesInView(page, "/en/explore/?view=map");
+    // A low window, such as a small laptop's.
+    await page.setViewportSize({ width: 1200, height: 720 });
+    await expectVillagesInView(page, "/en/explore/");
   });
 
   test("full-screen view: the place strip gives each place its own view; previous / next step through them", async ({ page, errors }) => {
@@ -309,11 +312,12 @@ test("first visit through a link to a place: the camera goes in and stays there"
   });
   await page.goto("/en/explore/?place=grlja");
   const zoom = () => page.evaluate(() => (window as unknown as { __valleyMap?: { getZoom(): number } }).__valleyMap?.getZoom() ?? 0);
-  await expect.poll(zoom, { timeout: 20_000 }).toBeGreaterThan(14.5);
+  // (From 11.5 over the whole valley to 14, where the satellite's picture is still sharp.)
+  await expect.poll(zoom, { timeout: 20_000 }).toBeGreaterThan(13.9);
   // The opening flight over the mountains must not pull it back out afterwards.
   for (let i = 0; i < 8; i++) {
     await page.waitForTimeout(600);
-    expect(await zoom()).toBeGreaterThan(14.5);
+    expect(await zoom()).toBeGreaterThan(13.9);
   }
   // The place stands in the open between the buttons and its card, with room for its name above it.
   const pin = await page.evaluate(() => {
@@ -406,4 +410,33 @@ test("useful services and history pages: sourced, with tap-to-call emergency num
   await page.goto("/en/about/history/");
   await expect(page.getByRole("heading", { level: 1, name: "History & culture" })).toBeVisible();
   await expect(page.getByText("Accounts of this period differ sharply")).toBeVisible();
+});
+
+test("the 3D map wears the season: today's first, another by button or link, or the drawn map", async ({ page, errors }) => {
+  void errors;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // It is October.
+  await page.addInitScript(() => {
+    Date.prototype.getMonth = () => 9;
+  });
+  const layers = () =>
+    page.evaluate(() =>
+      ((window as unknown as { __valleyMap?: { getStyle(): { layers: { id: string }[] } } }).__valleyMap?.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith("season-")),
+    );
+  await page.goto("/en/explore/");
+  const ground = page.getByRole("group", { name: "What the ground looks like" });
+  await expect(ground.getByRole("button", { name: "Autumn" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await expect.poll(layers, { timeout: 40_000 }).toEqual(["season-autumn-wide", "season-autumn-near"]);
+
+  await ground.getByRole("button", { name: "Winter" }).click();
+  await expect(page).toHaveURL(/season=winter/);
+  await expect.poll(layers, { timeout: 40_000 }).toEqual(["season-winter-wide", "season-winter-near"]);
+
+  await ground.getByRole("button", { name: "Drawn" }).click();
+  await expect(page).toHaveURL(/season=drawn/);
+  await expect.poll(layers, { timeout: 40_000 }).toEqual([]);
+
+  // The flat map stays drawn unless asked.
+  await page.goto("/en/explore/?view=map");
+  await expect(ground.getByRole("button", { name: "Drawn" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
 });

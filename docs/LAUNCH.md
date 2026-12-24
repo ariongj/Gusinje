@@ -1,6 +1,6 @@
 # Launch readiness
 
-Status on 21 December 2026: **a working concept, not ready for public launch.** The platform works
+Status on 24 December 2026: **a working concept, not ready for public launch.** The platform works
 end to end, but its content has only been checked against published sources, the translations are
 unreviewed, nobody runs it, and no backend or partnership exists. A `noindex` preview with labelled
 demo listings is published on GitHub Pages; it has not been announced or submitted anywhere. This
@@ -12,6 +12,7 @@ list is for whoever takes the concept on; see also [HANDOVER.md](HANDOVER.md).
 - Explore: real-terrain 3D map (elevation data + OpenStreetMap) that also lies flat as a map, plus a list, on the same records, filters, legend, deep links, four themed virtual tours and four journeys (the trip plans flown stop by stop), map/photo fallback without WebGL.
 - 18 place pages (10 on the map; 7 marked as hidden gems further afield), 57 listings (50 of them from open map data, marked "not checked"), 6 walk/hike pages, 9 travel guides, 4 itinerary templates, 4 tours and over 100 cited sources — each page with sources, check dates, share link and QR code.
 - The valley's story on the home page and "How the valley works" (`/valley`): a model of the land that shows heights, the ice-age glacier, the seasonal lake and the sun on any day; pictures instead where WebGL is missing or data saver is on.
+- Films & photos: 28 films by visitors and locals, played from YouTube only when pressed, a wall of the guide's photos with their authors, and the valley's year from the Sentinel-2 satellites. The 3D map wears the same four seasons, and every mapped place shows its own year.
 - Treasure hunt: 4 hunts with 18 clues, a hot-or-cold compass, stamps on site or by hand, an explorer's passport with badges, and "Spin the compass" to pick a place.
 - The concept page (`/partners`): what is in it, its working parts, what is left, a pilot.
 - Useful services (13 entries: emergency numbers, mountain rescue, police, tourist office, national park, health, pharmacy, hospital, cash, buses, guides) and a history & culture page (timeline of 7 periods, 6 culture notes).
@@ -70,6 +71,8 @@ list is for whoever takes the concept on; see also [HANDOVER.md](HANDOVER.md).
 - [ ] **Demo content off at launch**: the preview builds with `NEXT_PUBLIC_DEMO=true` (`.github/workflows/pages.yml`) — 18 invented listings, example events, the "taste" and "what's on" sections and illustration placeholders, all labelled "Demo". Remove that line before any public launch; a build without it contains none of the demo content (checked by the content tests). Replace demo listings with real businesses as they join.
 - [ ] **Food and culture texts** (home "A taste of the valley", demo only for now): have a local editor check the descriptions of flija, burek and pite, trout, cheese, kajmak and honey before they appear outside the demo.
 - [ ] **Businesses from open map data** (50 listings, `src/content/openData.ts`): imported from Overture Maps on 10 October 2026 — name, type, position and own website/Facebook only, all marked "not checked". Before launch: check each one (open? right place? right type?), remove what's closed or wrong, and invite the rest to claim their listing. Positions shared by several records were dropped (31 listings have no pin).
+- [ ] **Films** (`src/content/films.ts`): each was chosen by its title, maker and a few frames, not watched to the end. Watch each one, and ask its maker before using a film anywhere else. Run `node scripts/films.mjs` now and then: films disappear.
+- [ ] **Pictures of listings**: listings without their own photo show a view from the air (of the spot, or of the town when the spot isn't known). They are labelled as such; replace them with photos from the businesses.
 - [ ] **Photo quality**: Commons photos are now served up to 1920/3840 px where the original allows (`src/lib/image-loader.ts`, `photos.ts`). Several originals are small (Vuthaj 1440 px, Karanfili 1600 px, Krojet 1440 px) — replace them when better free or permitted photos are found. A professional shoot of Vusanje, Grlja and Oko Skakavice (with written permission) would lift the site most.
 
 ## Performance and accessibility notes

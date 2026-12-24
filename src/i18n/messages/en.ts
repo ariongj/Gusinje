@@ -104,6 +104,7 @@ export const en = {
     openData: "Open data · not checked",
     demo: "Demo",
     illustration: "Illustration made for this guide",
+    aerial: "Seen from above. Contains modified Copernicus Sentinel data 2026; map data © OpenStreetMap contributors",
   },
   verification: {
     title: "About this information",
@@ -188,6 +189,8 @@ export const en = {
     services: "Services & guides",
   },
   explore: {
+    surface: "What the ground looks like",
+    drawn: "Drawn",
     title: "Explore in 3D",
     intro:
       "Fly over the real valley in 3D, lay it flat as a map, or browse the same places as a list. Pick anything to see what it is, then open its page.",
@@ -659,6 +662,9 @@ export const en = {
     previousPhoto: "Previous photo",
   },
   seasons: {
+    see3d: "See it in 3D",
+    ofPlace: "{name} through the year",
+    noteSpot: "Pictures of the 3D map. They contain modified Copernicus Sentinel data 2024 and 2026; map data © OpenStreetMap contributors.",
     title: "The year from above",
     lead: "Four clear days, photographed by Europe's Sentinel-2 satellites. Drag through the year, or press play.",
     slider: "Time of year",

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
 import { Prose } from "@/components/content/Prose";
 import { TranslationNotice } from "@/components/content/TranslationNotice";
-import { ArtTile } from "@/components/ui/ArtTile";
 import { Notice } from "@/components/ui/Notice";
+import { Photo } from "@/components/ui/Photo";
 import { absoluteUrl, brand } from "@/config/brand";
 import { hunts, places, routes, tours } from "@/content";
 import { partners } from "@/content/pages";
@@ -67,7 +67,7 @@ export default async function PartnersPage({ params }: PageProps<"/[lang]/partne
             {partners.parts.map((part) => (
               <li key={part.path} className={styles.part} data-reveal="up">
                 <div className={styles.picture}>
-                  <ArtTile icon={part.icon} tone={part.tone} id={`concept${part.path}`} />
+                  <Photo src={`${brand.basePath}/screens/${lang}${part.path}-960.webp`} alt="" sizes="(max-width: 700px) 100vw, 420px" />
                 </div>
                 <h3 className={styles.partTitle}>
                   <Link href={href(lang, part.path)} prefetch={false}>

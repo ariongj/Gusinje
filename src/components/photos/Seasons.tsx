@@ -6,18 +6,22 @@ import { useEffect, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/client";
 import { cx } from "@/lib/cx";
+import ui from "@/styles/ui.module.css";
 
 import styles from "./Seasons.module.css";
 
-export type SeasonView = { id: string; src: string; name: string; date: string; text: string };
+export type SeasonView = { id: string; src: string; name: string; date: string; text?: string };
 export type SeasonLabel = { name: string; href: string; x: number; y: number };
 
 /** How long "play" stays on a season and how long it takes to reach the next, in milliseconds. */
 const STAY = 1500;
 const TURN = 1700;
 
-/** The same view on four days, one melting into the next as the slider moves. */
-export function Seasons({ seasons, labels }: { seasons: SeasonView[]; labels: SeasonLabel[] }) {
+/**
+ * The same view on four days, one melting into the next as the slider moves.
+ * `of` names what the pictures show; `mapHref` opens the 3D map there (the season is added).
+ */
+export function Seasons({ seasons, labels = [], of, mapHref }: { seasons: SeasonView[]; labels?: SeasonLabel[]; of?: string; mapHref: string }) {
   const { t } = useI18n();
   const last = seasons.length - 1;
   const root = useRef<HTMLDivElement>(null);
@@ -68,10 +72,10 @@ export function Seasons({ seasons, labels }: { seasons: SeasonView[]; labels: Se
 
   return (
     <div ref={root} className={styles.year}>
-      <div className={styles.window}>
+      <div className={cx(styles.window, of && styles.place)}>
         <div className={styles.view}>
           {seasons.map((s, i) => (
-            <Image key={s.id} src={s.src} alt={i === nearest ? `${s.name}, ${s.date}: ${s.text}` : ""} fill sizes="(max-width: 700px) 640px, (max-width: 1280px) 100vw, 1280px" className={styles.picture} style={{ ["--n" as string]: i }} />
+            <Image key={s.id} src={s.src} alt={i === nearest ? `${of ? `${of}. ` : ""}${s.name}, ${s.date}${s.text ? `: ${s.text}` : ""}` : ""} fill sizes="(max-width: 700px) 640px, (max-width: 1280px) 100vw, 1280px" className={styles.picture} style={{ ["--n" as string]: i }} />
           ))}
           {labels.map((label) => (
             <Link key={label.href} href={label.href} className={cx(styles.label, label.x > 60 && styles.left)} style={{ left: `${label.x}%`, top: `${label.y}%` }} prefetch={false}>
@@ -79,9 +83,12 @@ export function Seasons({ seasons, labels }: { seasons: SeasonView[]; labels: Se
             </Link>
           ))}
         </div>
-        <p className={styles.north} aria-hidden="true">
-          N
-        </p>
+        {/* The picture straight from above has north at the top. */}
+        {!of && (
+          <p className={styles.north} aria-hidden="true">
+            N
+          </p>
+        )}
       </div>
       <div className={styles.controls}>
         <button type="button" className={styles.play} aria-label={playing ? t.seasons.pause : t.seasons.play} title={playing ? t.seasons.pause : t.seasons.play} onClick={play}>
@@ -131,9 +138,12 @@ export function Seasons({ seasons, labels }: { seasons: SeasonView[]; labels: Se
           </div>
         </div>
       </div>
-      <p className={styles.text}>
+      <p className={cx(styles.text, season.text && styles.long)}>
         <strong>{season.date}</strong> {season.text}
       </p>
+      <Link href={`${mapHref}${mapHref.includes("?") ? "&" : "?"}season=${season.id}`} className={ui.buttonSmall} prefetch={false}>
+        {t.seasons.see3d}
+      </Link>
     </div>
   );
 }

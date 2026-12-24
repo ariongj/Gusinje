@@ -67,7 +67,7 @@ export default async function FilmsPage({ params }: PageProps<"/[lang]/films">) 
             {t.seasons.title}
           </h2>
           <p className={styles.text}>{t.seasons.lead}</p>
-          <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} />
+          <Seasons seasons={seasonViews(lang)} labels={seasonLabels(lang)} mapHref={href(lang, "/explore")} />
           <p className={styles.small}>{t.seasons.note}</p>
         </section>
         <section className={styles.photos} aria-labelledby="photos">

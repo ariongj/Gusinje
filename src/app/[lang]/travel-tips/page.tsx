@@ -6,6 +6,7 @@ import { PageIntro } from "@/components/content/PageIntro";
 import { SearchableList } from "@/components/content/SearchableList";
 import { Notice } from "@/components/ui/Notice";
 import { guides, itineraries } from "@/content";
+import { commonsPhotos } from "@/content/photos";
 import { getMessages, resolveLocale } from "@/i18n";
 import { href } from "@/i18n/config";
 import { fold, loc } from "@/i18n/localize";
@@ -15,7 +16,7 @@ import ui from "@/styles/ui.module.css";
 export async function generateMetadata({ params }: PageProps<"/[lang]/travel-tips">): Promise<Metadata> {
   const lang = resolveLocale((await params).lang);
   const t = getMessages(lang);
-  return pageMetadata({ lang, path: "/travel-tips", title: t.tips.title, description: t.tips.intro });
+  return pageMetadata({ lang, path: "/travel-tips", title: t.tips.title, description: t.tips.intro, image: commonsPhotos.ropojanaMeadow });
 }
 
 export default async function TipsPage({ params }: PageProps<"/[lang]/travel-tips">) {
@@ -23,7 +24,7 @@ export default async function TipsPage({ params }: PageProps<"/[lang]/travel-tip
   const t = getMessages(lang);
   return (
     <>
-      <PageIntro lang={lang} t={t} title={t.tips.title} lead={t.tips.intro} crumbs={[[t.nav.home, href(lang)]]}>
+      <PageIntro lang={lang} t={t} title={t.tips.title} lead={t.tips.intro} crumbs={[[t.nav.home, href(lang)]]} photo={commonsPhotos.ropojanaMeadow}>
         <div className={ui.actions}>
           <Link href={href(lang, "/services")} className={ui.button}>
             {t.footer.services}

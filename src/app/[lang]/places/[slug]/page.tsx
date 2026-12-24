@@ -14,6 +14,7 @@ import { TripButton } from "@/components/content/TripButton";
 import { FilmRow } from "@/components/films/FilmRow";
 import { StampButton } from "@/components/hunt/StampButton";
 import { PhotoWall } from "@/components/photos/PhotoWall";
+import { YearOfPlace } from "@/components/photos/YearOfPlace";
 import { VerificationPanel } from "@/components/content/VerificationPanel";
 import { Notice } from "@/components/ui/Notice";
 import { absoluteUrl, brand, fileUrl } from "@/config/brand";
@@ -25,6 +26,7 @@ import { href, locales } from "@/i18n/config";
 import { isFallback, loc } from "@/i18n/localize";
 import { placeIcon } from "@/lib/explore-data";
 import { filmView } from "@/lib/film-data";
+import { spotPhoto } from "@/lib/spots";
 import { wallPhoto } from "@/lib/photo-wall";
 import { jsonLd, pageMetadata } from "@/lib/seo";
 import detail from "@/styles/detail.module.css";
@@ -61,7 +63,7 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
   const placeTours = toursForPlace(slug);
   const placeHunts = huntsForPlace(slug);
   const placeFilms = filmsForPlace(slug).slice(0, 2);
-  const [lead = placeholderPicture(place.category), ...gallery] = place.photos;
+  const [lead = placeholderPicture(place.category) ?? spotPhoto(slug, name), ...gallery] = place.photos;
 
   const structured = {
     "@context": "https://schema.org",
@@ -139,6 +141,8 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/places/[s
                 </ul>
               </section>
             )}
+
+            <YearOfPlace slug={slug} name={name} mapHref={`${href(lang, "/explore")}?place=${slug}`} lang={lang} t={t} />
 
             {place.warnings && place.warnings.length > 0 && (
               <Notice tone="safety" title={t.place.warnings}>

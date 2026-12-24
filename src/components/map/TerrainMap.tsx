@@ -13,7 +13,7 @@ import { cx } from "@/lib/cx";
 import imageLoader from "@/lib/image-loader";
 
 import { contourTiles } from "./contours";
-import { keepAboveGround } from "./ground";
+import { cameraDistance, clearBearing, keepAboveGround } from "./ground";
 import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
 import {
   addMissingImage,
@@ -30,6 +30,8 @@ import {
   SOURCE_BUSINESSES,
   SOURCE_PLACES,
 } from "./placeLayers";
+import { showSeason } from "./seasonLayer";
+import type { MapSeason } from "./SeasonSwitch";
 import { cheapPositions, keepSmooth, ScaleBar } from "./smooth";
 import styles from "./TerrainMap.module.css";
 
@@ -52,6 +54,8 @@ type Props = {
   insets?: Insets;
   /** Keys stamped in the explorer's passport: their pins carry a tick. */
   found?: ReadonlySet<string>;
+  /** The satellite's picture of this season covers the ground; without one the map is drawn. */
+  season?: MapSeason | null;
   /** WebGL could not start. */
   onFailed?: () => void;
   /** The visitor moved the map themselves. */
@@ -94,8 +98,12 @@ function pointCamera(target: Extract<CameraTarget, { kind: "point" }>, mode: Map
     : { center: [target.lng, target.lat], zoom: zoom - 0.4, bearing: 0, pitch: 0 };
 }
 
-/** The whole valley from the south-facing air; a narrow screen stands further back to get the same places in. */
-const overview3d = (host: HTMLElement): Camera => (host.clientWidth < 700 ? { ...OVERVIEW, zoom: OVERVIEW.zoom - 0.45 } : OVERVIEW);
+/** The whole valley from the south-facing air; a narrow screen, or a low one, stands further back to get the same places in. */
+function overview3d(host: HTMLElement, open: Partial<Padding> | undefined): Camera {
+  const narrow = host.clientWidth < 700;
+  const height = Math.max(200, host.clientHeight - px(open?.top) - px(open?.bottom));
+  return { ...OVERVIEW, zoom: OVERVIEW.zoom - (narrow ? 0.45 : 0) + Math.min(0, Math.log2(height / (narrow ? 340 : 440))) };
+}
 
 /** The whole valley laid flat, as large as the open part of the screen allows. */
 function overviewFlat(host: HTMLElement, open: Partial<Padding> | undefined): Camera {
@@ -110,7 +118,7 @@ function overviewFlat(host: HTMLElement, open: Partial<Padding> | undefined): Ca
 function cameraFor(target: CameraTarget, mode: MapMode, host: HTMLElement, open: Partial<Padding> | undefined): Camera {
   if (target.kind === "point") return pointCamera(target, mode);
   if (mode === "2d") return overviewFlat(host, open);
-  return target.kind === "valley" ? VALLEY : overview3d(host);
+  return target.kind === "valley" ? VALLEY : overview3d(host, open);
 }
 
 /** The base map's style, or null when it can't be had quickly (offline, blocked). */
@@ -262,6 +270,7 @@ export function TerrainMap({
   touring = false,
   insets,
   found = NO_FOUND,
+  season = null,
   onFailed,
   onInteract,
   className,
@@ -283,6 +292,7 @@ export function TerrainMap({
   /** A place, a tour or the visitor's own hand has the camera: the opening flight stays out of it. */
   const takenRef = useRef(false);
   const modeRef = useRef(mode);
+  const onPhotoRef = useRef(!!season);
   const insetsRef = useRef(insets);
   const onSelectRef = useRef(onSelect);
   const onFailedRef = useRef(onFailed);
@@ -310,6 +320,7 @@ export function TerrainMap({
     onFailedRef.current = onFailed;
     onInteractRef.current = onInteract;
     insetsRef.current = insets;
+    onPhotoRef.current = !!season;
     tRef.current = t;
     itemsRef.current = items;
   });
@@ -341,7 +352,7 @@ export function TerrainMap({
             intro = true;
           }
         }
-        const start = intro ? ABOVE : modeRef.current === "3d" ? overview3d(host) : overviewFlat(host, insetsRef.current);
+        const start = intro ? ABOVE : modeRef.current === "3d" ? overview3d(host, insetsRef.current) : overviewFlat(host, insetsRef.current);
         const style = base ? decorateBaseStyle(base, contours) : reliefStyle(contours);
         try {
           map = new lib.Map({
@@ -396,7 +407,7 @@ export function TerrainMap({
             const descend = () => {
               if (started || cancelled || flightRef.current || takenRef.current) return;
               started = true;
-              flightRef.current = fly(m, { ...overview3d(host), padding: paddingOf(m) }, 3200, () => {
+              flightRef.current = fly(m, { ...overview3d(host, insetsRef.current), padding: paddingOf(m) }, 3200, () => {
                 flightRef.current = null;
               });
             };
@@ -766,6 +777,15 @@ export function TerrainMap({
     else if (mode === "2d" && (shot.pitch > 0 || shot.bearing !== 0)) moveCamera(map, { ...shot, pitch: 0, bearing: 0 }, 900);
   }, [mode, status]);
 
+  // The ground: drawn, or a season seen from above.
+  const seasonId = season?.id;
+  const seasonYear = season?.year;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== "ready") return;
+    return showSeason(map, seasonId && seasonYear ? { id: seasonId, year: seasonYear } : null, !reducedMotion());
+  }, [seasonId, seasonYear, status]);
+
   // The places follow the (filtered) items and the selection (a hosted listing highlights its host).
   const selectedItem = selectedKey ? items.find((i) => i.key === selectedKey) : undefined;
   const highlight = selectedItem?.hostKey ?? selectedKey;
@@ -788,7 +808,7 @@ export function TerrainMap({
       const host = item?.hostKey ? items.find((i) => i.key === item.hostKey) : undefined;
       const location = item?.location ?? host?.location;
       if (!location) return;
-      target = { kind: "point", lng: location.lng, lat: location.lat, area: location.precision === "area" };
+      target = { kind: "point", lng: location.lng, lat: location.lat, area: location.precision === "area", bearing: location.look };
     }
     // A moment's delay: picking a place also opens its card, and the flight
     // should aim for the space the card leaves (measured on the next frame).
@@ -799,6 +819,17 @@ export function TerrainMap({
       if (target.kind === "point" && target.zoom === undefined && map.getTerrain()) {
         const ground = (map.queryTerrainElevation(camera.center) ?? 0) / EXAGGERATION;
         camera.zoom -= Math.min(1.6, Math.max(0, (ground - 1200) / 800));
+      }
+      // The photo of the ground is sharp from a little further up, where the slopes around are in the picture, too.
+      if (target.kind === "point" && target.zoom === undefined && onPhotoRef.current && modeRef.current === "3d") {
+        camera.zoom = Math.min(camera.zoom, target.area ? 13.6 : 14);
+        camera.pitch = 62;
+      }
+      // Never from behind a mountain.
+      if (target.kind === "point" && target.bearing === undefined && modeRef.current === "3d" && map.getTerrain()) {
+        const ground = (lng: number, lat: number) => map.queryTerrainElevation([lng, lat]) ?? 0;
+        const [lng, lat] = camera.center;
+        camera.bearing = clearBearing({ lng, lat, pitch: camera.pitch, bearing: camera.bearing, elevation: ground(lng, lat) }, cameraDistance(map, lat, camera.zoom), ground);
       }
       const { left = 0, right = 0, bottom = 0, top = 0 } = insetsRef.current ?? {};
       moveCamera(map, { ...camera, padding: { left, right, bottom, top } }, 2000);

@@ -30,3 +30,18 @@ const ITINERARY_PHOTO: Record<ItineraryLength, Photo> = {
 };
 
 export const itineraryPhoto = (itinerary: Itinerary): Photo => ITINERARY_PHOTO[itinerary.length];
+
+/** Travel tips: a photo of what each is about, none of them on another card of the same page. */
+const TIP_PHOTO: Record<string, Photo> = {
+  "getting-here": commonsPhotos.gusinjeAerial,
+  "where-to-stay": commonsPhotos.vusanjeGuesthouses,
+  "seasons-and-packing": commonsPhotos.karanfilWinter,
+  "food-culture-respect": commonsPhotos.gusinjeHouses,
+  "families-and-accessibility": commonsPhotos.blueEye,
+  "guides-and-outdoor-preparation": commonsPhotos.ropojanaHiker,
+  "money-connectivity-services": commonsPhotos.gusinjeValley,
+  "responsible-travel": commonsPhotos.hridskoLake,
+  "safety-and-emergencies": commonsPhotos.karanfili,
+};
+
+export const tipPhoto = (slug: string): Photo | undefined => TIP_PHOTO[slug];
