@@ -1,19 +1,25 @@
-.switch {
+/* The room between the open panels, above the scale and the credits. */
+.place {
   position: absolute;
   z-index: 500;
-  /* Above the scale and the credits. */
   bottom: calc(var(--inset-bottom, 0px) + var(--season-lift, 34px));
-  left: calc(50% + (var(--inset-left, 0px) - var(--inset-right, 0px)) / 2);
+  left: calc(var(--inset-left, 0px) + 8px);
+  right: calc(var(--inset-right, 0px) + 8px);
   display: var(--season-display, flex);
-  /* Between the open panels; what doesn't fit is reached by scrolling the row. */
-  max-width: calc(100% - var(--inset-left, 0px) - var(--inset-right, 0px) - 16px);
-  overflow-x: auto;
-  scrollbar-width: none;
+  justify-content: center;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
   padding: 4px;
-  transform: translateX(-50%);
+  pointer-events: auto;
   border: 1px solid var(--glass-line);
-  border-radius: var(--r-pill);
+  border-radius: 25px;
   background: var(--panel);
   box-shadow: var(--shadow-soft);
 }
@@ -77,21 +83,27 @@
   opacity: 0.85;
 }
 
-@media (max-width: 1099.98px) {
+@container (max-width: 760px) {
   .date {
     display: none;
   }
 }
 
-/* Phones: all five in one row. */
-@media (max-width: 599.98px) {
+/* Phones, and between two open panels: all five in one row while they fit, else in two. */
+@container (max-width: 540px) {
   .option {
-    min-height: 40px;
-    padding: 0 clamp(5px, calc(5.5vw - 12px), 12px);
+    padding: 0 clamp(5px, calc(5.5cqi - 12px), 12px);
     font-size: 12.5px;
   }
 
   .dot {
+    display: none;
+  }
+}
+
+/* No room at all between the two panels: closing one brings the row back. */
+@container (max-width: 270px) {
+  .switch {
     display: none;
   }
 }

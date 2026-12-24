@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, expectVillagesInView, pinPoint, test, trackWrites } from "./fixtures";
 
@@ -460,6 +460,48 @@ test("a season that can't be fetched: the ground keeps the one it had, and the b
   await expect(ground.getByRole("button", { name: "Summer" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
   await expect(page.getByText("The map background couldn't load", { exact: false })).toBeVisible();
   await expect.poll(showing, { timeout: 20_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+});
+
+/** The view as it stands: its tilt, the height it aims at, and the ground's height there. */
+const viewOf = (page: Page) =>
+  page.evaluate(() => {
+    type Map = { getPitch(): number; getCenterElevation(): number; getCenter(): unknown; queryTerrainElevation(at: unknown): number | null; isMoving(): boolean };
+    const map = (window as unknown as { __valleyMap: Map }).__valleyMap;
+    return { pitch: map.getPitch(), aims: map.getCenterElevation(), ground: map.queryTerrainElevation(map.getCenter()) ?? 0 };
+  });
+
+test("zoomed in with the buttons, laid flat and raised again, the map still stands on its mountains", async ({ page, errors }) => {
+  void errors;
+  // The ground comes from the network again at the switch, later than the camera is there.
+  await page.route(/elevation-tiles-prod/, async (route) => {
+    await new Promise((done) => setTimeout(done, 1200));
+    await route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }).catch(() => {});
+  });
+  await page.goto("/en/explore/?place=vusanje&season=drawn");
+  await expect.poll(() => viewOf(page).then((v) => v.ground, () => 0), { timeout: 60_000 }).toBeGreaterThan(800);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.waitForTimeout(1500);
+  await page.locator('button[data-view="map"]').click();
+  await expect.poll(() => viewOf(page).then((v) => v.pitch), { timeout: 30_000 }).toBeLessThan(1);
+  await page.locator('button[data-view="3d"]').click();
+  await expect
+    .poll(async () => {
+      const { pitch, aims, ground } = await viewOf(page);
+      return ground > 800 && Math.abs(aims - ground) < 60 && pitch > 50;
+    }, { timeout: 45_000 })
+    .toBe(true);
+});
+
+test.describe("With reduced motion", () => {
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+  test("a picked place is seen from the side, as in the flight, not from straight above", async ({ page, errors }) => {
+    void errors;
+    await page.route(/elevation-tiles-prod/, (route) => route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }));
+    await page.goto("/en/explore/");
+    await expect.poll(() => viewOf(page).then((v) => v.ground, () => 0), { timeout: 60_000 }).toBeGreaterThan(800);
+    await page.locator('[data-rail="place:vusanje"]').click();
+    await expect.poll(() => viewOf(page).then((v) => v.pitch > 50 && Math.abs(v.aims - v.ground) < 60), { timeout: 30_000 }).toBe(true);
+  });
 });
 
 test("the 3D ground is set up once; without a graphics chip it is drawn in half-size pictures, with one in full", async ({ page, errors }) => {

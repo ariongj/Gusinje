@@ -14,7 +14,7 @@ import imageLoader from "@/lib/image-loader";
 import { lightweight } from "@/lib/lightweight";
 
 import { contourTiles } from "./contours";
-import { cameraDistance, clearBearing, keepAboveGround, keepPinsInSight } from "./ground";
+import { cameraDistance, clearBearing, keepAboveGround, keepOnGround, keepPinsInSight } from "./ground";
 import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
 import {
   addMissingImage,
@@ -180,7 +180,7 @@ function fly(map: MLMap, to: Shot, duration: number, done?: () => void): () => v
   const startBearing = map.getBearing();
   const startPitch = map.getPitch();
   const startPadding = paddingOf(map);
-  const startElevation = map.getCenterElevation();
+  let startElevation = map.getCenterElevation();
   const turn = ((to.bearing - startBearing + 540) % 360) - 180;
 
   // The curve, in screen pixels at the starting zoom.
@@ -221,6 +221,7 @@ function fly(map: MLMap, to: Shot, duration: number, done?: () => void): () => v
   const start = performance.now();
   let frame = 0;
   let stopped = false;
+  let shownPitch = startPitch;
   const finish = () => {
     stopped = true;
     cancelAnimationFrame(frame);
@@ -233,9 +234,11 @@ function fly(map: MLMap, to: Shot, duration: number, done?: () => void): () => v
     const s = e * length;
     const u = length ? Math.min(1, travelled(s)) : e;
     const zoom = length ? startZoom - Math.log2(width(s)) : lerp(startZoom, to.zoom, e);
+    // Coming from the flat map, no height is known at first: take it as soon as it is.
+    if (!startElevation) startElevation = map.queryTerrainElevation(from) ?? 0;
     // The place's ground sharpens as finer elevation tiles arrive: follow it gently.
     const latest = map.queryTerrainElevation(to.center);
-    if (latest !== null) ground += (latest - ground) * (k < 1 ? 0.12 : 1);
+    if (latest !== null) ground += (latest - ground) * (k < 1 && ground ? 0.12 : 1);
     map.jumpTo({
       center: [lerp(from.lng, to.center[0], u), lerp(from.lat, to.center[1], u)],
       zoom: k < 1 ? zoom : to.zoom,
@@ -249,7 +252,11 @@ function fly(map: MLMap, to: Shot, duration: number, done?: () => void): () => v
         top: px(lerp(startPadding.top, to.padding.top, e)),
       },
     });
-    if (k < 1) frame = requestAnimationFrame(step);
+    // A slope on the way flattens the view (keepAboveGround): stay until it is tilted as asked, or as far as it goes.
+    const pitch = map.getPitch();
+    const rising = to.pitch - pitch > 0.3 && pitch - shownPitch > 0.02 && now - start < ms + 1500;
+    shownPitch = pitch;
+    if (k < 1 || rising) frame = requestAnimationFrame(step);
     else {
       finish();
       done?.();
@@ -451,6 +458,7 @@ export function TerrainMap({
         if (withoutChip(m) || lightweight()) drawPlainly(m);
         keepSmooth(m, moving);
         keepAboveGround(m, lib);
+        keepOnGround(m);
         keepPinsInSight(m, TERRAIN_SOURCE);
         // Close up, pins show the place's photo: loaded once the visitor comes near
         // (and again for new items after a filter or a search).
@@ -632,7 +640,9 @@ export function TerrainMap({
     flightRef.current?.();
     if (reducedMotion() || duration === 0) {
       flightRef.current = null;
-      map.jumpTo(shot);
+      // (Left to itself, MapLibre may jump with a height from before the ground was there: sea level.)
+      const elevation = map.queryTerrainElevation(shot.center);
+      map.jumpTo(elevation === null ? shot : { ...shot, elevation });
       return;
     }
     flightRef.current = fly(map, shot, duration, () => {

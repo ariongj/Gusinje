@@ -103,6 +103,17 @@ export function keepAboveGround(map: MLMap, lib: typeof import("maplibre-gl")) {
 }
 
 /**
+ * After a turn or a press on a zoom button, MapLibre (5.24) goes on holding the
+ * height of the view, and no longer follows ground that arrives later: laid flat
+ * and raised again, the map would stay at sea level, under its own mountains.
+ */
+export function keepOnGround(map: MLMap) {
+  map.on("moveend", () => {
+    if (!map.isMoving()) (map as unknown as { _elevationFreeze: boolean })._elevationFreeze = false;
+  });
+}
+
+/**
  * Pins behind a mountain are hidden, by a picture of distances that MapLibre
  * (5.24) only draws again when the camera moves. Ground that arrives while
  * the camera rests would leave pins hidden behind slopes that are no longer

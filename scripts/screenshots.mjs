@@ -32,8 +32,8 @@ const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_C
 const only = process.env.ONLY?.split(",");
 const wanted = (name) => !only || only.some((n) => name.startsWith(n));
 for (const shot of shots.filter((s) => wanted(s.name))) {
-  // Reduced motion on whole pages: the photos at the top hold still.
-  const context = await browser.newContext(shot.device ? devices[shot.device] : { viewport: { width: 1366, height: 900 }, reducedMotion: shot.full ? "reduce" : "no-preference" });
+  // Reduced motion: the photos at the top hold still, and the map cuts to its view at full quality.
+  const context = await browser.newContext({ ...(shot.device ? devices[shot.device] : { viewport: { width: 1366, height: 900 } }), reducedMotion: "reduce" });
   const page = await context.newPage();
   await fullQuality(page);
   await page.route(/^https?:\/\/(?!localhost)/, (route) => (!shot.full && TILES.test(route.request().url()) ? route.continue() : route.abort()));

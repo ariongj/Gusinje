@@ -46,12 +46,13 @@ type Props = {
   seasons: MapSeason[];
 };
 
-type Insets = { left: number; right: number; bottom: number; top: number };
+/** `lift`: how far the row of seasons stands over the strip of places, for the map's credits in between. */
+type Insets = { left: number; right: number; bottom: number; top: number; lift: number };
 
 /** The row of small buttons over the map while a card is open on a phone (px). */
 const PHONE_ROW = 58;
-/** The row of seasons and the map's credits, over the strip of places. */
-const SEASON_ROW = 72;
+/** What the row of seasons takes from the view, on top of its lift. */
+const SEASON_ROW = 38;
 
 const VIEWS: ExploreView[] = ["3d", "map", "list"];
 
@@ -96,6 +97,7 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
     right: 0,
     bottom: 0,
     top: 0,
+    lift: 34,
   });
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -336,7 +338,7 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
 
   // The map keeps clear of the row of seasons, too (a phone's card hides that row).
   const seasonRow = seasons.length > 0 && view !== "list" && !touring && tour?.phase !== "intro" && !insets.top;
-  const cameraInsets = useMemo(() => (seasonRow ? { ...insets, bottom: insets.bottom + SEASON_ROW } : insets), [insets, seasonRow]);
+  const cameraInsets = useMemo(() => (seasonRow ? { ...insets, bottom: insets.bottom + insets.lift + SEASON_ROW } : insets), [insets, seasonRow]);
 
   // Measure what the panels cover. Wide screens: legend left, card right, rail
   // along the bottom. Phones: the card is a sheet over the bottom of the view.
@@ -348,20 +350,27 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
       const rail = railRef.current?.offsetHeight ?? 0;
       const panel = panelRef.current;
       const legend = legendRef.current;
-      const next: Insets = wide
-        ? {
-            left: legend && legendOpen ? legend.offsetWidth + 16 : 0,
-            right: panel ? panel.offsetWidth + 16 : 0,
-            bottom: rail ? rail + 8 : 0,
-            top: 0,
-          }
-        : {
-            left: 0,
-            right: 0,
-            bottom: panel ? panel.offsetHeight + 8 : rail ? rail + 8 : 0,
-            top: panel ? PHONE_ROW : 0,
-          };
-      setInsets((prev) => (prev.left === next.left && prev.right === next.right && prev.bottom === next.bottom && prev.top === next.top ? prev : next));
+      // In a low window a tour's card stands beside the map's middle, not under it.
+      const card = touring && stage.clientHeight < 500 && stage.clientWidth >= 600 ? stage.querySelector<HTMLElement>('[data-testid="guide-card"]') : null;
+      const lift = parseFloat(getComputedStyle(stage).getPropertyValue("--season-lift")) || 34;
+      const next: Insets = card
+        ? { left: card.offsetWidth + 16, right: 0, bottom: 0, top: 0, lift }
+        : wide
+          ? {
+              left: legend && legendOpen ? legend.offsetWidth + 16 : 0,
+              right: panel ? panel.offsetWidth + 16 : 0,
+              bottom: rail ? rail + 8 : 0,
+              top: 0,
+              lift,
+            }
+          : {
+              left: 0,
+              right: 0,
+              bottom: panel ? panel.offsetHeight + 8 : rail ? rail + 8 : 0,
+              top: panel ? PHONE_ROW : 0,
+              lift,
+            };
+      setInsets((prev) => (prev.left === next.left && prev.right === next.right && prev.bottom === next.bottom && prev.top === next.top && prev.lift === next.lift ? prev : next));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -523,7 +532,7 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
   );
 
   return (
-    <div className={cx(styles.explorer, view !== "list" && styles.immersive, touring && styles.isTouring)}>
+    <div className={cx(styles.explorer, view !== "list" && styles.immersive, touring && styles.isTouring, introOpen && styles.isIntro)}>
       {/* The bar and the stage fill the screen below the site header. */}
       <div className={styles.screen}>
         {/* ------------------------------------------------------------- bar */}
@@ -793,7 +802,7 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
               <p className={styles.tourIntroText}>{tour.data.intro}</p>
               <p className={styles.tourIntroMeta}>{plural(lang, tour.data.stops.length, t.explore.stops)}</p>
               <p className={styles.disclaimer}>{t.explore.tourDisclaimer}</p>
-              <div className={ui.actions}>
+              <div className={cx(ui.actions, styles.tourIntroActions)}>
                 <button ref={beginRef} type="button" className={ui.button} onClick={beginTour}>
                   {t.explore.begin}
                 </button>

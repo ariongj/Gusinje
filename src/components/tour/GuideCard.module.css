@@ -22,9 +22,22 @@
   }
 }
 
-/* Phones, portrait or landscape: dock under the stage as its own card instead
-   of covering half of it. TourExplorer sizes the stage to leave room for it. */
-@media (max-width: 599.98px), (max-height: 560px) {
+/* Low windows and phones held sideways: a narrow column at the left, the map beside it. */
+@media (min-width: 600px) and (max-height: 560px) {
+  .card {
+    left: 8px;
+    bottom: 8px;
+    width: min(330px, 46%);
+    max-height: calc(100% - 16px);
+    padding: 12px 16px 16px;
+    overflow-y: auto;
+    border-radius: var(--r-lg);
+  }
+}
+
+/* Phones: dock under the stage as its own card instead of covering half of it.
+   The explorer sizes the stage to leave room for it. */
+@media (max-width: 599.98px) {
   .card {
     position: relative;
     left: auto;

@@ -156,6 +156,8 @@
 .layer {
   position: absolute;
   inset: 0;
+  /* The map's buttons go by its size. */
+  container-type: size;
 }
 
 .layer[hidden] {
@@ -187,9 +189,22 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* The map's credits take two lines beside an open card. */
+/* The map's credits take two lines beside an open card, and on tablets. */
 .panelOpen {
   --season-lift: 56px;
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .stage {
+    --season-lift: 56px;
+  }
+}
+
+/* A low map has its buttons in two columns. */
+@container (min-width: 900px) and (max-height: 430px) {
+  .mapReset {
+    right: calc(var(--inset-right, 0px) + 12px + 94px + 10px);
+  }
 }
 
 /* ---------- floating legend & filters ---------- */
@@ -619,13 +634,8 @@
   }
 
   /* On a tour the guide card docks under the model, and the two share one
-     screen: the views and filters step aside, the model takes what the card
-     leaves, so "Next stop" is always in reach above the tab bar. */
-  .isTouring .bar,
-  .isTouring .chips {
-    display: none;
-  }
-
+     screen: the model takes what the card leaves, so "Next stop" is always in
+     reach above the tab bar. */
   .isTouring .screen {
     height: auto;
     min-height: calc(100svh - var(--header-h) - var(--tabbar-h, 0px) - var(--banner-h, 0px));
@@ -649,6 +659,46 @@
     position: absolute;
     inset: 0;
     height: auto;
+  }
+}
+
+/* Phones and low windows: a tour and its introduction have the screen to themselves. */
+@media (max-width: 599.98px), (max-height: 560px) {
+  .isTouring .bar,
+  .isIntro .bar {
+    display: none;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .isIntro .screen {
+    min-height: 360px;
+  }
+}
+
+/* Low windows: the map gets the room, as on phones; the title and lead are for screen readers only. */
+@media (min-width: 600px) and (max-height: 560px) {
+  .immersive .heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .immersive .bar {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .immersive .screen {
+    min-height: 460px;
+  }
+
+  .isTouring .screen,
+  .isIntro .screen {
+    min-height: 240px;
   }
 }
 
@@ -911,6 +961,15 @@
   background: var(--panel);
   border: 1px solid var(--glass-line);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+}
+
+/* Always in sight, however little of the text fits. */
+.tourIntroActions {
+  position: sticky;
+  bottom: -20px;
+  margin: 0 -20px -20px;
+  padding: 10px 20px 20px;
+  background: var(--light);
 }
 
 .tourIntroTitle {

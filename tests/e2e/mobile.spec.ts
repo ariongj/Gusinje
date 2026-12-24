@@ -81,6 +81,50 @@ test("guided tour on a phone: \"Next stop\" sits above the tab bar; swipe the ca
   await expect(card.getByText("Stop 1 of 6")).toBeVisible();
 });
 
+test("a phone held sideways: a tour's card stands beside the map, and the place it shows is in sight", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/explore/?tour=valley-highlights");
+  await page.getByRole("button", { name: "Begin" }).tap();
+  const card = page.getByTestId("guide-card");
+  await card.getByRole("button", { name: /Next stop/ }).tap();
+  await expect(card.getByText("Stop 2 of 11")).toBeVisible();
+  const box = (await card.boundingBox())!;
+  expect(box.width).toBeLessThan(844 * 0.5);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          type Map = { project(at: [number, number]): { x: number; y: number }; getContainer(): HTMLElement };
+          const map = (window as unknown as { __valleyMap?: Map }).__valleyMap;
+          if (!map) return false;
+          const at = map.project([19.8339, 42.5619]);
+          const frame = map.getContainer().getBoundingClientRect();
+          const on = document.elementFromPoint(frame.left + at.x, frame.top + at.y);
+          return Boolean(on) && map.getContainer().contains(on);
+        }),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+});
+
+test("a small phone: the tour's introduction has its button in sight; the seasons lie over nothing", async ({ page, errors, isMobile }) => {
+  void errors;
+  test.skip(!isMobile, "phone layout");
+  await page.setViewportSize({ width: 360, height: 612 });
+  await page.goto("/sq/explore/?tour=valley-highlights");
+  const begin = page.getByRole("button", { name: "Fillo" });
+  await expect(begin).toBeVisible();
+  const tabs = (await page.locator("nav").last().boundingBox())!;
+  const at = (await begin.boundingBox())!;
+  expect(at.y + at.height).toBeLessThanOrEqual(tabs.y);
+  await page.getByRole("button", { name: "Jo tani" }).click();
+  for (const name of ["Trego ku jam", "Ekran i plotë"]) await page.getByRole("button", { name }).click({ trial: true });
+  for (const name of ["Vizatim", "Dimër", "Pranverë", "Verë", "Vjeshtë"]) await page.getByRole("button", { name: new RegExp(`^${name}`) }).click({ trial: true });
+});
+
 test("data saver: Explore opens on the map, 3D stays one tap away", async ({ page, errors, isMobile }) => {
   void errors;
   test.skip(!isMobile, "phone layout");

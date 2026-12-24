@@ -16,6 +16,7 @@
 .view {
   position: absolute;
   inset: 0;
+  container-type: inline-size;
 }
 
 /* Each season lies over the one before and fades in as its turn comes. */
@@ -63,6 +64,33 @@
 .label:focus-visible {
   outline: 3px solid var(--gold-light);
   outline-offset: 2px;
+}
+
+/* A small picture: smaller names, and none where they would lie on top of each other. */
+@container (max-width: 520px) {
+  .label {
+    gap: 5px;
+    min-height: 20px;
+    padding: 0 8px 0 5px;
+    transform: translate(-10px, -50%);
+    font-size: 11px;
+  }
+
+  .label::before {
+    width: 9px;
+    height: 9px;
+  }
+
+  .left {
+    padding: 0 5px 0 8px;
+    transform: translate(calc(-100% + 10px), -50%);
+  }
+}
+
+@container (max-width: 380px) {
+  .label {
+    display: none;
+  }
 }
 
 /* Taller to tap, without covering more of the picture. */
@@ -181,9 +209,11 @@
   border-radius: 10px;
 }
 
+/* Four in a row; where they don't fit (enlarged text), two by two. */
 .names {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(25%, (15.6em - 100%) * 999, 50%), 1fr));
+  font-size: clamp(14px, 1.3vw, 17px);
 }
 
 .name {
@@ -192,7 +222,7 @@
   border: 0;
   background: none;
   color: var(--text-soft);
-  font: 600 clamp(14px, 1.3vw, 17px) / 1.2 var(--font-text);
+  font: 600 1em/1.2 var(--font-text);
   cursor: pointer;
 }
 
@@ -222,7 +252,7 @@
   min-height: 5em;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px) and (orientation: portrait) {
   .window {
     aspect-ratio: 5 / 6;
     width: 100%;
@@ -278,7 +308,7 @@
       min-height: 10em;
     }
 
-    .side .name {
+    .names {
       font-size: 15px;
     }
   }
@@ -295,9 +325,49 @@
   aspect-ratio: auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px) and (orientation: portrait) {
   .window.place {
     aspect-ratio: 1;
     width: 100%;
+  }
+}
+
+/* A phone held sideways, or a window as low: the slider beside the picture here, too. */
+@media (max-height: 600px) {
+  @container (min-width: 540px) {
+    .panes {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .window,
+    .window.place {
+      flex: none;
+      width: min(100% - 316px, (100vh - var(--header-h) - 24px) * 1.5);
+    }
+
+    .side {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .controls {
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .play {
+      width: 44px;
+      height: 44px;
+    }
+
+    .names {
+      font-size: 13px;
+    }
+
+    .long {
+      min-height: 8.3em;
+    }
   }
 }

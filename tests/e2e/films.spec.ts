@@ -90,6 +90,11 @@ test("the year from above: keys, names and play all move the picture on", async 
   await page.getByRole("button", { name: "Autumn", exact: true }).click();
   await expect(slider).toHaveAttribute("aria-valuetext", "Autumn, 22 October 2024");
   await expect(slider).toHaveValue("3");
+  // Three quick presses are three seasons back, also while the picture is still on its way.
+  for (let i = 0; i < 3; i++) await slider.press("ArrowLeft");
+  await expect(slider).toHaveValue("0");
+  await page.getByRole("button", { name: "Autumn", exact: true }).click();
+  await expect(slider).toHaveValue("3");
   // At the end of the year, play starts it again.
   await page.getByRole("button", { name: "Play the year" }).click();
   await expect(slider).toHaveAttribute("aria-valuetext", /^Winter/);

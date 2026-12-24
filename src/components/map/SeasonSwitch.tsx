@@ -18,18 +18,20 @@ export function seasonNow(month = new Date().getMonth()): SeasonId {
 export function SeasonSwitch({ seasons, value, onChange }: { seasons: MapSeason[]; value: Surface; onChange: (surface: Surface) => void }) {
   const { t } = useI18n();
   return (
-    <div className={styles.switch} role="group" aria-label={t.explore.surface}>
-      <button type="button" className={styles.option} aria-pressed={value === "drawn"} data-surface="drawn" onClick={() => onChange("drawn")}>
-        <span className={styles.dot} aria-hidden="true" />
-        {t.explore.drawn}
-      </button>
-      {seasons.map((s) => (
-        <button key={s.id} type="button" className={styles.option} aria-pressed={value === s.id} data-surface={s.id} title={`${s.name} · ${s.date}`} onClick={() => onChange(s.id)}>
+    <div className={styles.place}>
+      <div className={styles.switch} role="group" aria-label={t.explore.surface}>
+        <button type="button" className={styles.option} aria-pressed={value === "drawn"} data-surface="drawn" onClick={() => onChange("drawn")}>
           <span className={styles.dot} aria-hidden="true" />
-          {s.name}
-          {value === s.id && <span className={styles.date}>{s.date}</span>}
+          {t.explore.drawn}
         </button>
-      ))}
+        {seasons.map((s) => (
+          <button key={s.id} type="button" className={styles.option} aria-pressed={value === s.id} data-surface={s.id} title={`${s.name} · ${s.date}`} onClick={() => onChange(s.id)}>
+            <span className={styles.dot} aria-hidden="true" />
+            {s.name}
+            {value === s.id && <span className={styles.date}>{s.date}</span>}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

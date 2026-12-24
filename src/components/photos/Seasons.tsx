@@ -28,6 +28,8 @@ export function Seasons({ seasons, labels = [], of, mapHref }: { seasons: Season
   const root = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const frame = useRef(0);
+  /** The season a key or a name asked for, while the picture is on its way there. */
+  const goal = useRef<number | null>(null);
   const [nearest, setNearest] = useState(0);
   const [playing, setPlaying] = useState(false);
   /** The other pictures, too: once the first is in view, or (on data saver) once somebody moves on. */
@@ -43,11 +45,13 @@ export function Seasons({ seasons, labels = [], of, mapHref }: { seasons: Season
   };
   const stop = () => {
     cancelAnimationFrame(frame.current);
+    goal.current = null;
     setPlaying(false);
   };
   /** Moves on from here to `end`, resting at each season on the way if `rest` is set. */
   const run = (end: number, rest: number) => {
     cancelAnimationFrame(frame.current);
+    goal.current = rest ? null : end;
     let from = Number(slider.current?.value ?? 0);
     let to = rest ? Math.min(Math.floor(from) + 1, end) : end;
     let began = performance.now() + (rest ? 250 : 0);
@@ -56,7 +60,10 @@ export function Seasons({ seasons, labels = [], of, mapHref }: { seasons: Season
       const part = Math.min(1, Math.max(0, (now - began) / time));
       show(from + (to - from) * part * part * (3 - 2 * part));
       if (part === 1) {
-        if (to === end) return setPlaying(false);
+        if (to === end) {
+          goal.current = null;
+          return setPlaying(false);
+        }
         from = to;
         to += 1;
         began = now + rest;
@@ -126,12 +133,14 @@ export function Seasons({ seasons, labels = [], of, mapHref }: { seasons: Season
                   show(Number(e.currentTarget.value));
                 }}
                 onKeyDown={(e) => {
-                  // One key press, one season.
+                  // One key press, one season, also while the picture is still on its way to the last one.
                   const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
                   if (!by) return;
                   e.preventDefault();
+                  const next = Math.min(last, Math.max(0, (goal.current ?? nearest) + by));
+                  if (next === goal.current) return;
                   stop();
-                  run(Math.min(last, Math.max(0, nearest + by)), 0);
+                  run(next, 0);
                 }}
               />
               <div className={styles.names}>

@@ -148,6 +148,7 @@ export function keepSmooth(map: MLMap, moving: () => boolean) {
     if (!steps.length) map.off("render", watch);
   };
   if (!steps.length) return;
-  map.on("render", watch);
+  // The first flight says nothing about the chip: the whole map is still being fetched and built.
+  map.once("idle", () => map.on("render", watch));
   map.once("remove", () => window.clearTimeout(timer));
 }
