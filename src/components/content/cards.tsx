@@ -1,6 +1,7 @@
 import { FoundBadge } from "@/components/hunt/FoundBadge";
 import type { MapIcon } from "@/components/map/icons";
 import type { ArtTone } from "@/components/ui/ArtTile";
+import { aerialLabel } from "@/components/ui/PhotoCredit";
 import { businessLegendGroup, recordPath } from "@/content";
 import { placeholderPicture } from "@/content/demo";
 import { itineraryPhoto, routePhoto, tipPhoto, tourPhoto } from "@/content/record-photos";
@@ -43,13 +44,15 @@ export const tipArt: Record<string, { icon: MapIcon; tone: ArtTone }> = {
 };
 
 export function PlaceCard({ place, lang, t, headingLevel }: Common & { place: Place }) {
+  const photo = place.photos[0] ?? placeholderPicture(place.category) ?? spotPhoto(place.slug, loc(place.name, lang));
   return (
     <RecordCard
       href={href(lang, recordPath("place", place.slug))}
       title={loc(place.name, lang)}
       kicker={`${t.placeCategory[place.category]} · ${t.area[place.area]}`}
       text={loc(place.summary, lang)}
-      photo={place.photos[0] ?? placeholderPicture(place.category) ?? spotPhoto(place.slug, loc(place.name, lang))}
+      photo={photo}
+      shows={photo?.credit.kind === "aerial" ? aerialLabel(photo.credit, t) : undefined}
       art={{ icon: placeIcon[place.category], tone: placeTone[place.category], label: t.placeCategory[place.category] }}
       corner={<FoundBadge slug={place.slug} />}
       lang={lang}
@@ -69,13 +72,15 @@ export function PlaceCard({ place, lang, t, headingLevel }: Common & { place: Pl
 
 export function BusinessCard({ business, lang, t, headingLevel }: Common & { business: Business }) {
   const selfReported = business.verification.status === "self-reported";
+  const photo = businessPhoto(business);
   return (
     <RecordCard
       href={href(lang, recordPath("business", business.slug))}
       title={business.name}
       kicker={`${business.categories.map((c) => t.businessCategory[c]).join(" · ")} · ${business.area ? t.area[business.area] : t.area.unknown}`}
       text={loc(business.summary, lang)}
-      photo={businessPhoto(business)}
+      photo={photo}
+      shows={photo?.credit.kind === "aerial" ? aerialLabel(photo.credit, t) : undefined}
       art={{
         icon: businessIcon[business.categories[0]],
         tone: ({ stay: "gold", food: "clay" } as Record<string, ArtTone>)[businessLegendGroup(business)] ?? "dusk",

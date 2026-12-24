@@ -210,9 +210,11 @@ test.describe("Virtual tours", () => {
     const card = page.getByTestId("guide-card");
     await atFirstStop(card);
     await card.getByRole("button", { name: "Voice" }).click();
-    await expect.poll(said).toContain("Welcome to the valley");
+    // (Generous waits: without a graphics chip the map can hold the page for seconds while it flies.)
+    await expect.poll(said, { timeout: 20_000 }).toContain("Welcome to the valley");
     await card.getByRole("button", { name: "Next stop" }).click();
-    await expect.poll(said).toContain("Ali Pasha's Springs");
+    await expect(card.getByText("Stop 2 of 6")).toBeVisible({ timeout: 20_000 });
+    await expect.poll(said, { timeout: 20_000 }).toContain("Ali Pasha's Springs");
     // Reading by hand waits for the visitor; playing goes on by itself.
     await expect(card.getByText("Stop 2 of 6")).toBeVisible();
     await card.getByRole("button", { name: "Play the tour" }).click();
@@ -439,4 +441,88 @@ test("the 3D map wears the season: today's first, another by button or link, or 
   // The flat map stays drawn unless asked.
   await page.goto("/en/explore/?view=map");
   await expect(ground.getByRole("button", { name: "Drawn" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+});
+
+test("a season that can't be fetched: the ground keeps the one it had, and the buttons say so", async ({ page, errors }) => {
+  void errors;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route(/\/tiles\/autumn\//, (route) => route.abort());
+  const ground = page.getByRole("group", { name: "What the ground looks like" });
+  const showing = () =>
+    page.evaluate(() => {
+      const map = (window as unknown as { __valleyMap?: { getStyle(): { layers: { id: string }[] }; getPaintProperty(id: string, name: string): unknown } }).__valleyMap;
+      return (map?.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith("season-") && map!.getPaintProperty(id, "raster-opacity") !== 0);
+    });
+  await page.goto("/en/explore/?season=summer");
+  await expect.poll(showing, { timeout: 40_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+
+  await ground.getByRole("button", { name: "Autumn" }).click();
+  await expect(ground.getByRole("button", { name: "Summer" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
+  await expect(page.getByText("The map background couldn't load", { exact: false })).toBeVisible();
+  await expect.poll(showing, { timeout: 20_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+});
+
+test("quick changes of season, back and forth, end on the last one chosen", async ({ page, errors }) => {
+  void errors;
+  const ground = page.getByRole("group", { name: "What the ground looks like" });
+  const layers = () =>
+    page.evaluate(() =>
+      ((window as unknown as { __valleyMap?: { getStyle(): { layers: { id: string }[] } } }).__valleyMap?.getStyle()?.layers ?? []).map((l) => l.id).filter((id) => id.startsWith("season-")),
+    );
+  await page.goto("/en/explore/?season=summer");
+  await expect.poll(layers, { timeout: 40_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+  await ground.getByRole("button", { name: "Winter" }).click();
+  await expect.poll(layers, { timeout: 40_000 }).toEqual(["season-winter-wide", "season-winter-near"]);
+  // Both have been shown now, so each comes at once, faster than the fade.
+  await ground.evaluate(async (group) => {
+    const press = (name: string) => [...group.querySelectorAll("button")].find((b) => b.textContent?.includes(name))!.click();
+    for (const name of ["Summer", "Winter", "Summer"]) {
+      press(name);
+      await new Promise((done) => setTimeout(done, 300));
+    }
+  });
+  await expect(ground.getByRole("button", { name: "Summer" })).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(layers, { timeout: 40_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+  // (The fade, and whatever an earlier change might still have wanted to take away.)
+  await page.waitForTimeout(3500);
+  expect(await layers()).toEqual(["season-summer-wide", "season-summer-near"]);
+});
+
+test("what mountains hide is worked out again when ground arrives late: no pin stays behind a slope that is gone", async ({ page, errors }) => {
+  void errors;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // The squares of the valley's lower end, with Gusinje, come seconds after the others.
+  await page.route(/elevation-tiles-prod/, async (route) => {
+    const [z, , y] = route.request().url().match(/(\d+)\/(\d+)\/(\d+)\.png/)!.slice(1).map(Number);
+    const south = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 1)) / 2 ** z))) * 180) / Math.PI;
+    if (south > 42.53) await new Promise((go) => setTimeout(go, 6000));
+    await route.fulfill({ status: 200, contentType: "image/png", body: FLAT_1000M }).catch(() => {});
+  });
+  // (MapLibre's own note of when it last drew its picture of distances, which decides which pins show.)
+  type Handle = {
+    on(type: "sourcedata", heard: (e: { sourceId: string; tile?: unknown }) => void): void;
+    loaded(): boolean;
+    areTilesLoaded(): boolean;
+    painter: { terrainFacilitator: { renderTime: number } };
+  };
+  type Seen = { __valleyMap?: Handle; __ground?: { first: number; last: number } };
+  await page.addInitScript(() => {
+    const seen = window as unknown as Seen;
+    const waiting = setInterval(() => {
+      const map = seen.__valleyMap;
+      if (!map) return;
+      clearInterval(waiting);
+      map.on("sourcedata", (e) => {
+        if (e.sourceId === "valley-terrain" && e.tile) seen.__ground = { first: seen.__ground?.first ?? Date.now(), last: Date.now() };
+      });
+    }, 5);
+  });
+  await page.goto("/en/explore/?season=drawn");
+  const ground = () =>
+    page.evaluate(() => {
+      const { __valleyMap: map, __ground: at } = window as unknown as Seen;
+      return map && at && map.loaded() && map.areTilesLoaded() ? { late: at.last - at.first, checked: map.painter.terrainFacilitator.renderTime - at.last } : { late: 0, checked: 0 };
+    });
+  await expect.poll(async () => (await ground()).late, { timeout: 60_000 }).toBeGreaterThan(4000);
+  await expect.poll(async () => (await ground()).checked, { timeout: 20_000 }).toBeGreaterThan(0);
 });

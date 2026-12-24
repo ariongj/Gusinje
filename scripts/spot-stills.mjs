@@ -7,13 +7,15 @@
  *   area-<area>-<n>   the town or valley, without a pin, for listings whose exact spot isn't known
  *   <slug>-<season>   a mapped place in each of the four seasons, always from the same side
  *
- *   npm run build && node scripts/spot-stills.mjs [name …]
+ *   npm run build && node scripts/spot-stills.mjs [name … | --all]
  *
- * Without names it makes what is missing. Needs the internet for the base map
+ * The list notes the position and the satellite's day each view was made from.
+ * Without names the script makes what is missing or was made from others, and
+ * deletes views nobody needs any more. Needs the internet for the base map
  * (OpenFreeMap) and the elevation tiles; behind a proxy, set HTTPS_PROXY.
  */
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,7 +32,9 @@ const PAGES = 3;
 /** Towns and valleys seen whole: where, and from how many sides. */
 const AREAS = { plav: [19.9435, 42.5975, 8], gusinje: [19.8339, 42.5617, 4], vusanje: [19.8403, 42.5294, 3], grbaja: [19.7864, 42.5212, 2] };
 const SEASONS = ["winter", "spring", "summer", "autumn"];
-const only = new Set(process.argv.slice(2));
+const DAYS = Object.fromEntries([...readFileSync(join(ROOT, "src/content/seasons.ts"), "utf8").matchAll(/id: "(\w+)",\s*date: "([\d-]+)"/g)].map(([, id, date]) => [id, date]));
+const all = process.argv.includes("--all");
+const only = new Set(process.argv.slice(2).filter((name) => name !== "--all"));
 
 /** A pin with its tip on the spot. */
 const PIN = Buffer.from(
@@ -160,7 +164,11 @@ try {
   });
   for (const [area, [lng, lat, sides]] of Object.entries(AREAS))
     for (let i = 0; i < sides; i++) jobs.push({ name: `area-${area}-${i + 1}`, season: "summer", lng, lat, zoom: 13.7 + (i % 3) * 0.25, bearing: (210 + i * 137.5) % 360 });
-  const wanted = jobs.filter((job) => (only.size ? only.has(job.name) : !existsSync(join(OUT, `${job.name}-960.webp`))));
+  const list = JSON.parse(readFileSync(LIST, "utf8"));
+  const madeFrom = ({ season, lng, lat }) => ({ at: [lng, lat], day: DAYS[season] });
+  const isFresh = (job) => existsSync(join(OUT, `${job.name}-960.webp`)) && JSON.stringify(list[job.name]) === JSON.stringify(madeFrom(job));
+  const wanted = jobs.filter((job) => all || (only.size ? only.has(job.name) : !isFresh(job)));
+  console.log(`${wanted.length} of ${jobs.length} views to make`);
   await Promise.all(
     Array.from({ length: PAGES }, async (_, n) => {
       let page;
@@ -175,9 +183,13 @@ try {
     }),
   );
   if (!process.env.SPOTS_OUT) {
-    const slugs = [...new Set(readdirSync(OUT).map((file) => file.replace(/-\d+\.webp$/, "")))].sort();
-    writeFileSync(LIST, `${JSON.stringify(slugs, null, 2)}\n`);
-    console.log(`${slugs.length} spots listed in src/content/spots.json`);
+    const names = new Map(jobs.map((job) => [job.name, job]));
+    for (const file of readdirSync(OUT)) if (!names.has(file.replace(/-\d+\.webp$/, ""))) rmSync(join(OUT, file));
+    const made = new Set(wanted.map((job) => job.name));
+    const entries = [...names].filter(([name]) => made.has(name) || list[name]).map(([name, job]) => [name, made.has(name) ? madeFrom(job) : list[name]]);
+    entries.sort(([a], [b]) => (a < b ? -1 : 1));
+    writeFileSync(LIST, `{\n${entries.map(([name, from]) => `  ${JSON.stringify(name)}: ${JSON.stringify(from)}`).join(",\n")}\n}\n`);
+    console.log(`${entries.length} spots listed in src/content/spots.json`);
   }
 } finally {
   await browser.close();

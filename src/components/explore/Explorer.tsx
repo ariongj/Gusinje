@@ -66,6 +66,8 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
   /** What the visitor chose for the ground; until then 3D shows today's season and the flat map is drawn. */
   const [chosen, setChosen] = useState<Surface | null>(null);
   const [today, setToday] = useState<Surface>("drawn");
+  /** What the ground showed before the last choice: it stays if the new season can't be fetched. */
+  const [before, setBefore] = useState<Surface>("drawn");
   const surface: Surface = chosen ?? (mapMode === "3d" ? today : "drawn");
   const season = seasons.find((s) => s.id === surface) ?? null;
   const [groups, setGroups] = useState<Set<LegendGroup>>(() => new Set(legendGroups));
@@ -332,8 +334,8 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
   const selected = selectedKey ? byKey.get(selectedKey) : undefined;
   const showPanel = !!selected && !touring && view !== "list";
 
-  // The camera aims above the row of seasons, too (a phone's card hides that row).
-  const seasonRow = view === "3d" && !touring && tour?.phase !== "intro" && !insets.top;
+  // The map keeps clear of the row of seasons, too (a phone's card hides that row).
+  const seasonRow = seasons.length > 0 && view !== "list" && !touring && tour?.phase !== "intro" && !insets.top;
   const cameraInsets = useMemo(() => (seasonRow ? { ...insets, bottom: insets.bottom + SEASON_ROW } : insets), [insets, seasonRow]);
 
   // Measure what the panels cover. Wide screens: legend left, card right, rail
@@ -611,6 +613,10 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
                   insets={view !== "list" ? cameraInsets : undefined}
                   found={found}
                   season={season}
+                  onSeasonMissing={() => {
+                    setChosen(before);
+                    setBefore("drawn");
+                  }}
                   onSelect={(key) => {
                     if (touring) guide.pause();
                     select(key);
@@ -636,11 +642,12 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
                   focus={mapFocus}
                 />
               )}
-              {webgl === "ok" && !touring && !introOpen && (
+              {webgl === "ok" && seasons.length > 0 && !touring && !introOpen && (
                 <SeasonSwitch
                   seasons={seasons}
                   value={surface}
                   onChange={(next) => {
+                    setBefore(surface);
                     setChosen(next);
                     const now = seasons.find((s) => s.id === next);
                     setAnnounce(now ? `${now.name}, ${now.date}` : t.explore.drawn);
@@ -720,7 +727,7 @@ export function Explorer({ title, lead, items, tours, journeys = [], seasons }: 
           )}
 
           {/* Every place this view can show — one tap flies to it. */}
-          {view !== "list" && !touring && rail.length > 0 && (
+          {view !== "list" && !touring && !introOpen && rail.length > 0 && (
             <nav ref={railRef} className={cx(styles.rail, showPanel && styles.railUnderPanel)} aria-label={t.explore.railLabel}>
               <button type="button" className={styles.railStep} aria-label={t.explore.previousPlace} onClick={() => step(-1)}>
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">

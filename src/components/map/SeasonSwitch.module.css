@@ -5,6 +5,10 @@
   bottom: calc(var(--inset-bottom, 0px) + var(--season-lift, 34px));
   left: calc(50% + (var(--inset-left, 0px) - var(--inset-right, 0px)) / 2);
   display: var(--season-display, flex);
+  /* Between the open panels; what doesn't fit is reached by scrolling the row. */
+  max-width: calc(100% - var(--inset-left, 0px) - var(--inset-right, 0px) - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 2px;
   padding: 4px;
   transform: translateX(-50%);
@@ -16,6 +20,7 @@
 
 .option {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 7px;
   min-height: 40px;
@@ -80,13 +85,9 @@
 
 /* Phones: all five in one row. */
 @media (max-width: 599.98px) {
-  .switch {
-    max-width: calc(100% - 16px);
-  }
-
   .option {
     min-height: 40px;
-    padding: 0 clamp(7px, 2.7vw, 12px);
+    padding: 0 clamp(5px, calc(5.5vw - 12px), 12px);
     font-size: 12.5px;
   }
 

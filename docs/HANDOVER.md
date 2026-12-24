@@ -35,8 +35,14 @@ page, card and map entry then say so.
 4. **Model of the valley**: `scripts/valley-model.mjs` (area, places, rivers, glacier lines), the texts in
    `src/content/valley-story.ts` and the views in `src/components/valley/state.ts`, then
    `node scripts/valley-stills.mjs`. Without a story to tell, remove `ValleyStory` from the home page.
-5. **Businesses from open data**: set the box and areas in `scripts/import-overture.py` and run it.
-6. `npm test` checks references, sources, coordinates, translations and every main flow. Some
+5. **Seasons from above**: pick four clear days and the frame in `scripts/seasons.py`, the squares in
+   `scripts/season-tiles.py`, and run both; put the squares in `seasons` in `src/config/region.ts` and
+   the days, frame, labels and texts in `src/content/seasons.ts`. After a build, set the towns in
+   `scripts/spot-stills.mjs` and run it, then `scripts/screens.mjs`. To do without: `seasons: null` in
+   `region.ts` keeps the map drawn; take `Seasons` off the About, Films and packing pages.
+6. **Films**: `src/content/films.ts`, then `node scripts/films.mjs` to check them.
+7. **Businesses from open data**: set the box and areas in `scripts/import-overture.py` and run it.
+8. `npm test` checks references, sources, coordinates, translations and every main flow. Some
    end-to-end tests name places of this region and need the new ones.
 
 ## What is included, and whose rights apply

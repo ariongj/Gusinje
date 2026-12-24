@@ -29,3 +29,6 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: "1"
       - run: npx playwright test
+      # What each failed page showed, so a failure can be understood from the log.
+      - if: failure()
+        run: find test-results -name error-context.md -exec cat {} + || true

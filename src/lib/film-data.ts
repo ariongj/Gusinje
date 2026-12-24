@@ -10,7 +10,7 @@ import { loc } from "@/i18n/localize";
 
 /** A film as the player needs it, in the page's language. */
 export function filmView(film: Film, lang: Locale): FilmView {
-  const cover = commonsPhotos[film.cover];
+  const cover = film.cover && commonsPhotos[film.cover];
   return {
     id: film.id,
     title: film.title,
@@ -18,7 +18,7 @@ export function filmView(film: Film, lang: Locale): FilmView {
     channel: film.channel,
     channelUrl: film.channelUrl,
     topic: film.topic,
-    cover: { src: cover.src, alt: photoAlt(cover, lang), position: cover.position },
+    cover: cover && { src: cover.src, alt: photoAlt(cover, lang), position: cover.position },
     places: film.places.flatMap((slug) => {
       const place = places.find((p) => p.slug === slug);
       return place ? [{ name: loc(place.name, lang), href: href(lang, recordPath("place", slug)) }] : [];

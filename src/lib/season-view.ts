@@ -2,6 +2,7 @@ import "server-only";
 
 import type { MapSeason } from "@/components/map/SeasonSwitch";
 import type { SeasonLabel, SeasonView } from "@/components/photos/Seasons";
+import { region } from "@/config/region";
 import { places, recordPath } from "@/content";
 import { seasonFrame as frame, seasonPicture, seasonPlaces, seasons } from "@/content/seasons";
 import { formatDate, href, type Locale } from "@/i18n/config";
@@ -20,9 +21,9 @@ export const spotViews = (slug: string, lang: Locale): SeasonView[] =>
     return { id, src, name: loc(s.name, lang), date: formatDate(s.date, lang) };
   });
 
-/** The same four days, for the 3D map's season switch. */
+/** The same four days, for the 3D map's season switch (none where the region has no such tiles). */
 export const mapSeasons = (lang: Locale): MapSeason[] =>
-  seasons.map((s) => ({ id: s.id, name: loc(s.name, lang), date: formatDate(s.date, lang), year: s.date.slice(0, 4) }));
+  (region.seasons ? seasons : []).map((s) => ({ id: s.id, name: loc(s.name, lang), date: formatDate(s.date, lang), year: s.date.slice(0, 4) }));
 
 /** Where each named place is on the picture, in percent from its left and top edges. */
 export const seasonLabels = (lang: Locale): SeasonLabel[] =>

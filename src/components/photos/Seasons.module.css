@@ -1,25 +1,21 @@
 .year {
   --at: 0;
+  container-type: inline-size;
 }
 
 .window {
   position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 2;
-  max-height: calc(100vh - var(--header-h) - 150px);
-  width: 100%;
+  /* Narrower in a low window, so that the whole picture and its buttons fit. */
+  width: min(100%, calc((100vh - var(--header-h) - 150px) * 1.5));
   border-radius: var(--r-lg);
   background: #26403a;
 }
 
-/* As wide as the window; where the window is less tall, the middle of the valley stays in view. */
 .view {
   position: absolute;
-  left: 0;
-  top: 50%;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  transform: translateY(-50%);
+  inset: 0;
 }
 
 /* Each season lies over the one before and fades in as its turn comes. */
@@ -229,16 +225,20 @@
 @media (max-width: 700px) {
   .window {
     aspect-ratio: 5 / 6;
-    max-height: none;
+    width: 100%;
   }
 
   /* Closer in, around Gusinje and Vusanje; Lake Plav and the peaks still show. */
   .view {
-    top: 0;
+    right: auto;
     left: -46%;
-    width: auto;
-    height: 100%;
-    transform: none;
+    aspect-ratio: 3 / 2;
+  }
+
+  /* (Lake Plav's name stands in the other corner.) */
+  .north {
+    right: auto;
+    left: 14px;
   }
 
   .controls {
@@ -255,20 +255,49 @@
   }
 }
 
+/* A wide, low window: the slider and the text stand beside the picture, which then has the whole height. */
+@media (max-height: 900px) {
+  @container (min-width: 1000px) {
+    .panes {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .window {
+      flex: none;
+      width: min(100% - 392px, (100vh - var(--header-h) - 40px) * 1.5);
+    }
+
+    .side {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .long {
+      min-height: 10em;
+    }
+
+    .side .name {
+      font-size: 15px;
+    }
+  }
+}
+
 /* One place from the air: the whole picture, its pin in the middle. */
 .window.place {
   aspect-ratio: 16 / 11;
+  width: min(100%, calc((100vh - var(--header-h) - 150px) * 16 / 11));
 }
 
 .place .view {
   inset: 0;
-  width: auto;
   aspect-ratio: auto;
-  transform: none;
 }
 
 @media (max-width: 700px) {
   .window.place {
     aspect-ratio: 1;
+    width: 100%;
   }
 }

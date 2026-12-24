@@ -207,6 +207,18 @@
   }
 }
 
+/* A tour's card leaves a phone's map little height: the buttons that fit, and the credits beside them. */
+@media (max-width: 899.98px) {
+  .onTour .orbit,
+  .onTour .fullscreen:not([aria-pressed="true"]) {
+    display: none;
+  }
+
+  .map:has(~ .onTour) :global(.maplibregl-ctrl-bottom-right) {
+    right: 60px;
+  }
+}
+
 .orbit[aria-pressed="true"],
 .control[aria-pressed="true"] {
   background: var(--teal);

@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { Photo } from "@/components/ui/Photo";
 import { useI18n } from "@/i18n/client";
 import { fill } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
 
+import { FilmCover } from "./FilmCover";
 import styles from "./FilmPlayer.module.css";
 import { setPlaying, stopPlaying, useIsPlaying } from "./playing";
 import type { FilmView } from "./types";
@@ -68,7 +68,7 @@ export function FilmPlayer({ film, player, sizes, eager, className }: Props) {
   return (
     <div className={cx(styles.screen, className)}>
       <button type="button" className={styles.play} aria-label={fill(t.films.play, { title: film.title, channel: film.channel })} onClick={play}>
-        <Photo key={film.cover.src} src={film.cover.src} alt="" sizes={sizes} eager={eager} position={film.cover.position} className={styles.cover} />
+        <FilmCover film={film} sizes={sizes} eager={eager} className={styles.cover} />
         <span className={styles.shade} aria-hidden="true" />
         <span className={styles.symbol} aria-hidden="true">
           <svg viewBox="0 0 24 24" width="38%" height="38%">

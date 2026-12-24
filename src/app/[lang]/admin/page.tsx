@@ -7,8 +7,9 @@ import { Notice } from "@/components/ui/Notice";
 import { businesses, guides, itineraries, places, recordPath, routes, tours } from "@/content";
 import type { AnyRecord } from "@/content/types";
 import { getMessages, resolveLocale } from "@/i18n";
-import { formatDate, href } from "@/i18n/config";
-import { loc } from "@/i18n/localize";
+import { formatDate, href, type Locale } from "@/i18n/config";
+import { fill, loc } from "@/i18n/localize";
+import type { Messages } from "@/i18n/messages/en";
 import { pageMetadata } from "@/lib/seo";
 import ui from "@/styles/ui.module.css";
 
@@ -21,41 +22,41 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin">): 
 }
 
 /** Practical fields still empty — what an editor should check next. */
-function missing(r: AnyRecord): string[] {
+function missing(r: AnyRecord, lang: Locale, gaps: Messages["admin"]["gaps"]): string[] {
   switch (r.kind) {
     case "place":
       return [
-        !r.location && "coordinates",
-        !r.access && "access",
-        !r.accessibility && "accessibility",
-        !r.seasonality && "season",
-        !r.duration && "time needed",
-        !r.fees && "fees",
-        !r.hours && "opening times",
-        r.photos.length === 0 && "photo",
+        !r.location && gaps.coordinates,
+        !r.access && gaps.access,
+        !r.accessibility && gaps.accessibility,
+        !r.seasonality && gaps.season,
+        !r.duration && gaps.timeNeeded,
+        !r.fees && gaps.fees,
+        !r.hours && gaps.openingTimes,
+        r.photos.length === 0 && gaps.photo,
       ].filter(Boolean) as string[];
     case "business":
       return [
-        !r.location && !r.partOf && "coordinates",
-        !r.contact.phones && !r.contact.email && !r.contact.website && "contact",
-        !r.hours && "hours",
-        !r.prices && "prices",
-        r.photos.length === 0 && "photo",
-        !r.claimed && "unclaimed",
-        r.photos.some((p) => p.rights === "owner-pending") && "photo rights",
+        !r.location && !r.partOf && gaps.coordinates,
+        !r.contact.phones && !r.contact.email && !r.contact.website && gaps.contact,
+        !r.hours && gaps.openingTimes,
+        !r.prices && gaps.prices,
+        r.photos.length === 0 && gaps.photo,
+        !r.claimed && gaps.unclaimed,
+        r.photos.some((p) => p.rights === "owner-pending") && gaps.photoRights,
       ].filter(Boolean) as string[];
     case "route":
       return [
-        !r.distanceKm && "distance",
-        !r.ascentM && "ascent",
-        !r.duration && "duration",
-        !r.difficulty && "difficulty",
-        !r.seasonality && "season",
-        !r.equipment && "equipment",
-        r.status !== "published" && "field check",
+        !r.distanceKm && gaps.distance,
+        !r.ascentM && gaps.ascent,
+        !r.duration && gaps.duration,
+        !r.difficulty && gaps.difficulty,
+        !r.seasonality && gaps.season,
+        !r.equipment && gaps.equipment,
+        r.status !== "published" && gaps.fieldCheck,
       ].filter(Boolean) as string[];
     case "guide":
-      return r.sections.filter((s) => s.status === "needs-local-review").map((s) => `local review: ${s.heading.en}`);
+      return r.sections.filter((s) => s.status === "needs-local-review").map((s) => fill(gaps.localReview, { part: loc(s.heading, lang) }));
     default:
       return [];
   }
@@ -108,13 +109,13 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
                     <td>{t.search.kind[r.kind]}</td>
                     <td data-status={r.verification.status}>{t.verification.status[r.verification.status]}</td>
                     <td>{r.verification.lastChecked ? formatDate(r.verification.lastChecked, lang) : t.verification.neverChecked}</td>
-                    <td className={styles.missing} lang="en">
-                      {missing(r).join(", ") || "—"}
+                    <td className={styles.missing}>
+                      {missing(r, lang, t.admin.gaps).join(", ") || "—"}
                     </td>
                     <td>
-                      sq: {r.translations.sq ?? "—"}
+                      sq: {r.translations.sq ? t.admin.translation[r.translations.sq] : "—"}
                       <br />
-                      cnr: {r.translations.cnr ?? "—"}
+                      cnr: {r.translations.cnr ? t.admin.translation[r.translations.cnr] : "—"}
                     </td>
                   </tr>
                 ))}

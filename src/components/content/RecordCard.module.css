@@ -53,6 +53,20 @@
   font: 700 12.5px/1 var(--font-text);
 }
 
+/* A picture that isn't a photo of the record itself says what it is. */
+.shows {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: rgba(7, 28, 31, 0.72);
+  color: #fff;
+  font: 600 12.5px/1.25 var(--font-text);
+}
+
 /* A mark over the picture's corner (the "found" stamp); the card's link stays on top. */
 .corner {
   position: absolute;

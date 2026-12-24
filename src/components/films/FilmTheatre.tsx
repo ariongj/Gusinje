@@ -2,12 +2,12 @@
 
 import { useId, useState, type ReactNode } from "react";
 
-import { Photo } from "@/components/ui/Photo";
 import type { FilmTopic } from "@/content/films";
 import { useI18n } from "@/i18n/client";
 import { cx } from "@/lib/cx";
 
 import { FilmCaption } from "./FilmCaption";
+import { FilmCover } from "./FilmCover";
 import { FilmPlayer } from "./FilmPlayer";
 import styles from "./FilmTheatre.module.css";
 import { setPlaying, useIsPlaying } from "./playing";
@@ -68,7 +68,7 @@ export function FilmTheatre({ films, topics, heading, titleAs = "h3" }: Props) {
                   <li key={f.id}>
                     <button type="button" className={cx(styles.item, shown && styles.shown)} aria-current={shown ? "true" : undefined} onClick={() => pick(f.id)}>
                       <span className={styles.thumb}>
-                        <Photo src={f.cover.src} alt="" sizes="132px" position={f.cover.position} />
+                        <FilmCover film={f} sizes="132px" />
                         <span className={styles.arrow} aria-hidden="true" />
                       </span>
                       <span className={styles.words}>

@@ -28,7 +28,8 @@ export type Film = {
   places: [string, ...string[]];
   /** Walks (src/content/routes.ts) it follows. */
   routes?: string[];
-  cover: PhotoKey;
+  /** A photo of what the film shows; without one it gets a plain cover, never another place's picture. */
+  cover?: PhotoKey;
   /** Among the few on the home page. */
   home?: true;
 };
@@ -307,7 +308,6 @@ export const films: Film[] = [
     channelUrl: "https://www.youtube.com/@AdnanAdilovic",
     topic: "mountains",
     places: ["rosni-vrh"],
-    cover: "karanfilWinterAerial",
   },
   {
     id: "pupcn1_PWfk",
@@ -317,7 +317,6 @@ export const films: Film[] = [
     channelUrl: "https://www.youtube.com/@raderadevic1180",
     topic: "water",
     places: ["lake-visitor"],
-    cover: "lakePlavLilies",
   },
   {
     id: "1Rtw0RSp5LY",

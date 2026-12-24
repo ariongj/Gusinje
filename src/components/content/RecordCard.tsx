@@ -24,6 +24,8 @@ type Props = {
   footer?: ReactNode;
   /** Without a photo: the record's icon over the skyline, with this short label (on a view from the air, a small tag). */
   art?: { icon: MapIcon; tone: ArtTone; label?: string };
+  /** What the picture is, when it isn't a photo of the record itself. */
+  shows?: string;
   /** Shown instead of a photo when there is no art either. */
   placeholder?: string;
   /** A small mark over the picture's corner (e.g. "found"). */
@@ -36,7 +38,7 @@ type Props = {
  * A card linking to a record. The whole card is clickable through its title
  * link (stretched); footer actions stay separate buttons.
  */
-export function RecordCard({ href, title, kicker, text, photo, lang, badges, footer, art, placeholder, corner, headingLevel = 3, className }: Props) {
+export function RecordCard({ href, title, kicker, text, photo, lang, badges, footer, art, shows, placeholder, corner, headingLevel = 3, className }: Props) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article className={cx(styles.card, className)} data-reveal="up">
@@ -58,6 +60,7 @@ export function RecordCard({ href, title, kicker, text, photo, lang, badges, foo
             {art.label}
           </span>
         )}
+        {photo && shows && <p className={styles.shows}>{shows}</p>}
         {corner && <div className={styles.corner}>{corner}</div>}
       </div>
       <div className={styles.body}>

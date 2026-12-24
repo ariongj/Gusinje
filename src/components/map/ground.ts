@@ -101,3 +101,22 @@ export function keepAboveGround(map: MLMap, lib: typeof import("maplibre-gl")) {
   };
   map.transformCameraUpdate = guard;
 }
+
+/**
+ * Pins behind a mountain are hidden, by a picture of distances that MapLibre
+ * (5.24) only draws again when the camera moves. Ground that arrives while
+ * the camera rests would leave pins hidden behind slopes that are no longer
+ * there; so have that picture drawn again once new ground has come.
+ */
+export function keepPinsInSight(map: MLMap, terrainSource: string) {
+  let timer = 0;
+  map.on("sourcedata", (e) => {
+    if (timer || e.sourceId !== terrainSource || !(e as { tile?: unknown }).tile) return;
+    timer = window.setTimeout(() => {
+      timer = 0;
+      // (The library's own sign that the ground has changed.)
+      if (map.getTerrain()) map.fire("terrain", { terrain: map.getTerrain() });
+    }, 200);
+  });
+  map.once("remove", () => window.clearTimeout(timer));
+}

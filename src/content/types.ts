@@ -115,6 +115,8 @@ export type Credit = {
   via: string;
   /** Made for this guide, credited as such: an illustration, or a picture of the 3D map (map data and satellite named). */
   kind?: "illustration" | "aerial";
+  /** Of a picture from the air: the town or valley it shows, when the record's own spot isn't known. */
+  area?: AreaId;
 };
 
 export type Photo = {

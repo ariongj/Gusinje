@@ -17,7 +17,21 @@ import sharp from "sharp";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.SCREENS_OUT || join(ROOT, "public/screens");
 const PORT = 4188;
-const MAP = 16_000;
+
+/** Until the map has its ground, its photo and its names. A picture taken sooner shows flat land. */
+async function mapReady(page) {
+  const ready = await page.evaluate(async () => {
+    const end = performance.now() + 90_000;
+    for (let calm = 0; calm < 6; ) {
+      if (performance.now() > end) return false;
+      await new Promise((done) => setTimeout(done, 400));
+      const map = window.__valleyMap;
+      calm = map?.getTerrain() && map.loaded() && map.areTilesLoaded() && map.queryTerrainElevation(map.getCenter()) > 100 ? calm + 1 : 0;
+    }
+    return true;
+  });
+  if (!ready) throw new Error("The map never finished loading: check the connection and run this part again.");
+}
 
 const trip = {
   version: 1,
@@ -31,16 +45,16 @@ const trip = {
   ],
 };
 
-/** `at`: what stands at the top of the picture (else the top of the page). */
+/** `at`: what stands at the top of the picture (else the top of the page), with `above` pixels of empty space over it. */
 const PARTS = [
-  { name: "explore", path: "/explore/?season=autumn", wait: MAP },
+  { name: "explore", path: "/explore/?season=autumn", map: true },
   { name: "valley", path: "/valley/", wait: 7000 },
-  { name: "hunt", path: "/hunt/", at: 'main [class*="huntCards"]' },
-  { name: "tours", path: "/explore/?tour=valley-highlights&season=summer", start: true, wait: MAP },
+  { name: "hunt", path: "/hunt/", at: "#hunts" },
+  { name: "tours", path: "/explore/?tour=valley-highlights&season=summer", start: true, map: true },
   { name: "plan", path: "/plan/", at: "#my-trip" },
-  { name: "stay", path: "/stay/", at: "main article" },
+  { name: "stay", path: "/stay/", at: "main article", above: 10 },
   { name: "films", path: "/films/" },
-  { name: "admin", path: "/admin/", at: "main table" },
+  { name: "admin", path: "/admin/", at: "#status" },
 ];
 
 const only = new Set(process.argv.slice(2));
@@ -63,13 +77,14 @@ try {
         await page.goto(`http://localhost:${PORT}/${lang}${part.path}`);
         if (part.at) {
           await page.addStyleTag({ content: "header:not(main header) { position: static !important }" });
-          await page.locator(part.at).first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 28, behavior: "instant" }));
+          await page.locator(part.at).first().evaluate((el, above) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - above, behavior: "instant" }), part.above ?? 28);
         }
         // (The tour's introduction has the focus on its start button.)
         if (part.start) {
           await page.getByRole("dialog").waitFor();
           await page.keyboard.press("Enter");
         }
+        if (part.map) await mapReady(page);
         await page.waitForTimeout(part.wait ?? 2500);
         const raw = await page.screenshot({ timeout: 120_000 });
         await page.close();

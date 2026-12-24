@@ -1,0 +1,9 @@
+/* The land as a map draws it: two summits in contour lines. */
+.plain {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(ellipse 62% 78% at 26% 74%, transparent 0 7%, rgba(240, 217, 174, 0.2) 7.2% 7.6%, transparent 7.9% 8%),
+    repeating-radial-gradient(ellipse 58% 70% at 82% 18%, transparent 0 7%, rgba(240, 217, 174, 0.14) 7.2% 7.6%, transparent 7.9% 8%),
+    linear-gradient(150deg, #1d4a49, #0b2224);
+}

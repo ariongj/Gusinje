@@ -8,7 +8,7 @@ export type FilmView = {
   channel: string;
   channelUrl: string;
   topic: FilmTopic;
-  /** One of this guide's own photos of the place (not a picture from the film). */
-  cover: { src: string; alt: string; position?: string };
+  /** One of this guide's own photos of the place (not a picture from the film), if there is one. */
+  cover?: { src: string; alt: string; position?: string };
   places: { name: string; href: string }[];
 };

@@ -473,7 +473,7 @@ test("films: each once, on real places and walks, with its maker's own page", ()
     expect(film.channelUrl, film.id).toMatch(/^https:\/\/www\.youtube\.com\/@/);
     for (const slug of film.places) expect(placeSlugs.has(slug), `${film.id} → place ${slug}`).toBe(true);
     for (const slug of film.routes ?? []) expect(routeSlugs.has(slug), `${film.id} → walk ${slug}`).toBe(true);
-    expect(commonsPhotos[film.cover], film.id).toBeTruthy();
+    if (film.cover) expect(commonsPhotos[film.cover], film.id).toBeTruthy();
   }
   expect(films.filter((f) => f.home).length).toBe(5);
 });
@@ -512,8 +512,14 @@ test("the season on the 3D map: a file for every square it may ask for", () => {
 
 test("views from the air: every listing has a picture, each in three widths, and says what it is", () => {
   const files = new Set(readdirSync("public/spots"));
-  for (const name of spotList) for (const width of [330, 640, 960]) expect(files.has(`${name}-${width}.webp`), `${name} ${width}`).toBe(true);
-  expect(files.size).toBe(spotList.length * 3);
+  const list = new Map(Object.entries(spotList));
+  for (const name of list.keys()) for (const width of [330, 640, 960]) expect(files.has(`${name}-${width}.webp`), `${name} ${width}`).toBe(true);
+  expect(files.size).toBe(list.size * 3);
+  // Made from where the record is now, on the day the page names (else: node scripts/spot-stills.mjs).
+  const made = (name: string, at: { lng: number; lat: number }, season: string) =>
+    expect(list.get(name), name).toEqual({ at: [at.lng, at.lat], day: seasons.find((s) => s.id === season)!.date });
+  for (const b of businesses) if (b.location && list.has(b.slug)) made(b.slug, b.location, "summer");
+  for (const p of places) if (p.location) for (const s of seasons) made(`${p.slug}-${s.id}`, p.location, s.id);
   for (const b of businesses) {
     const photo = businessPhoto(b);
     // Without an area nobody knows where to look.

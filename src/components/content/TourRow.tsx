@@ -13,10 +13,10 @@ import styles from "./TourRow.module.css";
 
 /** A tour told at a glance: its photo, every stop in order, and the way in. */
 export function TourRow({ tour, lang, t }: { tour: VirtualTour; lang: Locale; t: Messages }) {
-  const stops = tour.stops.flatMap((stop) => {
-    if (!stop.ref) return [];
+  const stops = tour.stops.map((stop) => {
+    if (!stop.ref) return { name: loc(stop.title, lang) };
     const record = stop.ref.kind === "place" ? getPlace(stop.ref.slug) : getBusiness(stop.ref.slug);
-    return [{ key: stop.ref.slug, name: typeof record.name === "string" ? record.name : loc(record.name, lang), href: href(lang, recordPath(stop.ref.kind, stop.ref.slug)) }];
+    return { name: typeof record.name === "string" ? record.name : loc(record.name, lang), href: href(lang, recordPath(stop.ref.kind, stop.ref.slug)) };
   });
   return (
     <article className={styles.row} aria-labelledby={`tour-${tour.slug}`} data-reveal="up">
@@ -30,11 +30,15 @@ export function TourRow({ tour, lang, t }: { tour: VirtualTour; lang: Locale; t:
         </h2>
         <p className={styles.text}>{loc(tour.intro, lang)}</p>
         <ol className={styles.stops}>
-          {stops.map((stop) => (
-            <li key={stop.key}>
-              <Link href={stop.href} prefetch={false}>
-                {stop.name}
-              </Link>
+          {stops.map((stop, i) => (
+            <li key={i}>
+              {stop.href ? (
+                <Link href={stop.href} prefetch={false}>
+                  {stop.name}
+                </Link>
+              ) : (
+                <span>{stop.name}</span>
+              )}
             </li>
           ))}
         </ol>

@@ -5,7 +5,8 @@ scripts/seasons.py, cut into map tiles (web mercator, 512 px, WebP).
   public/tiles/<season>/<z>/<x>/<y>.webp
 
 Zooms 9 to 11 reach to the horizon; 12 and 13 (the satellite's own 10 m) cover
-the valleys the guide is about. src/content/seasons.ts holds the same limits.
+the valleys the guide is about. `seasons` in src/config/region.ts
+holds the same limits.
 Needs the same Python packages as seasons.py; run it from anywhere:
 
   /tmp/seasons/bin/python scripts/season-tiles.py [season …]

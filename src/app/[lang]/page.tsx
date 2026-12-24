@@ -77,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     { label: t.nav.guides, meta: plural(lang, count("guides-experiences"), t.common.results), path: "/guides-experiences", photo: commonsPhotos.karanfilWest },
     { label: t.footer.itineraries, meta: plural(lang, itineraries.length, t.common.results), path: "/plan", photo: commonsPhotos.vusanjePeaks },
   ];
-  const shown = [...heroSlides.map(([photo]) => photo), ...chapters.flatMap((c) => (c.photo ? [commonsPhotos[c.photo]] : [])), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0]), ...homeFilms.map((f) => commonsPhotos[f.cover])].filter(Boolean) as PhotoRecord[];
+  const shown = [...heroSlides.map(([photo]) => photo), ...chapters.flatMap((c) => (c.photo ? [commonsPhotos[c.photo]] : [])), ...things.map((x) => x.photo), heritage, ...gems.map((p) => p.photos[0]), ...homeFilms.map((f) => f.cover && commonsPhotos[f.cover])].filter(Boolean) as PhotoRecord[];
   const credited = shown.filter((photo, i) => shown.findIndex((other) => other.src === photo.src) === i);
 
   // The story of the land: its times of sunlight are worked out from the model.

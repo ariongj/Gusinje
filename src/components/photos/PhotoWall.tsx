@@ -42,10 +42,12 @@ export function PhotoWall({ photos, topics, withPlaces = false }: Props) {
         {shown.map((photo, i) => {
           // Very wide and very tall ones are cropped a little here, and whole when opened.
           const ratio = Math.min(2.4, Math.max(0.72, photo.width / photo.height));
+          // On a phone: one across the screen, then a pair (see the styles).
+          const phone = `(max-width: 700px) ${i % 3 ? 50 : 100}vw`;
           return (
             <li key={photo.src} className={styles.item} style={{ ["--ratio" as string]: ratio.toFixed(3) }}>
               <button type="button" className={styles.open} aria-label={fill(t.films.enlarge, { alt: photo.alt })} onClick={() => setOpen(i)}>
-                <Photo src={photo.src} alt="" sizes={ratio > 2 ? "(max-width: 700px) 100vw, 900px" : "(max-width: 700px) 100vw, 460px"} position={photo.position} className={styles.photo} />
+                <Photo src={photo.src} alt="" sizes={`${phone}, ${ratio > 2 ? 900 : 460}px`} position={photo.position} className={styles.photo} />
               </button>
               <p className={styles.caption}>
                 {withPlaces && photo.place && <strong>{photo.place.name}</strong>}

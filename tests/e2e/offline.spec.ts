@@ -37,7 +37,7 @@ test("pages already opened keep working without signal", async ({ page, errors }
     });
     // On the first visit the worker saves this page once it's in control.
     await expect
-      .poll(() => page.evaluate(async () => !!(await (await caches.open("valley-guide-v1")).match(location.href))), { timeout: 15_000 })
+      .poll(() => page.evaluate(async () => !!(await caches.match(location.href))), { timeout: 15_000 })
       .toBe(true);
     await page.goto(`${origin}/en/travel-tips/`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Travel Tips");

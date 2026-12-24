@@ -297,15 +297,15 @@ export const partners: {
       body: {
         en: [
           "The name, wordmark, operator and web address sit in one file, and the colours in another. Pages, search, the map, share cards and QR codes follow.",
-          "Another region needs its own records (places, walks, listings, tours and hunts, all in one folder), its map settings in one file, and its skyline, which the included script draws from elevation data.",
+          "Another region needs its own records (places, walks, listings, tours and hunts, all in one folder), its map settings in one file, and its skyline, seasons from the air and valley model, which the included scripts make from open elevation and satellite data.",
         ],
         sq: [
           "Emri, shkrimi i logos, operatori dhe adresa e internetit janë në një skedar, ngjyrat në një tjetër. Faqet, kërkimi, harta, kartat e ndarjes dhe kodet QR i ndjekin.",
-          "Një rajon tjetër kërkon regjistrimet e veta (vende, shtigje, listime, ture dhe gjueti, të gjitha në një dosje), cilësimet e hartës në një skedar dhe vijën e maleve, të cilën skripti i përfshirë e vizaton nga të dhënat e lartësisë.",
+          "Një rajon tjetër kërkon regjistrimet e veta (vende, shtigje, listime, ture dhe gjueti, të gjitha në një dosje), cilësimet e hartës në një skedar, si dhe vijën e maleve, stinët nga ajri dhe modelin e luginës, të cilat skriptet e përfshira i bëjnë nga të dhëna të hapura lartësie dhe satelitore.",
         ],
         cnr: [
           "Naziv, logotip, operater i web adresa nalaze se u jednom fajlu, a boje u drugom. Stranice, pretraga, karta, kartice za dijeljenje i QR kodovi ih prate.",
-          "Drugi region traži svoje zapise (mjesta, staze, oglase, ture i potrage, sve u jednom folderu), podešavanja karte u jednom fajlu i svoju liniju planina, koju priložena skripta crta iz podataka o visini.",
+          "Drugi region traži svoje zapise (mjesta, staze, oglase, ture i potrage, sve u jednom folderu), podešavanja karte u jednom fajlu, kao i svoju liniju planina, godišnja doba iz vazduha i model doline, koje priložene skripte prave iz otvorenih visinskih i satelitskih podataka.",
         ],
       },
     },

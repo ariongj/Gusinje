@@ -232,9 +232,9 @@ finishing a hunt are animated (none of it with reduced motion).
 **One look across the site**: every inner page's header (`PageIntro`) has a pale sky with
 contour lines and ends in a slice of the real skyline around Vusanje (`src/lib/ridge.ts`, from
 `src/content/skyline.ts` — each page its own slice). A record without a photo never shows an
-empty box: its card carries a drawn tile (`ArtTile`) — the record's icon in a medallion over
-the skyline, in the colour of its kind (travel tips, walks, itineraries, tours, places and
-listings). Cards rise into view as you scroll (`data-reveal`, off with reduced motion, without
+empty box: places and listings show their spot (or their town) from the air, labelled as such;
+anything else, and the few listings whose area isn't known, carry a drawn tile (`ArtTile`) — the
+record's icon in a medallion over the skyline, in the colour of its kind. Cards rise into view as you scroll (`data-reveal`, off with reduced motion, without
 JavaScript and in print), and a gold line along the header's foot shows how far down the page
 you are (CSS scroll timeline, where the browser has one). The header fits laptops in all three
 languages: between 1280 and 1700 px the nine sections draw closer together; Albanian and Montenegrin
@@ -261,8 +261,8 @@ and nothing (phone numbers, hours, prices) is shown unless an official page publ
 ### Films, photos and the valley from above
 
 **Films** (`/films`, and on their places and walks): `src/content/films.ts` lists films by visitors
-and locals on YouTube. They stay there: the page shows one of the guide's own photos as a cover, and
-the player (youtube-nocookie.com) loads only when somebody presses play. `node scripts/films.mjs`
+and locals on YouTube. They stay there: the page shows one of the guide's own photos of the place as a cover (a plain sheet
+with contour lines where it has none), and the player (youtube-nocookie.com) loads only when somebody presses play. `node scripts/films.mjs`
 asks YouTube whether each film is still there under the same title and maker.
 
 **The real ground on the 3D map**: Explore wears the satellite's picture of a season (winter, spring,
@@ -272,11 +272,14 @@ the Sentinel-2 satellites (10 m to a dot, free to use with the line "Contains mo
 Sentinel data [year]"); only brightness and colour are adjusted. Four scripts, in this order:
 
 1. `scripts/seasons.py`: the four pictures of "The year from above" (`public/photos/season-*`).
-2. `scripts/season-tiles.py`: the same days as map tiles (`public/tiles/`, 22 MB; a view loads
-   100 to 350 kB). `src/components/map/seasonLayer.ts` holds the same limits (tested).
+2. `scripts/season-tiles.py`: the same days as map tiles (`public/tiles/`, 22 MB; the opening view
+   loads 0.6 MB on a phone and 1.1 MB on a laptop, a place 0.4 MB). `seasons` in `src/config/region.ts` holds the same limits (tested); `null` there
+   leaves the map drawn.
 3. `node scripts/spot-stills.mjs` (after a build): photographs the 3D map into `public/spots/`: each
    mapped listing with a pin on its spot, each mapped place in all four seasons, and the towns whole
    for listings whose exact spot isn't known (no pin then). A listing's own photo always goes first.
+   The script makes what is missing or was made from another position or day (noted in
+   `src/content/spots.json`); after any other change, name the views to make again, or `--all`.
 4. `node scripts/screens.mjs` (after a build): the pictures of the working parts on `/partners`.
 
 ### The model of the valley

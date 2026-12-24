@@ -13,7 +13,7 @@ import { cx } from "@/lib/cx";
 import imageLoader from "@/lib/image-loader";
 
 import { contourTiles } from "./contours";
-import { cameraDistance, clearBearing, keepAboveGround } from "./ground";
+import { cameraDistance, clearBearing, keepAboveGround, keepPinsInSight } from "./ground";
 import { BASE_STYLE_URL, decorateBaseStyle, demSources, EXAGGERATION, HILLSHADE_LAYER, hillshadeLayer, reliefStyle, SKY, TERRAIN_SOURCE } from "./mapStyle";
 import {
   addMissingImage,
@@ -58,6 +58,8 @@ type Props = {
   season?: MapSeason | null;
   /** WebGL could not start. */
   onFailed?: () => void;
+  /** Nothing of the season asked for could be fetched: the ground stays as it was. */
+  onSeasonMissing?: () => void;
   /** The visitor moved the map themselves. */
   onInteract?: () => void;
   className?: string;
@@ -272,6 +274,7 @@ export function TerrainMap({
   found = NO_FOUND,
   season = null,
   onFailed,
+  onSeasonMissing,
   onInteract,
   className,
 }: Props) {
@@ -296,6 +299,7 @@ export function TerrainMap({
   const insetsRef = useRef(insets);
   const onSelectRef = useRef(onSelect);
   const onFailedRef = useRef(onFailed);
+  const onSeasonMissingRef = useRef(onSeasonMissing);
   const onInteractRef = useRef(onInteract);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [tilesFailed, setTilesFailed] = useState(false);
@@ -310,7 +314,10 @@ export function TerrainMap({
   const [locationNote, setLocationNote] = useState<"private" | "outside" | "denied" | "unavailable" | null>(null);
   const watchRef = useRef<number | null>(null);
   const meRef = useRef<MyPosition | null>(null);
-  const needleRef = useRef<SVGSVGElement>(null);
+  const needleRef = useRef<SVGSVGElement | null>(null);
+  const turnNeedle = (m: MLMap | null) => {
+    if (m && needleRef.current) needleRef.current.style.transform = `rotate(${-m.getBearing()}deg)`;
+  };
   const popupRef = useRef<Popup | null>(null);
   const tRef = useRef(t);
   const previewRef = useRef<Popup | null>(null);
@@ -318,6 +325,7 @@ export function TerrainMap({
   useEffect(() => {
     onSelectRef.current = onSelect;
     onFailedRef.current = onFailed;
+    onSeasonMissingRef.current = onSeasonMissing;
     onInteractRef.current = onInteract;
     insetsRef.current = insets;
     onPhotoRef.current = !!season;
@@ -441,6 +449,7 @@ export function TerrainMap({
         const moving = () => m.isMoving() || flightRef.current !== null;
         keepSmooth(m, moving);
         keepAboveGround(m, lib);
+        keepPinsInSight(m, TERRAIN_SOURCE);
         // Close up, pins show the place's photo: loaded once the visitor comes near
         // (and again for new items after a filter or a search).
         const loadPhotos = () => {
@@ -487,9 +496,7 @@ export function TerrainMap({
           });
         }
         // The compass needle follows the bearing.
-        m.on("rotate", () => {
-          if (needleRef.current) needleRef.current.style.transform = `rotate(${-m.getBearing()}deg)`;
-        });
+        m.on("rotate", () => turnNeedle(m));
         // Keep circling while the orbit is on.
         m.on("moveend", () => {
           if (orbitingRef.current) m.rotateTo(m.getBearing() - 60, { pitch: orbitPitchRef.current, duration: 20000, easing: (x) => x });
@@ -783,7 +790,10 @@ export function TerrainMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || status !== "ready") return;
-    return showSeason(map, seasonId && seasonYear ? { id: seasonId, year: seasonYear } : null, !reducedMotion());
+    return showSeason(map, seasonId && seasonYear ? { id: seasonId, year: seasonYear } : null, !reducedMotion(), () => {
+      setTilesFailed(true);
+      onSeasonMissingRef.current?.();
+    });
   }, [seasonId, seasonYear, status]);
 
   // The places follow the (filtered) items and the selection (a hosted listing highlights its host).
@@ -880,7 +890,7 @@ export function TerrainMap({
         </ul>
       )}
       {status === "ready" && (
-        <div className={styles.controls}>
+        <div className={cx(styles.controls, touring && styles.onTour)}>
           <button type="button" className={styles.control} aria-label={t.explore.zoomIn} onClick={() => mapRef.current?.zoomIn()}>
             +
           </button>
@@ -888,7 +898,17 @@ export function TerrainMap({
             &minus;
           </button>
           <button type="button" className={styles.control} aria-label={t.explore.faceNorth} title={t.explore.faceNorth} onClick={faceNorth}>
-            <svg ref={needleRef} className={styles.needle} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <svg
+              ref={(el) => {
+                needleRef.current = el;
+                turnNeedle(mapRef.current);
+              }}
+              className={styles.needle}
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+            >
               <path d="M10 2l3.2 8H6.8z" fill="#c0412b" />
               <path d="M10 18l-3.2-8h6.4z" fill="currentColor" opacity="0.45" />
             </svg>
@@ -919,7 +939,7 @@ export function TerrainMap({
           {canFullscreen && (
             <button
               type="button"
-              className={styles.control}
+              className={cx(styles.control, styles.fullscreen)}
               aria-label={fullscreen ? t.explore.exitFullscreen : t.explore.fullscreen}
               title={fullscreen ? t.explore.exitFullscreen : t.explore.fullscreen}
               aria-pressed={fullscreen}

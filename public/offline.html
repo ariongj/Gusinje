@@ -115,7 +115,14 @@
           return;
         }
         caches
-          .open("valley-guide-v1")
+          .keys()
+          .then(function (names) {
+            // (The worker, sw.js, keeps one: its name ends in its version.)
+            var name = names.filter(function (n) {
+              return n.indexOf("valley-guide-") === 0;
+            });
+            return caches.open(name[name.length - 1] || "valley-guide");
+          })
           .then(function (cache) {
             return cache.keys().then(function (requests) {
               var pages = requests
