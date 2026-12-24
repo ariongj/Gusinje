@@ -3,6 +3,8 @@
 // the 3D view then uses its built-in style).
 import { chromium, devices } from "@playwright/test";
 
+import { fullQuality } from "./full-quality.mjs";
+
 const BASE = process.env.BASE_URL || "http://localhost:4173";
 const OUT = new URL("../docs/screenshots/", import.meta.url).pathname;
 const TILES = process.env.TILES !== "0" ? /elevation-tiles-prod\.s3\.amazonaws\.com|tiles\.openfreemap\.org/ : /^$/;
@@ -33,6 +35,7 @@ for (const shot of shots.filter((s) => wanted(s.name))) {
   // Reduced motion on whole pages: the photos at the top hold still.
   const context = await browser.newContext(shot.device ? devices[shot.device] : { viewport: { width: 1366, height: 900 }, reducedMotion: shot.full ? "reduce" : "no-preference" });
   const page = await context.newPage();
+  await fullQuality(page);
   await page.route(/^https?:\/\/(?!localhost)/, (route) => (!shot.full && TILES.test(route.request().url()) ? route.continue() : route.abort()));
   await page.goto(BASE + shot.path, { waitUntil: "load" });
   // A whole page in one picture: scroll through it once so every photo has loaded. (The home page's
@@ -57,6 +60,7 @@ if (wanted("13") || wanted("14")) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 760 }, reducedMotion: "reduce" });
   const drawn = (page) => page.waitForFunction(() => window.__valleyMap?.loaded(), null, { timeout: 180000, polling: 1000 }).catch(() => console.log("map still loading"));
   const page = await context.newPage();
+  await fullQuality(page);
   await page.route(/^https?:\/\/(?!localhost)/, (r) => (TILES.test(r.request().url()) ? r.continue() : r.abort()));
   await page.goto(`${BASE}/en/explore/`, { waitUntil: "load" });
   await page.locator('button[data-tour="springs-and-waterfalls"]').click();

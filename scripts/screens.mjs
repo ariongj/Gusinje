@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
+import { fullQuality } from "./full-quality.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.SCREENS_OUT || join(ROOT, "public/screens");
 const PORT = 4188;
@@ -70,6 +72,7 @@ try {
       mkdirSync(join(OUT, lang), { recursive: true });
       for (const part of PARTS.filter((p) => !only.size || only.has(p.name))) {
         const page = await browser.newPage({ viewport: { width: 1200, height: 750 }, reducedMotion: "reduce" });
+        await fullQuality(page);
         await page.addInitScript((trip) => {
           localStorage.setItem("valley-guide:map-tip-seen", "1");
           localStorage.setItem("valley-guide:trip", trip);

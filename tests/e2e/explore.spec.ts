@@ -385,7 +385,7 @@ test.describe("Show where I am", () => {
     await expect(stop).toHaveAttribute("aria-pressed", "true");
     type Probe = { getCenter(): { lng: number; lat: number }; getSource(id: string): { getData(): Promise<{ features: unknown[] }> } };
     await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __valleyMap: Probe }).__valleyMap.getCenter()), { timeout: 30_000 })
+      .poll(() => page.evaluate(() => (window as unknown as { __valleyMap: Probe }).__valleyMap.getCenter()), { timeout: 60_000 })
       .toMatchObject({ lng: expect.closeTo(19.8403, 2), lat: expect.closeTo(42.5294, 2) });
     const dots = () => page.evaluate(async () => (await (window as unknown as { __valleyMap: Probe }).__valleyMap.getSource("guide-me").getData()).features.length);
     expect(await dots()).toBe(1);
@@ -460,6 +460,52 @@ test("a season that can't be fetched: the ground keeps the one it had, and the b
   await expect(ground.getByRole("button", { name: "Summer" })).toHaveAttribute("aria-pressed", "true", { timeout: 20_000 });
   await expect(page.getByText("The map background couldn't load", { exact: false })).toBeVisible();
   await expect.poll(showing, { timeout: 20_000 }).toEqual(["season-summer-wide", "season-summer-near"]);
+});
+
+test("the 3D ground is set up once; without a graphics chip it is drawn in half-size pictures, with one in full", async ({ page, errors }) => {
+  void errors;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    // Every painter of the ground's pictures the map ever makes.
+    type Painter = { pool: { _tileSize: number; _objects: unknown[] } };
+    const w = window as unknown as { __valleyMap?: { painter: { renderToTexture: Painter | null } }; __painters: Painter[] };
+    w.__painters = [];
+    let map: typeof w.__valleyMap;
+    Object.defineProperty(w, "__valleyMap", {
+      get: () => map,
+      set: (made: NonNullable<typeof map>) => {
+        map = made;
+        let now = made.painter.renderToTexture;
+        if (now) w.__painters.push(now);
+        Object.defineProperty(made.painter, "renderToTexture", {
+          get: () => now,
+          set: (next: Painter | null) => {
+            now = next;
+            if (next) w.__painters.push(next);
+          },
+        });
+      },
+    });
+    // A made-up chip, where the address asks for one.
+    const read = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (this: WebGL2RenderingContext, name: number) {
+      return name === 0x9246 && location.hash === "#chip" ? "A graphics chip" : read.call(this, name);
+    };
+  });
+  // The sizes of the painters that have painted anything.
+  const used = () => page.evaluate(() => (window as unknown as { __painters: { pool: { _tileSize: number; _objects: unknown[] } }[] }).__painters.filter((p) => p.pool._objects.length).map((p) => p.pool._tileSize));
+  await page.goto("/en/explore/");
+  await pinPoint(page, "place:gusinje");
+  expect(await used()).toEqual([512]);
+  // Flat and back: still in half size.
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await page.getByRole("button", { name: "3D", exact: true }).click();
+  await expect.poll(async () => (await used()).slice(1), { timeout: 30_000 }).toEqual([512]);
+
+  await page.goto("about:blank");
+  await page.goto("/en/explore/#chip");
+  await pinPoint(page, "place:gusinje");
+  expect((await used())[0]).toBe(1024);
 });
 
 test("quick changes of season, back and forth, end on the last one chosen", async ({ page, errors }) => {

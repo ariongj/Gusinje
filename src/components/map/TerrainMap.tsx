@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/client";
 import { fill } from "@/i18n/localize";
 import { cx } from "@/lib/cx";
 import imageLoader from "@/lib/image-loader";
+import { lightweight } from "@/lib/lightweight";
 
 import { contourTiles } from "./contours";
 import { cameraDistance, clearBearing, keepAboveGround, keepPinsInSight } from "./ground";
@@ -32,7 +33,7 @@ import {
 } from "./placeLayers";
 import { showSeason } from "./seasonLayer";
 import type { MapSeason } from "./SeasonSwitch";
-import { cheapPositions, keepSmooth, ScaleBar } from "./smooth";
+import { cheapPositions, drawPlainly, keepSmooth, ScaleBar, setGround, withoutChip } from "./smooth";
 import styles from "./TerrainMap.module.css";
 
 export type MapMode = "3d" | "2d";
@@ -395,7 +396,7 @@ export function TerrainMap({
             m.addLayer(hillshadeLayer, before?.id);
           }
           m.setSky(SKY);
-          m.setTerrain(modeRef.current === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
+          setGround(m, modeRef.current === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
           // The guide's places, drawn by the map; labels use the page's font once it has loaded.
           const add = () => {
             if (cancelled || !m.getStyle()) return;
@@ -447,6 +448,7 @@ export function TerrainMap({
         const onGround = cheapPositions(m, lib);
         // (The guide's own flights are not "moving" to MapLibre.)
         const moving = () => m.isMoving() || flightRef.current !== null;
+        if (withoutChip(m) || lightweight()) drawPlainly(m);
         keepSmooth(m, moving);
         keepAboveGround(m, lib);
         keepPinsInSight(m, TERRAIN_SOURCE);
@@ -777,7 +779,7 @@ export function TerrainMap({
     modeRef.current = mode;
     const map = mapRef.current;
     if (!map || status !== "ready") return;
-    map.setTerrain(mode === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
+    setGround(map, mode === "3d" ? { source: TERRAIN_SOURCE, exaggeration: EXAGGERATION } : null);
     const shot = currentShot(map);
     // Only an actual switch tilts the map (not the first render).
     if (mode === "3d" && shot.pitch < 30) moveCamera(map, { ...shot, pitch: 60, bearing: shot.bearing || OVERVIEW.bearing }, 900);

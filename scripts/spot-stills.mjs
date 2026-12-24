@@ -22,6 +22,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
+import { fullQuality } from "./full-quality.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.SPOTS_OUT || join(ROOT, "public/spots");
 const LIST = join(ROOT, "src/content/spots.json");
@@ -56,6 +58,7 @@ const browser = await chromium.launch({
 
 async function open(season) {
   const page = await browser.newPage({ viewport: VIEW, reducedMotion: "reduce" });
+  await fullQuality(page);
   await page.addInitScript(() => localStorage.setItem("valley-guide:map-tip-seen", "1"));
   await page.goto(`http://localhost:${PORT}/en/explore/?season=${season}`);
   await page.waitForFunction((season) => window.__valleyMap?.getLayer("guide-place-pins") && window.__valleyMap.getLayer(`season-${season}-near`), season, { timeout: 40_000 });
