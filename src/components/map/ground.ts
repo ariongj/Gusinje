@@ -110,13 +110,24 @@ export function keepAboveGround(map: MLMap, lib: typeof import("maplibre-gl")) {
  */
 export function keepPinsInSight(map: MLMap, terrainSource: string) {
   let timer = 0;
+  let since = 0;
+  const check = () => {
+    // A moving camera has it drawn for every picture anyway.
+    if (map.isMoving()) {
+      timer = window.setTimeout(check, 300);
+      return;
+    }
+    timer = since = 0;
+    // (The library's own sign that the ground has changed.)
+    if (map.getTerrain()) map.fire("terrain", { terrain: map.getTerrain() });
+  };
   map.on("sourcedata", (e) => {
-    if (timer || e.sourceId !== terrainSource || !(e as { tile?: unknown }).tile) return;
-    timer = window.setTimeout(() => {
-      timer = 0;
-      // (The library's own sign that the ground has changed.)
-      if (map.getTerrain()) map.fire("terrain", { terrain: map.getTerrain() });
-    }, 200);
+    if (e.sourceId !== terrainSource || !(e as { tile?: unknown }).tile) return;
+    // Once for all the ground that comes together, but not much later than its first piece.
+    const now = performance.now();
+    since ||= now;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(check, Math.max(0, Math.min(400, since + 1500 - now)));
   });
   map.once("remove", () => window.clearTimeout(timer));
 }
